@@ -1,0 +1,22 @@
+import { defineConfig } from 'vitest/config';
+import react from '@vitejs/plugin-react';
+import { viteSingleFile } from 'vite-plugin-singlefile';
+
+const isSingleFile = process.env.SINGLE_FILE === 'true';
+
+export default defineConfig({
+  base: './',
+  plugins: [
+    react(),
+    ...(isSingleFile ? [viteSingleFile()] : []),
+  ],
+  build: {
+    outDir: isSingleFile ? 'dist-single' : 'dist',
+    target: 'es2022',
+  },
+  test: {
+    environment: 'node',
+    globals: true,
+    include: ['src/**/*.test.ts', 'src/**/*.test.tsx', 'tests/**/*.test.ts'],
+  },
+});

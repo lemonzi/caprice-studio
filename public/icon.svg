@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#FAF7F0" />
+  <rect x="24" y="24" width="464" height="464" rx="92" fill="none" stroke="#8C3B2B" stroke-opacity="0.22" stroke-width="8" />
+  <!-- Minimalist conservatory staff lines -->
+  <g stroke="#1A1816" stroke-opacity="0.16" stroke-width="5">
+    <line x1="76" y1="184" x2="436" y2="184" />
+    <line x1="76" y1="220" x2="436" y2="220" />
+    <line x1="76" y1="256" x2="436" y2="256" />
+    <line x1="76" y1="292" x2="436" y2="292" />
+    <line x1="76" y1="328" x2="436" y2="328" />
+  </g>
+  <!-- Editorial Luthier-burgundy f-hole / C monogram -->
+  <path
+    d="M312 132c-38 0-64 34-76 92l-24 114c-8 38-24 58-46 58-12 0-22-8-22-20 0-12 10-20 22-20 8 0 14 4 17 10 10-4 17-18 22-42l22-104c14-68 48-114 96-114 26 0 44 16 44 38 0 18-13 31-29 31-14 0-24-10-24-22 0-10 6-17 14-20-4-1-10-1-16-1z"
+    fill="#8C3B2B"
+  />
+  <circle cx="298" cy="256" r="14" fill="#1A1816" />
+  <line x1="214" y1="256" x2="298" y2="256" stroke="#8C3B2B" stroke-width="10" stroke-linecap="round" />
+</svg>

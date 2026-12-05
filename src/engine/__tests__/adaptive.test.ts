@@ -1,0 +1,1046 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type {
+  Etude,
+  LlmProviderConfig,
+  PlayerProfile,
+  SteerContext,
+} from '../../types/etude';
+import {
+  appendSteerLog,
+  applyComfortLevel,
+  applyManualFocusMode,
+  applyManualPhysicalState,
+  applySteerProfileAdjustments,
+  buildPlayerMemoryBrief,
+  computePageFitMeasureCount,
+  createInitialSession,
+  recordEtudeServed,
+  recordFeedback,
+  selectNextWorkoutPlan,
+  SKILL_META,
+  undoLastFeedback,
+} from '../adaptive';
+import {
+  applyHolisticNoteUpdates,
+  buildJournalContextForLlm,
+  clearShortTermSessionNotes,
+  createDefaultPracticeNotes,
+  importPracticeNotesMd,
+  JOURNAL_STORAGE_KEY,
+  loadPracticeNotes,
+  MAX_LONG_TERM_BULLETS,
+  MAX_SHORT_TERM_BULLETS,
+  parsePracticeNotesMd,
+  serializePracticeNotesMd,
+} from '../journal';
+import {
+  callLlmJson,
+  fetchAvailableModels,
+  generateLlmEtude,
+  testLlmConnection,
+} from '../llmClient';
+import { executeSemanticSteer, parseSemanticSteerResponse } from '../steer';
+import {
+  createDefaultLlmConfig,
+  createDefaultProfile,
+  exportProfileJson,
+  importProfileJson,
+  LLM_CONFIG_STORAGE_KEY,
+  loadLlmConfig,
+  loadProfile,
+  PROFILE_STORAGE_KEY,
+  resetProfile,
+  saveLlmConfig,
+  saveProfile,
+  toggleBookmark,
+} from '../storage';
+
+/* ============================================================================
+ * Helpers & Mock LocalStorage / Fixtures
+ * ========================================================================== */
+
+function installMockLocalStorage() {
+  const store = new Map<string, string>();
+  const mockStorage: Storage = {
+    get length() {
+      return store.size;
+    },
+    clear() {
+      store.clear();
+    },
+    getItem(key: string) {
+      return store.has(key) ? store.get(key)! : null;
+    },
+    key(index: number) {
+      return Array.from(store.keys())[index] ?? null;
+    },
+    removeItem(key: string) {
+      store.delete(key);
+    },
+    setItem(key: string, value: string) {
+      store.set(key, String(value));
+    },
+  };
+  Object.defineProperty(globalThis, 'localStorage', {
+    value: mockStorage,
+    configurable: true,
+    writable: true,
+  });
+  return store;
+}
+
+function makeSampleEtude(overrides: Partial<Etude> = {}): Etude {
+  return {
+    id: overrides.id ?? 'etude_test_1',
+    title: overrides.title ?? 'Polo Singing Sixths in G Major',
+    style: overrides.style ?? 'polo',
+    skillId: overrides.skillId ?? 'crossed_double_stops',
+    archetypeId: overrides.archetypeId ?? 'cds_sixths_swap',
+    difficulty: overrides.difficulty ?? 5.0,
+    keySignature: overrides.keySignature ?? 'G',
+    timeSignature: overrides.timeSignature ?? { beats: 4, beatValue: 4 },
+    tempoBpm: overrides.tempoBpm ?? 76,
+    tempoMarking: overrides.tempoMarking ?? 'Andante cantabile',
+    measures: overrides.measures ?? [
+      {
+        index: 0,
+        harmony: 'I',
+        events: [
+          {
+            index: 0,
+            duration: 'h',
+            pitches: [{ vexKey: 'g/4', midi: 67, string: 'D', finger: 3 }],
+            bowing: 'down',
+            dynamic: 'mf',
+          },
+          {
+            index: 1,
+            duration: 'h',
+            pitches: [{ vexKey: 'b/4', midi: 71, string: 'A', finger: 1 }],
+            bowing: 'up',
+          },
+        ],
+      },
+      {
+        index: 1,
+        harmony: 'V7',
+        events: [
+          {
+            index: 0,
+            duration: 'h',
+            pitches: [{ vexKey: 'a/4', midi: 69, string: 'A', finger: 0 }],
+            bowing: 'down',
+          },
+          {
+            index: 1,
+            duration: 'h',
+            pitches: [{ vexKey: 'g/4', midi: 67, string: 'D', finger: 3 }],
+            bowing: 'up',
+          },
+        ],
+      },
+    ],
+    slurs: overrides.slurs ?? [],
+    hairpins: overrides.hairpins ?? [],
+    physicalLoad: overrides.physicalLoad ?? 'high',
+    lhStrain: overrides.lhStrain ?? 5,
+    rhStrain: overrides.rhStrain ?? 3,
+    coachingNote: overrides.coachingNote ?? 'Prepare finger 2 early before crossing strings.',
+    practiceFocus: overrides.practiceFocus ?? ['Shared-finger 6th swaps'],
+    source: overrides.source ?? 'algorithmic',
+    createdAt: overrides.createdAt ?? '2026-01-01T12:00:00.000Z',
+  };
+}
+
+function mockFetchJson(body: unknown, status = 200) {
+  return vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) =>
+    new Response(JSON.stringify(body), {
+      status,
+      headers: { 'Content-Type': 'application/json' },
+    }),
+  );
+}
+
+/* ============================================================================
+ * 1. Storage Tests (Gemini-Only, RAM Key Isolation, Backup Security, Comfort)
+ * ========================================================================== */
+
+describe('storage.ts — persistence, backup export & Gemini-only RAM key isolation', () => {
+  beforeEach(() => {
+    installMockLocalStorage();
+  });
+
+  it('creates onboarding presets and defaults comfortLevel to returning_flow', () => {
+    const gettingBack = createDefaultProfile('getting_back');
+    expect(gettingBack.mastery.shifting.rating).toBe(3.0);
+    expect(gettingBack.mastery.crossed_double_stops.rating).toBe(2.5);
+    expect(gettingBack.preferences.comfortLevel).toBe('returning_flow');
+
+    const solid = createDefaultProfile('solid_returning');
+    expect(solid.mastery.bowing.rating).toBe(5.0);
+    expect(solid.mastery.double_stops.rating).toBe(4.0);
+    expect(solid.mastery.crossed_double_stops.rating).toBe(4.0);
+
+    const strong = createDefaultProfile('strong_returning');
+    expect(strong.mastery.shifting.rating).toBe(7.0);
+    expect(strong.mastery.crossed_double_stops.rating).toBe(6.0);
+  });
+
+  it('keeps API keys strictly in RAM, enforces Gemini-only config, purges legacy fields, and excludes secrets from backups', () => {
+    const profile = createDefaultProfile('solid_returning');
+    saveProfile(profile);
+
+    const llmCfg: LlmProviderConfig = {
+      ...createDefaultLlmConfig(),
+      enabled: true,
+      provider: 'gemini',
+      apiKey: 'AIza-SUPER-SECRET-KEY-999',
+      model: 'gemini-2.5-flash',
+      generationMode: 'full_ai',
+      autoComposeOnNext: true,
+    };
+    saveLlmConfig(llmCfg);
+
+    const rawSaved = localStorage.getItem(LLM_CONFIG_STORAGE_KEY) ?? '';
+    expect(rawSaved).not.toContain('AIza-SUPER-SECRET-KEY-999');
+    expect(Object.prototype.hasOwnProperty.call(JSON.parse(rawSaved), 'apiKey')).toBe(false);
+    expect(localStorage.getItem(PROFILE_STORAGE_KEY)).not.toContain('AIza-SUPER-SECRET-KEY-999');
+
+    // Non-secret preferences are persisted
+    const loadedCfg = loadLlmConfig();
+    expect(loadedCfg.apiKey).toBe('');
+    expect(loadedCfg.provider).toBe('gemini');
+    expect(loadedCfg.model).toBe('gemini-2.5-flash');
+    expect(loadedCfg.generationMode).toBe('full_ai');
+    expect(loadedCfg.autoComposeOnNext).toBe(true);
+
+    // Actively purges legacy 3rd-party provider, baseUrl, and apiKey fields found in localStorage
+    localStorage.setItem(
+      LLM_CONFIG_STORAGE_KEY,
+      JSON.stringify({
+        provider: 'openrouter',
+        baseUrl: 'https://openrouter.ai/api/v1',
+        model: 'google/gemini-2.5-flash',
+        apiKey: 'sk-or-legacy-secret-123',
+      }),
+    );
+    const purgedCfg = loadLlmConfig();
+    expect(purgedCfg.apiKey).toBe('');
+    expect(purgedCfg.provider).toBe('gemini');
+    expect(purgedCfg.model).toBe('gemini-2.5-flash');
+    const afterPurgeRaw = localStorage.getItem(LLM_CONFIG_STORAGE_KEY) ?? '';
+    expect(afterPurgeRaw).not.toContain('sk-or-legacy-secret-123');
+    expect(afterPurgeRaw).not.toContain('openrouter');
+    expect(Object.prototype.hasOwnProperty.call(JSON.parse(afterPurgeRaw), 'apiKey')).toBe(false);
+    expect(Object.prototype.hasOwnProperty.call(JSON.parse(afterPurgeRaw), 'baseUrl')).toBe(false);
+
+    // Exported profile JSON never leaks unexpected secrets
+    const polluted = Object.assign({}, profile, { apiKey: 'LEAK_TEST', llmConfig: llmCfg });
+    const exported = exportProfileJson(polluted as PlayerProfile);
+    expect(exported).not.toContain('AIza-SUPER-SECRET-KEY-999');
+    expect(exported).not.toContain('LEAK_TEST');
+    expect(exported).not.toContain('llmConfig');
+  });
+
+  it('round-trips export/import and normalizes legacy double_stops_crossed alias', () => {
+    const legacyBackup = JSON.stringify({
+      schemaVersion: 1,
+      mastery: {
+        shifting: { rating: 6.4, attempts: 5 },
+        double_stops_crossed: { rating: 5.2, attempts: 3 },
+      },
+      history: [],
+      steerLog: [],
+      bookmarks: [],
+      totalEtudesCompleted: 8,
+      totalSessions: 3,
+    });
+
+    const imported = importProfileJson(legacyBackup);
+    expect(imported.mastery.shifting.rating).toBe(6.4);
+    expect(imported.mastery.crossed_double_stops.rating).toBe(5.2);
+    expect(imported.mastery.crossed_double_stops.attempts).toBe(3);
+    expect(loadProfile().mastery.crossed_double_stops.rating).toBe(5.2);
+
+    expect(() => importProfileJson('not json')).toThrow(/Invalid JSON/);
+    expect(() => importProfileJson('{}')).toThrow(/missing mastery/);
+  });
+
+  it('toggles bookmarks immutably and resets profile without wiping non-secret Gemini preferences', () => {
+    const llmCfg: LlmProviderConfig = {
+      ...createDefaultLlmConfig(),
+      enabled: true,
+      provider: 'gemini',
+      apiKey: 'AIza-keep-in-ram-only',
+      model: 'gemini-2.5-pro',
+    };
+    saveLlmConfig(llmCfg);
+
+    let profile = createDefaultProfile('solid_returning');
+    const etude = makeSampleEtude({ id: 'bm_1' });
+
+    profile = toggleBookmark(profile, etude, 'Great Polo sixths');
+    expect(profile.bookmarks).toHaveLength(1);
+    expect(profile.bookmarks[0].note).toBe('Great Polo sixths');
+
+    profile = toggleBookmark(profile, etude);
+    expect(profile.bookmarks).toHaveLength(0);
+
+    const reset = resetProfile('getting_back');
+    expect(reset.mastery.shifting.rating).toBe(3.0);
+    const loaded = loadLlmConfig();
+    expect(loaded.provider).toBe('gemini');
+    expect(loaded.model).toBe('gemini-2.5-pro');
+    expect(loaded.apiKey).toBe('');
+  });
+});
+
+/* ============================================================================
+ * 2. Holistic Practice Notes Tests (Bounded Short-Term & Long-Term Markdown)
+ * ========================================================================== */
+
+describe('journal.ts — bounded holistic Practice Notes (caprice-practice-notes.md)', () => {
+  beforeEach(() => {
+    installMockLocalStorage();
+  });
+
+  it('serializes and parses Short-Term, Recent Sessions (max 3), & Long-Term Playing Style cleanly', () => {
+    const initial = loadPracticeNotes();
+    expect(initial.shortTermSession).toContain('Warming up cleanly');
+    expect(initial.recentSessions).toEqual([]);
+    expect(initial.longTermStyle).toContain('Kreutzer & Enrico Polo');
+
+    const md = serializePracticeNotesMd({
+      shortTermSession: '- Resting left thumb in 1st-3rd pos\n- Kreutzer bowings only',
+      recentSessions: ['2026-12-04: Kreutzer martele in A major'],
+      longTermStyle: '- Loves lyrical Enrico Polo sixths\n- Prefers G and D major',
+      updatedAt: '2026-12-05T07:20:00Z',
+    });
+    expect(md).toContain('# Caprice Studio — Practice Notes');
+    expect(md).toContain("## Today's Session Focus (Short-Term)");
+    expect(md).toContain('## Recent Sessions (Last 3)');
+    expect(md).toContain('## Long-Term Playing Style');
+
+    const parsed = parsePracticeNotesMd(md);
+    expect(parsed.shortTermSession).toBe(
+      '- Resting left thumb in 1st-3rd pos\n- Kreutzer bowings only',
+    );
+    expect(parsed.recentSessions).toEqual(['2026-12-04: Kreutzer martele in A major']);
+    expect(parsed.longTermStyle).toBe(
+      '- Loves lyrical Enrico Polo sixths\n- Prefers G and D major',
+    );
+  });
+
+  it('enforces strict bullet caps, 3-line recentSessions ring buffer, and holistic rewrites without unbounded growth', () => {
+    const base = createDefaultPracticeNotes();
+    const manyBullets = Array.from({ length: 15 }, (_, i) => `- Bullet ${i + 1}`).join('\n');
+
+    const updated = applyHolisticNoteUpdates(base, {
+      updatedShortTermNotes: manyBullets,
+      updatedLongTermNotes: manyBullets,
+    });
+
+    expect(updated.shortTermSession.split('\n')).toHaveLength(MAX_SHORT_TERM_BULLETS);
+    expect(updated.longTermStyle.split('\n')).toHaveLength(MAX_LONG_TERM_BULLETS);
+
+    // Clear Session archives 1 line onto max-3 recentSessions ring buffer & resets shortTermSession
+    let state = applyHolisticNoteUpdates(updated, {
+      updatedShortTermNotes: '- Session A: Polo sixths',
+    });
+    state = clearShortTermSessionNotes(state, new Date('2026-12-01T10:00:00Z'));
+    state = applyHolisticNoteUpdates(state, { updatedShortTermNotes: '- Session B: Kreutzer #2' });
+    state = clearShortTermSessionNotes(state, new Date('2026-12-02T10:00:00Z'));
+    state = applyHolisticNoteUpdates(state, { updatedShortTermNotes: '- Session C: Bariolage' });
+    state = clearShortTermSessionNotes(state, new Date('2026-12-03T10:00:00Z'));
+    state = applyHolisticNoteUpdates(state, { updatedShortTermNotes: '- Session D: Shifting' });
+    state = clearShortTermSessionNotes(state, new Date('2026-12-04T10:00:00Z'));
+
+    expect(state.recentSessions).toHaveLength(3);
+    expect(state.recentSessions[0]).toContain('2026-12-04: Session D: Shifting');
+    expect(state.recentSessions[2]).toContain('2026-12-02: Session B: Kreutzer #2');
+    expect(state.shortTermSession).toContain('Warming up cleanly');
+    expect(state.longTermStyle).toBe(updated.longTermStyle);
+  });
+
+  it('imports valid .md files, rejects JSON, and builds exact LLM context', () => {
+    expect(() => importPracticeNotesMd('')).toThrow(/empty/);
+    expect(() => importPracticeNotesMd('{"foo": 1}')).toThrow(/not JSON/);
+
+    const imported = importPracticeNotesMd(
+      "# Caprice Studio — Practice Notes\n\n## Today's Session Focus (Short-Term)\n- Light bow arm recovery\n\n## Recent Sessions (Last 3)\n- 2026-12-04: Polo thirds in G\n\n## Long-Term Playing Style\n- Prefers cantabile D minor studies\n",
+    );
+    expect(imported.shortTermSession).toBe('- Light bow arm recovery');
+    expect(imported.recentSessions).toEqual(['2026-12-04: Polo thirds in G']);
+    expect(imported.longTermStyle).toBe('- Prefers cantabile D minor studies');
+    expect(localStorage.getItem(JOURNAL_STORAGE_KEY)).toContain('Light bow arm recovery');
+
+    const ctx = buildJournalContextForLlm(imported);
+    expect(ctx).toContain('caprice-practice-notes.md');
+    expect(ctx).toContain('- Light bow arm recovery');
+    expect(ctx).toContain('- 2026-12-04: Polo thirds in G');
+    expect(ctx).toContain('- Prefers cantabile D minor studies');
+  });
+});
+
+/* ============================================================================
+ * 3. Adaptive Engine Tests (Comfort Level, Served Telemetry, Strain Guardrails)
+ * ========================================================================== */
+
+describe('adaptive.ts — comfort levels, telemetry, strain guardrails & memory distillation', () => {
+  it('applies ComfortLevel cleanly without numeric grading controls', () => {
+    let profile = createDefaultProfile('solid_returning');
+    profile = applyComfortLevel(profile, 'gentle_warmup');
+    expect(profile.preferences.comfortLevel).toBe('gentle_warmup');
+    expect(profile.mastery.bowing.rating).toBe(3.0);
+
+    profile = applyComfortLevel(profile, 'virtuoso_stretch');
+    expect(profile.preferences.comfortLevel).toBe('virtuoso_stretch');
+    expect(profile.mastery.shifting.rating).toBe(8.5);
+  });
+
+  it('advances session telemetry, Auto Mix strain window, and SessionSteer TTL via recordEtudeServed', () => {
+    const profile = createDefaultProfile('solid_returning');
+    let session = createInitialSession();
+    session = applyManualPhysicalState(session, 'left_hand_recovery');
+    expect(session.activeSteer?.remainingEtudes).toBe(3);
+
+    const bowEtude = makeSampleEtude({ skillId: 'bowing', lhStrain: 2, rhStrain: 3 });
+    const s1 = recordEtudeServed(profile, session, bowEtude);
+    expect(s1.profile.totalEtudesCompleted).toBe(1);
+    expect(s1.session.etudesCompleted).toBe(1);
+    expect(s1.session.activeSteer?.remainingEtudes).toBe(2);
+
+    const s2 = recordEtudeServed(s1.profile, s1.session, bowEtude);
+    expect(s2.session.activeSteer?.remainingEtudes).toBe(1);
+
+    const s3 = recordEtudeServed(s2.profile, s2.session, bowEtude);
+    expect(s3.session.activeSteer).toBeNull();
+    expect(s3.session.physicalState).toBe('fresh');
+  });
+
+  it('supports legacy recordFeedback / undoLastFeedback math cleanly', () => {
+    const profile = createDefaultProfile('solid_returning');
+    const session = createInitialSession();
+    const etude = makeSampleEtude({ skillId: 'shifting', lhStrain: 3, rhStrain: 2 });
+
+    const r1 = recordFeedback(profile, session, etude, 'too_easy', [], new Date('2026-05-01T10:00:00Z'));
+    expect(r1.profile.mastery.shifting.rating).toBeGreaterThan(5.0);
+
+    const undone = undoLastFeedback(r1.profile, r1.session, r1.previousProfile, r1.previousSession);
+    expect(undone.profile.mastery.shifting.rating).toBe(5.0);
+    expect(undone.session.etudesCompleted).toBe(0);
+  });
+
+  it('enforces Auto Mix strain guardrails: no back-to-back lhStrain >= 4 and rolling 3-etude LH cap <= 10', () => {
+    const profile = createDefaultProfile('solid_returning');
+    profile.mastery.crossed_double_stops.etudesSincePracticed = 20;
+    profile.mastery.double_stops.etudesSincePracticed = 20;
+    profile.mastery.agility.etudesSincePracticed = 20;
+
+    let session = createInitialSession();
+    session.physicalState = 'fresh';
+    session.recentLhStrains = [3, 5];
+    session.recentSkills = ['shifting', 'crossed_double_stops'];
+
+    for (let seed = 1; seed <= 10; seed++) {
+      const plan = selectNextWorkoutPlan(profile, session, { seed });
+      expect(plan.lhStrain).toBeLessThan(4);
+      expect(5 + plan.lhStrain).toBeLessThanOrEqual(10);
+      expect(SKILL_META[plan.skillId].lhStrain).toBeLessThan(4);
+    }
+
+    session = {
+      ...session,
+      recentLhStrains: [5, 3],
+      recentSkills: ['crossed_double_stops', 'shifting'],
+    };
+    const cappedPlan = selectNextWorkoutPlan(profile, session, { seed: 99 });
+    expect(8 + cappedPlan.lhStrain).toBeLessThanOrEqual(10);
+  });
+
+  it('applies manual physical state, focus mode, clamped steer profile adjustments, and distills memory brief', () => {
+    let profile = createDefaultProfile('solid_returning');
+    profile = applySteerProfileAdjustments(profile, [
+      { skillId: 'bowing', ratingDelta: 2.5, reason: 'clamped to +1.0' },
+      { skillId: 'crossed_double_stops', ratingDelta: -3.0, reason: 'clamped to -1.0' },
+    ]);
+    expect(profile.mastery.bowing.rating).toBe(6.0);
+    expect(profile.mastery.crossed_double_stops.rating).toBe(3.0);
+
+    profile = appendSteerLog(profile, {
+      id: 'sl_1',
+      transcript: 'Left hand is cramping after those sixths',
+      summary: 'Switched to LH recovery bowing',
+      physicalState: 'left_hand_recovery',
+      inferredFrictionTags: ['hand_tension'],
+      source: 'voice_audio',
+      timestamp: '2026-05-01T10:00:00Z',
+    });
+    profile = appendSteerLog(profile, {
+      id: 'sl_2',
+      transcript: 'Still feeling thumb tightness',
+      summary: 'Kept LH recovery',
+      physicalState: 'left_hand_recovery',
+      inferredFrictionTags: ['hand_tension'],
+      source: 'text',
+      timestamp: '2026-05-02T10:00:00Z',
+    });
+
+    let session = createInitialSession();
+    session = applyManualPhysicalState(session, 'bow_arm_recovery');
+    expect(session.physicalState).toBe('bow_arm_recovery');
+    expect(session.activeSteer?.tempoScale).toBe(0.82);
+
+    session = applyManualFocusMode(session, 'polo_crossed');
+    expect(session.focusMode).toBe('polo_crossed');
+
+    const brief = buildPlayerMemoryBrief(profile, session);
+    expect(brief).toContain('PLAYER MEMORY BRIEF');
+    expect(brief).toContain('Left hand is cramping');
+    expect(brief).toContain('Recurring pattern: player reported left-hand fatigue 2 times');
+    expect(brief).toContain('NEVER mechanical Sevcik');
+    expect(brief.length).toBeLessThan(2200);
+  });
+});
+
+/* ============================================================================
+ * 4. Gemini-Only LLM Client Tests (Discovery, Header Auth, Audio, Retry)
+ * ========================================================================== */
+
+describe('llmClient.ts — Google Gemini only, live model discovery, native audio & validator retry', () => {
+  const originalFetch = globalThis.fetch;
+
+  beforeEach(() => {
+    installMockLocalStorage();
+  });
+
+  afterEach(() => {
+    globalThis.fetch = originalFetch;
+    vi.restoreAllMocks();
+  });
+
+  it('fetches and sorts Gemini models (generateContent only, newest first) using header-only x-goog-api-key', async () => {
+    const fetchSpy = mockFetchJson({
+      models: [
+        { name: 'models/embedding-001', displayName: 'Embedding', supportedGenerationMethods: ['embedContent'] },
+        { name: 'models/gemini-1.5-pro', displayName: 'Gemini 1.5 Pro', supportedGenerationMethods: ['generateContent'] },
+        { name: 'models/gemini-2.5-flash', displayName: 'Gemini 2.5 Flash', supportedGenerationMethods: ['generateContent'] },
+        { name: 'models/gemini-3.0-flash', displayName: 'Gemini 3.0 Flash', supportedGenerationMethods: ['generateContent'] },
+      ],
+    });
+    globalThis.fetch = fetchSpy as unknown as typeof fetch;
+
+    const models = await fetchAvailableModels({
+      ...createDefaultLlmConfig(),
+      provider: 'gemini',
+      apiKey: 'AIza-test',
+    });
+
+    expect(models.map((m) => m.id)).toEqual(['gemini-3.0-flash', 'gemini-2.5-flash', 'gemini-1.5-pro']);
+    expect(models.every((m) => m.supportsAudio)).toBe(true);
+
+    const calledUrl = String(fetchSpy.mock.calls[0][0]);
+    const calledHeaders = fetchSpy.mock.calls[0][1]?.headers as Record<string, string>;
+    expect(calledUrl).toBe('https://generativelanguage.googleapis.com/v1beta/models');
+    expect(calledUrl).not.toContain('?key=');
+    expect(calledHeaders['x-goog-api-key']).toBe('AIza-test');
+  });
+
+  it('sends Gemini native audio inlineData & header-only auth, and tests connection', async () => {
+    const fetchSpy = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) =>
+      new Response(
+        JSON.stringify({
+          candidates: [{ content: { parts: [{ text: '{"ok":true,"heard":"Kreutzer"}' }] } }],
+        }),
+        { status: 200 },
+      ),
+    );
+    globalThis.fetch = fetchSpy as unknown as typeof fetch;
+
+    const gemRes = await callLlmJson<{ ok: boolean; heard: string }>(
+      { ...createDefaultLlmConfig(), provider: 'gemini', apiKey: 'AIza-key', model: 'gemini-2.5-flash' },
+      'System',
+      [
+        { type: 'text', text: 'Transcribe' },
+        { type: 'audio', mimeType: 'audio/mp4', data: 'QUJDRA==' },
+      ],
+    );
+    expect(gemRes.ok).toBe(true);
+
+    const gemUrl = String(fetchSpy.mock.calls[0][0]);
+    const gemHeaders = fetchSpy.mock.calls[0][1]?.headers as Record<string, string>;
+    expect(gemUrl).toBe('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent');
+    expect(gemUrl).not.toContain('?key=');
+    expect(gemHeaders['x-goog-api-key']).toBe('AIza-key');
+    const gemBody = JSON.parse(String(fetchSpy.mock.calls[0][1]?.body));
+    expect(gemBody.contents[0].parts[1]).toEqual({
+      inlineData: { mimeType: 'audio/mp4', data: 'QUJDRA==' },
+    });
+    expect(gemBody.generationConfig.responseMimeType).toBe('application/json');
+
+    const conn = await testLlmConnection({
+      ...createDefaultLlmConfig(),
+      provider: 'gemini',
+      apiKey: 'AIza-key',
+      model: 'gemini-2.5-flash',
+    });
+    expect(conn.ok).toBe(true);
+    expect(conn.latencyMs).toBeGreaterThanOrEqual(1);
+  });
+
+  it('injects Practice Notes, retries once on invalid Gemini etude output, and validates playability', async () => {
+    const profile = createDefaultProfile('solid_returning');
+    const session = createInitialSession();
+    const plan = selectNextWorkoutPlan(profile, session, { skillId: 'bowing', seed: 7 });
+    const notes = {
+      shortTermSession: '- Protect left thumb today',
+      recentSessions: [],
+      longTermStyle: '- Loves warm G major Kreutzer bowings',
+      updatedAt: '2026-12-05T07:20:00Z',
+    };
+
+    let attempt = 0;
+    const fetchSpy = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => {
+      attempt += 1;
+      if (attempt === 1) {
+        return new Response(
+          JSON.stringify({
+            candidates: [{ content: { parts: [{ text: JSON.stringify({ title: 'Broken Draft', measures: [] }) }] } }],
+          }),
+          { status: 200 },
+        );
+      }
+      const validRaw = {
+        title: 'Kreutzer Study in G Major',
+        style: 'kreutzer',
+        skillId: 'bowing',
+        difficulty: 4.5,
+        keySignature: 'G',
+        timeSignature: { beats: 4, beatValue: 4 },
+        tempoBpm: 96,
+        tempoMarking: 'Allegro moderato',
+        coachingNote: 'Keep whole-bow contact centered between bridge and fingerboard.',
+        measures: [
+          {
+            harmony: 'I',
+            events: [
+              { duration: 'q', pitches: [{ vexKey: 'g/4', string: 'D', finger: 3 }], bowing: 'down' },
+              { duration: 'q', pitches: [{ vexKey: 'b/4', string: 'A', finger: 1 }], bowing: 'up' },
+              { duration: 'q', pitches: [{ vexKey: 'd/5', string: 'A', finger: 3 }], bowing: 'down' },
+              { duration: 'q', pitches: [{ vexKey: 'b/4', string: 'A', finger: 1 }], bowing: 'up' },
+            ],
+          },
+          {
+            harmony: 'V7',
+            events: [
+              { duration: 'q', pitches: [{ vexKey: 'a/4', string: 'A', finger: 0 }], bowing: 'down' },
+              { duration: 'q', pitches: [{ vexKey: 'f#/4', string: 'D', finger: 2 }], bowing: 'up' },
+              { duration: 'h', pitches: [{ vexKey: 'g/4', string: 'D', finger: 3 }], bowing: 'down' },
+            ],
+          },
+        ],
+        slurs: [],
+        hairpins: [],
+      };
+      return new Response(
+        JSON.stringify({
+          candidates: [{ content: { parts: [{ text: JSON.stringify(validRaw) }] } }],
+        }),
+        { status: 200 },
+      );
+    });
+    globalThis.fetch = fetchSpy as unknown as typeof fetch;
+
+    const etude = await generateLlmEtude(
+      plan,
+      profile,
+      { ...createDefaultLlmConfig(), enabled: true, provider: 'gemini', apiKey: 'AIza-test', model: 'gemini-2.5-flash' },
+      'Give me buoyant Kreutzer bowing',
+      session,
+      notes,
+    );
+
+    expect(attempt).toBe(2);
+    expect(etude.source).toBe('llm');
+    expect(etude.llmMeta?.provider).toBe('gemini');
+    expect(etude.measures).toHaveLength(2);
+    expect(etude.measures[0].events[0].pitches[0].midi).toBe(67);
+
+    const firstPromptBody = JSON.parse(String(fetchSpy.mock.calls[0][1]?.body));
+    expect(firstPromptBody.contents[0].parts[0].text).toContain('Protect left thumb today');
+    expect(firstPromptBody.contents[0].parts[0].text).toContain('Loves warm G major Kreutzer bowings');
+  });
+});
+
+/* ============================================================================
+ * 5. Semantic Steer Tests (Gemini-Only, Holistic Notes, full_ai)
+ * ========================================================================== */
+
+describe('steer.ts — Gemini-only semantic steer & holistic Coach Notes', () => {
+  const originalFetch = globalThis.fetch;
+
+  beforeEach(() => {
+    installMockLocalStorage();
+  });
+
+  afterEach(() => {
+    globalThis.fetch = originalFetch;
+    vi.restoreAllMocks();
+  });
+
+  function makeCtx(): SteerContext {
+    return {
+      currentEtude: makeSampleEtude(),
+      activeSteer: null,
+      profile: createDefaultProfile('solid_returning'),
+    };
+  }
+
+  it('returns status: needs_llm cleanly when no Gemini API key is in RAM', async () => {
+    const res = await executeSemanticSteer(
+      { kind: 'text', transcript: 'My left hand is cramping, give me light bowing' },
+      makeCtx(),
+      createDefaultLlmConfig(),
+    );
+
+    expect(res.status).toBe('needs_llm');
+    expect(res.shouldAdvance).toBe(false);
+    expect(res.transcript).toBe('My left hand is cramping, give me light bowing');
+  });
+
+  it('routes Gemini native audio clip inlineData, injects Practice Notes, and parses holistic rewrites', async () => {
+    const fetchSpy = mockFetchJson({
+      candidates: [
+        {
+          content: {
+            parts: [
+              {
+                text: JSON.stringify({
+                  transcript: 'My left hand is cramping after those Polo sixths',
+                  coachingReply: 'Resting your left hand now — switching to light Kreutzer bowing in 1st–3rd position.',
+                  sessionSteer: {
+                    physicalState: 'left_hand_recovery',
+                    avoidSkills: ['double_stops', 'double_stops_crossed', 'agility'],
+                    preferSkills: ['bowing', 'arpeggios'],
+                    preferredArchetypes: ['bow_detache_martele'],
+                    maxPosition: 3,
+                    spanScale: 0.85,
+                    difficultyDelta: -0.5,
+                    techniqueHints: ['light-thumb', 'bow-focused'],
+                    remainingEtudes: 3,
+                    summaryLabel: 'LH Recovery · Bow-Focused',
+                  },
+                  inferredFrictionTags: ['hand_tension'],
+                  updatedShortTermNotes: '- Resting left hand after Polo sixths\n- Bow-focused Kreutzer in 1st–3rd position',
+                  updatedLongTermNotes: '- Keep Polo double-stop sets concise to avoid thumb fatigue',
+                  commands: ['next_etude'],
+                  shouldAdvance: true,
+                }),
+              },
+            ],
+          },
+        },
+      ],
+    });
+    globalThis.fetch = fetchSpy as unknown as typeof fetch;
+
+    const customNotes = {
+      shortTermSession: '- Warming up in G major',
+      recentSessions: [],
+      longTermStyle: '- Enjoys Enrico Polo cantabile',
+      updatedAt: '2026-12-05T07:20:00Z',
+    };
+
+    const res = await executeSemanticSteer(
+      { kind: 'audio', audioBase64: 'TUVESUFfQVVESU8=', mimeType: 'audio/mp4' },
+      makeCtx(),
+      {
+        ...createDefaultLlmConfig(),
+        enabled: true,
+        provider: 'gemini',
+        apiKey: 'AIza-audio-key',
+        model: 'gemini-2.5-flash',
+        generationMode: 'steer_local',
+      },
+      undefined,
+      customNotes,
+    );
+
+    expect(res.status).toBe('applied');
+    expect(res.transcript).toContain('Polo sixths');
+    expect(res.sessionSteer?.physicalState).toBe('left_hand_recovery');
+    expect(res.sessionSteer?.avoidSkills).toContain('crossed_double_stops');
+    expect(res.sessionSteer?.maxPosition).toBe(3);
+    expect(res.inferredFrictionTags).toEqual(['hand_tension']);
+    expect(res.updatedShortTermNotes).toContain('Resting left hand');
+    expect(res.updatedLongTermNotes).toContain('avoid thumb fatigue');
+    expect(res.shouldAdvance).toBe(true);
+    expect(res.generatedEtude).toBeUndefined();
+
+    const calledUrl = String(fetchSpy.mock.calls[0][0]);
+    const calledHeaders = fetchSpy.mock.calls[0][1]?.headers as Record<string, string>;
+    expect(calledUrl).not.toContain('?key=');
+    expect(calledHeaders['x-goog-api-key']).toBe('AIza-audio-key');
+
+    const sentBody = JSON.parse(String(fetchSpy.mock.calls[0][1]?.body));
+    expect(sentBody.contents[0].parts[0].text).toContain('Warming up in G major');
+    expect(sentBody.contents[0].parts[0].text).toContain('Enjoys Enrico Polo cantabile');
+    expect(sentBody.contents[0].parts[1].inlineData).toEqual({
+      mimeType: 'audio/mp4',
+      data: 'TUVESUFfQVVESU8=',
+    });
+  });
+
+  it('supports full_ai mode with Gemini by composing a validated Etude after semantic steer', async () => {
+    let callCount = 0;
+    globalThis.fetch = vi.fn(async () => {
+      callCount += 1;
+      if (callCount === 1) {
+        return new Response(
+          JSON.stringify({
+            candidates: [
+              {
+                content: {
+                  parts: [
+                    {
+                      text: JSON.stringify({
+                        transcript: 'Give me lyrical Kreutzer shifting in D major',
+                        coachingReply: 'Composing a cantabile D major Kreutzer shifting miniature for you.',
+                        sessionSteer: {
+                          physicalState: 'fresh',
+                          avoidSkills: [],
+                          preferSkills: ['shifting'],
+                          preferredArchetypes: ['shift_same_finger'],
+                          difficultyDelta: 0,
+                          preferredStyle: 'kreutzer',
+                          preferredKey: 'D',
+                          techniqueHints: ['cantabile'],
+                          remainingEtudes: 2,
+                          summaryLabel: 'Kreutzer Shifting · D',
+                        },
+                        nextRequestOverrides: {
+                          skillId: 'shifting',
+                          keySignature: 'D',
+                          style: 'kreutzer',
+                        },
+                        inferredFrictionTags: [],
+                        commands: ['next_etude'],
+                        shouldAdvance: true,
+                      }),
+                    },
+                  ],
+                },
+              },
+            ],
+          }),
+          { status: 200 },
+        );
+      }
+      return new Response(
+        JSON.stringify({
+          candidates: [
+            {
+              content: {
+                parts: [
+                  {
+                    text: JSON.stringify({
+                      title: 'Cantabile Shifting Study in D',
+                      style: 'kreutzer',
+                      skillId: 'shifting',
+                      difficulty: 5.0,
+                      keySignature: 'D',
+                      timeSignature: { beats: 4, beatValue: 4 },
+                      tempoBpm: 80,
+                      tempoMarking: 'Andante espressivo',
+                      coachingNote: 'Release thumb lightly on the 1st-to-3rd position glide.',
+                      measures: [
+                        {
+                          harmony: 'I',
+                          events: [
+                            { duration: 'h', pitches: [{ vexKey: 'd/4', string: 'D', finger: 0 }], bowing: 'down' },
+                            { duration: 'h', pitches: [{ vexKey: 'f#/4', string: 'D', finger: 2 }], bowing: 'up' },
+                          ],
+                        },
+                        {
+                          harmony: 'I',
+                          events: [
+                            { duration: 'h', pitches: [{ vexKey: 'a/4', string: 'A', finger: 0 }], bowing: 'down' },
+                            { duration: 'h', pitches: [{ vexKey: 'd/5', string: 'A', finger: 3 }], bowing: 'up' },
+                          ],
+                        },
+                      ],
+                      slurs: [],
+                      hairpins: [],
+                    }),
+                  },
+                ],
+              },
+            },
+          ],
+        }),
+        { status: 200 },
+      );
+    }) as unknown as typeof fetch;
+
+    const res = await executeSemanticSteer(
+      { kind: 'text', transcript: 'Give me lyrical Kreutzer shifting in D major' },
+      makeCtx(),
+      {
+        ...createDefaultLlmConfig(),
+        enabled: true,
+        provider: 'gemini',
+        apiKey: 'AIza-test',
+        model: 'gemini-2.5-flash',
+        generationMode: 'full_ai',
+      },
+    );
+
+    expect(callCount).toBe(2);
+    expect(res.status).toBe('applied');
+    expect(res.generatedEtude).toBeDefined();
+    expect(res.generatedEtude?.source).toBe('llm');
+    expect(res.generatedEtude?.llmMeta?.provider).toBe('gemini');
+    expect(res.generatedEtude?.keySignature).toBe('D');
+  });
+
+  it('sanitizes clear_steer and clamps profileAdjustments in parseSemanticSteerResponse', () => {
+    const res = parseSemanticSteerResponse(
+      {
+        transcript: 'I feel fresh again, clear restrictions',
+        coachingReply: 'Cleared active constraints — back to Auto Musical Mix.',
+        clearSteer: true,
+        sessionSteer: null,
+        profileAdjustments: [{ skillId: 'double_stops', ratingDelta: 4.5, reason: 'huge jump' }],
+        commands: ['clear_steer'],
+        shouldAdvance: false,
+      },
+      'fallback',
+      makeCtx(),
+    );
+
+    expect(res.status).toBe('applied');
+    expect(res.sessionSteer).toBeNull();
+    expect(res.commands).toContain('clear_steer');
+    expect(res.profileAdjustments?.[0].ratingDelta).toBe(1.0);
+  });
+});
+
+/* ============================================================================
+ * 6. Dynamic Full-Page 13" Bar Count Tests (16–32 bars on tablet/desktop)
+ * ========================================================================== */
+
+describe('adaptive.ts — computePageFitMeasureCount & full 13" page density', () => {
+  const ipadPortrait = { width: 1024, height: 1366, preset: 'ipad13-portrait' as const, notationScale: 100 };
+  const ipadLandscape = { width: 1366, height: 1024, preset: 'ipad13-landscape' as const, notationScale: 100 };
+  const desktopWide = { width: 1440, height: 900, preset: 'desktop-wide' as const, notationScale: 100 };
+  const compactPhone = { width: 390, height: 844, preset: 'compact' as const, notationScale: 100 };
+  const meter44 = { beats: 4, beatValue: 4 };
+
+  it('gives full-page counts: dense 16ths 16–20 bars, spacious Polo double stops 24–32 bars on 13" iPad', () => {
+    const densePortrait = computePageFitMeasureCount('bowing', 'bow_kreutzer2_perms', meter44, ipadPortrait);
+    const poloPortrait = computePageFitMeasureCount('double_stops', 'polo_cantabile_sixths', meter44, ipadPortrait);
+    const crossedPortrait = computePageFitMeasureCount('crossed_double_stops', 'cds_sixths_swap', meter44, ipadPortrait);
+
+    expect(densePortrait).toBeGreaterThanOrEqual(16);
+    expect(densePortrait).toBeLessThanOrEqual(20);
+    expect(poloPortrait).toBeGreaterThanOrEqual(28);
+    expect(poloPortrait).toBeLessThanOrEqual(32);
+    expect(crossedPortrait).toBeGreaterThanOrEqual(28);
+    expect(poloPortrait).toBeGreaterThan(densePortrait);
+
+    const denseLandscape = computePageFitMeasureCount('bowing', 'bow_spiccato', meter44, ipadLandscape);
+    const poloLandscape = computePageFitMeasureCount('double_stops', 'polo_cantabile_thirds', meter44, ipadLandscape);
+    expect(denseLandscape).toBe(16);
+    expect(poloLandscape).toBe(24);
+    expect(poloLandscape).toBeGreaterThan(denseLandscape);
+  });
+
+  it('never returns 8-bar snippets on tablet/desktop and produces equal or more bars on 13" iPad Portrait than Compact', () => {
+    const cases: Array<[Parameters<typeof computePageFitMeasureCount>[0], string]> = [
+      ['bowing', 'bow_kreutzer2_perms'],
+      ['agility', 'agil_chromatic'],
+      ['arpeggios', 'arp_kreutzer_12'],
+      ['shifting', 'shift_same_finger'],
+      ['bowing', 'bow_detache_martele'],
+      ['arpeggios', 'arp_triad_3_4str'],
+      ['double_stops', 'polo_cantabile_sixths'],
+      ['crossed_double_stops', 'cds_thirds_interlock'],
+    ];
+
+    for (const [skill, archetypeId] of cases) {
+      const portraitBars = computePageFitMeasureCount(skill, archetypeId, meter44, ipadPortrait);
+      const landscapeBars = computePageFitMeasureCount(skill, archetypeId, meter44, ipadLandscape);
+      const compactBars = computePageFitMeasureCount(skill, archetypeId, meter44, compactPhone);
+      expect(portraitBars).toBeGreaterThanOrEqual(compactBars);
+      expect(portraitBars).toBeGreaterThanOrEqual(16);
+      expect(landscapeBars).toBeGreaterThanOrEqual(16);
+      expect(portraitBars % 4).toBe(0);
+      expect(compactBars % 4).toBe(0);
+      expect(compactBars).toBeGreaterThanOrEqual(12);
+      expect(portraitBars).toBeLessThanOrEqual(32);
+    }
+  });
+
+  it('gives medium 8ths 20 (Landscape/Desktop) and 24 (13" Portrait) and respects notationScale', () => {
+    const dense92 = computePageFitMeasureCount('bowing', 'bow_bariolage', meter44, {
+      ...ipadPortrait,
+      notationScale: 92,
+    });
+    const dense112 = computePageFitMeasureCount('bowing', 'bow_bariolage', meter44, {
+      ...ipadPortrait,
+      notationScale: 112,
+    });
+    expect(dense92).toBeLessThanOrEqual(20);
+    expect(dense112).toBeLessThanOrEqual(dense92);
+
+    const shiftingLandscape = computePageFitMeasureCount('shifting', 'shift_old_finger', meter44, desktopWide);
+    const shiftingPortrait = computePageFitMeasureCount('shifting', 'shift_old_finger', meter44, ipadPortrait);
+    const shiftingCompact = computePageFitMeasureCount('shifting', 'shift_old_finger', meter44, compactPhone);
+    expect(shiftingLandscape).toBe(20);
+    expect(shiftingPortrait).toBe(24);
+    expect(shiftingCompact).toBe(12);
+
+    const polo92 = computePageFitMeasureCount('crossed_double_stops', 'cds_sixths_swap', meter44, {
+      ...ipadLandscape,
+      notationScale: 92,
+    });
+    const polo112 = computePageFitMeasureCount('crossed_double_stops', 'cds_sixths_swap', meter44, {
+      ...ipadLandscape,
+      notationScale: 112,
+    });
+    expect(polo112).toBeLessThanOrEqual(polo92);
+  });
+
+  it('wires computePageFitMeasureCount into selectNextWorkoutPlan unless barCount is explicitly forced', () => {
+    const profile = createDefaultProfile('solid_returning');
+    const session = { ...createInitialSession(), physicalState: 'fresh' as const };
+
+    const poloPlan = selectNextWorkoutPlan(profile, session, {
+      skillId: 'crossed_double_stops',
+      archetypeId: 'cds_sixths_swap',
+      viewport: ipadPortrait,
+      seed: 101,
+    });
+    expect(poloPlan.barCount).toBeGreaterThanOrEqual(28);
+    expect(poloPlan.barCount).toBeLessThanOrEqual(32);
+
+    const densePlan = selectNextWorkoutPlan(profile, session, {
+      skillId: 'bowing',
+      archetypeId: 'bow_kreutzer2_perms',
+      viewport: ipadPortrait,
+      seed: 101,
+    });
+    expect(densePlan.barCount).toBeGreaterThanOrEqual(16);
+    expect(densePlan.barCount).toBeLessThanOrEqual(20);
+    expect(poloPlan.barCount).toBeGreaterThan(densePlan.barCount);
+
+    const forcedPlan = selectNextWorkoutPlan(profile, session, {
+      skillId: 'crossed_double_stops',
+      archetypeId: 'cds_sixths_swap',
+      viewport: ipadPortrait,
+      barCount: 8,
+      seed: 101,
+    });
+    expect(forcedPlan.barCount).toBe(8);
+  });
+});

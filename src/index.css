@@ -1,0 +1,208 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================================
+ * Caprice Studio — Archival Reading Themes (Sheet / Stage Dark / Print Crisp)
+ * All notation ink-to-paper pairings exceed 12:1 contrast for 3-foot reading.
+ * ========================================================================== */
+
+:root,
+[data-theme='sheet'] {
+  --bg-shell: #f2ede2;
+  --bg-paper: #faf7f0;
+  --bg-elevated: #fffdf8;
+  --bg-subtle: #e9e2d3;
+  --ink-primary: #1a1816;
+  --ink-secondary: #575148;
+  --ink-muted: #847b6e;
+  --border-subtle: rgba(26, 24, 22, 0.1);
+  --border-strong: rgba(26, 24, 22, 0.2);
+  --accent-primary: #8c3b2b;
+  --accent-primary-hover: #732e20;
+  --accent-primary-ink: #faf7f0;
+  --accent-soft: rgba(140, 59, 43, 0.11);
+  --mic-listening: #b83b2a;
+  --mic-listening-glow: rgba(184, 59, 42, 0.22);
+  --steer-confirm: #2f6f4e;
+  --rate-easy: #2f6f4e;
+  --rate-solid: #3b627e;
+  --rate-stretch: #a6681f;
+  --rate-rough: #a33b3b;
+  --shadow-paper: 0 1px 3px rgba(26, 24, 22, 0.06), 0 8px 24px rgba(26, 24, 22, 0.05);
+  --font-serif: 'Cormorant Garamond', 'Baskerville', Georgia, serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', monospace;
+}
+
+[data-theme='stage'] {
+  --bg-shell: #1c1a17;
+  --bg-paper: #141311;
+  --bg-elevated: #24211d;
+  --bg-subtle: #2c2823;
+  --ink-primary: #efeae0;
+  --ink-secondary: #b5aca0;
+  --ink-muted: #857c70;
+  --border-subtle: rgba(239, 234, 224, 0.11);
+  --border-strong: rgba(239, 234, 224, 0.22);
+  --accent-primary: #d48063;
+  --accent-primary-hover: #e09175;
+  --accent-primary-ink: #141311;
+  --accent-soft: rgba(212, 128, 99, 0.16);
+  --mic-listening: #e87161;
+  --mic-listening-glow: rgba(232, 113, 97, 0.26);
+  --steer-confirm: #6bb58b;
+  --rate-easy: #6bb58b;
+  --rate-solid: #7aa8c9;
+  --rate-stretch: #dba159;
+  --rate-rough: #dc7878;
+  --shadow-paper: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 28px rgba(0, 0, 0, 0.35);
+}
+
+[data-theme='crisp'] {
+  --bg-shell: #f3f3f1;
+  --bg-paper: #ffffff;
+  --bg-elevated: #ffffff;
+  --bg-subtle: #e8e8e5;
+  --ink-primary: #0a0a0a;
+  --ink-secondary: #3d3d3a;
+  --ink-muted: #6b6b66;
+  --border-subtle: rgba(10, 10, 10, 0.14);
+  --border-strong: rgba(10, 10, 10, 0.28);
+  --accent-primary: #7a281a;
+  --accent-primary-hover: #5f1d12;
+  --accent-primary-ink: #ffffff;
+  --accent-soft: rgba(122, 40, 26, 0.1);
+  --mic-listening: #a82414;
+  --mic-listening-glow: rgba(168, 36, 20, 0.2);
+  --steer-confirm: #235c3e;
+  --rate-easy: #235c3e;
+  --rate-solid: #2a4e69;
+  --rate-stretch: #8f5612;
+  --rate-rough: #8f2929;
+  --shadow-paper: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+/* ============================================================================
+ * 13" iPad Music-Stand Viewport Lock & Touch Ergonomics
+ * ========================================================================== */
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100dvh;
+    width: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+    -webkit-text-size-adjust: 100%;
+    touch-action: manipulation;
+    background-color: var(--bg-shell);
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+.stand-shell {
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.selectable-text,
+input,
+textarea {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* VexFlow SVG stage guarantees zero scroll & crisp Retina scaling */
+.vf-score-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.vf-score-container svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Subtle page-turn & voice-mic micro-interactions */
+@keyframes etude-enter {
+  from {
+    opacity: 0.25;
+    transform: translateX(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.animate-etude-enter {
+  animation: etude-enter 160ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes mic-halo-pulse {
+  0% {
+    box-shadow: 0 0 0 0 var(--mic-listening-glow);
+  }
+  70% {
+    box-shadow: 0 0 0 12px rgba(184, 59, 42, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(184, 59, 42, 0);
+  }
+}
+
+.animate-mic-pulse {
+  animation: mic-halo-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes toast-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-toast-rise {
+  animation: toast-rise 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-etude-enter,
+  .animate-mic-pulse,
+  .animate-toast-rise {
+    animation: none !important;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  html,
+  body,
+  #root {
+    height: auto !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+  }
+}

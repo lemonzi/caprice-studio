@@ -1,0 +1,714 @@
+import React from 'react';
+import {
+  Activity,
+  BookOpen,
+  Compass,
+  PlayCircle,
+  RotateCcw,
+  Sparkles,
+  X,
+} from 'lucide-react';
+import {
+  REFERENCE_BOWING_VARIANTS,
+  REFERENCE_EXCERPTS,
+} from '../engine/referenceLibrary';
+import {
+  ALL_SKILL_IDS,
+  type ComfortLevel,
+  type PhysicalState,
+  type PlayerProfile,
+  type RepertoireSourceMode,
+  type SessionSteer,
+  type SkillId,
+  type WorkoutFocusMode,
+} from '../types/etude';
+
+export interface WorkoutMixDrawerProps {
+  open: boolean;
+  profile: PlayerProfile;
+  repertoireSource: RepertoireSourceMode;
+  activeReferenceId: string | null;
+  referenceBowingVariant: string;
+  focusMode: WorkoutFocusMode;
+  physicalState: PhysicalState;
+  activeSteer: SessionSteer | null;
+  onSelectRepertoireSource: (mode: RepertoireSourceMode) => void;
+  onSelectReferenceExcerpt: (excerptId: string, bowingVariant?: string) => void;
+  onSelectReferenceBowing: (bowingVariant: string) => void;
+  onSelectFocusMode: (mode: WorkoutFocusMode) => void;
+  onSelectPhysicalState: (state: PhysicalState) => void;
+  onSelectComfortLevel: (level: ComfortLevel) => void;
+  onClearSteer: () => void;
+  onClose: () => void;
+}
+
+const SKILL_DISPLAY: Record<SkillId, { name: string; short: string }> = {
+  shifting: { name: 'Shifting', short: 'Shifting' },
+  arpeggios: { name: 'Arpeggios', short: 'Arpeggios' },
+  double_stops: { name: 'Polo Double Stops', short: 'Double Stops' },
+  crossed_double_stops: { name: 'Crossed-Finger DS', short: 'Crossed DS' },
+  bowing: { name: 'Kreutzer Bowing', short: 'Bowing' },
+  agility: { name: 'Agility & Trills', short: 'Agility' },
+};
+
+const FOCUS_PRESETS: ReadonlyArray<{
+  id: WorkoutFocusMode;
+  title: string;
+  subtitle: string;
+}> = [
+  {
+    id: 'polo_crossed',
+    title: 'Polo Crossed-Finger',
+    subtitle: '3→2 & 2→1 crossings, anchor prep',
+  },
+  {
+    id: 'polo_double_stops',
+    title: 'Polo Double Stops',
+    subtitle: 'Singing 3rds, 6ths & octaves',
+  },
+  {
+    id: 'kreutzer_bowing',
+    title: 'Kreutzer Bowing',
+    subtitle: 'Détaché, martelé, bariolage & slurs',
+  },
+  {
+    id: 'shifting_arpeggios',
+    title: 'Shifting & Arpeggios',
+    subtitle: 'Positions I–V & broken chords',
+  },
+  {
+    id: 'agility',
+    title: 'Agility & Trills',
+    subtitle: 'Clean finger action & ornaments',
+  },
+  {
+    id: 'gentle_warmup',
+    title: 'Gentle Warm-Up',
+    subtitle: 'Open resonances, low hand strain',
+  },
+];
+
+const PHYSICAL_STATE_PILLS: ReadonlyArray<{
+  id: PhysicalState;
+  label: string;
+  hint: string;
+}> = [
+  { id: 'fresh', label: 'Fresh', hint: 'Full Kreutzer & Polo mix' },
+  { id: 'left_hand_recovery', label: 'LH Recovery', hint: 'Bow-focused, 1st–3rd pos' },
+  { id: 'bow_arm_recovery', label: 'Bow Arm Recovery', hint: 'Slow singing cantabile' },
+];
+
+const COMFORT_LEVEL_OPTIONS: ReadonlyArray<{
+  id: ComfortLevel;
+  label: string;
+  description: string;
+}> = [
+  {
+    id: 'gentle_warmup',
+    label: 'Gentle Warm-Up',
+    description: '1st–3rd position, open resonances & easy flow',
+  },
+  {
+    id: 'returning_flow',
+    label: 'Returning Flow',
+    description: 'Balanced Kreutzer & Polo cantabile conditioning',
+  },
+  {
+    id: 'athletic_conditioning',
+    label: 'Athletic Conditioning',
+    description: 'Brisk bowings, 5th position & crossed double stops',
+  },
+  {
+    id: 'virtuoso_stretch',
+    label: 'Virtuoso Stretch',
+    description: 'Upper positions, tenths, octaves & concert agility',
+  },
+];
+
+export const WorkoutMixDrawer: React.FC<WorkoutMixDrawerProps> = ({
+  open,
+  profile,
+  repertoireSource,
+  activeReferenceId,
+  referenceBowingVariant,
+  focusMode,
+  physicalState,
+  activeSteer,
+  onSelectRepertoireSource,
+  onSelectReferenceExcerpt,
+  onSelectReferenceBowing,
+  onSelectFocusMode,
+  onSelectPhysicalState,
+  onSelectComfortLevel,
+  onClearSteer,
+  onClose,
+}) => {
+  if (!open) return null;
+
+  const activeComfort = profile.preferences.comfortLevel ?? 'returning_flow';
+
+  return (
+    <div
+      className="fixed inset-0 z-40 flex justify-end"
+      style={{
+        backgroundColor: 'rgba(20, 18, 16, 0.34)',
+        backdropFilter: 'blur(4px)',
+      }}
+      onClick={onClose}
+    >
+      <aside
+        role="dialog"
+        aria-modal="true"
+        aria-label="Practice Focus and Skill Radar"
+        className="flex h-full w-full flex-col sm:w-[464px] sm:rounded-l-2xl"
+        style={{
+          backgroundColor: 'var(--bg-elevated)',
+          borderLeft: '1px solid var(--border-strong)',
+          color: 'var(--ink-primary)',
+        }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Header */}
+        <div
+          className="flex shrink-0 items-center justify-between border-b px-5 py-4"
+          style={{ borderColor: 'var(--border-subtle)' }}
+        >
+          <div>
+            <h2 className="font-serif text-[22px] font-semibold leading-tight">
+              Practice Focus &amp; Repertoire
+            </h2>
+            <p className="text-[12px]" style={{ color: 'var(--ink-muted)' }}>
+              Switch between Studio generative studies &amp; verbatim Public-Domain Classics
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="flex h-10 w-10 items-center justify-center rounded-xl"
+            style={{ color: 'var(--ink-secondary)' }}
+            aria-label="Close practice focus drawer"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+
+        {/* Synced 2-Way Studio / Classics Toggle */}
+        <div className="shrink-0 px-5 pt-3">
+          <div
+            className="grid grid-cols-2 gap-1 rounded-xl p-1"
+            style={{ backgroundColor: 'var(--bg-subtle)' }}
+            role="group"
+            aria-label="Repertoire Mode"
+          >
+            <button
+              type="button"
+              onClick={() => onSelectRepertoireSource('studio')}
+              className="flex min-h-[38px] items-center justify-center gap-1.5 rounded-lg text-[13px] font-semibold"
+              style={{
+                backgroundColor: repertoireSource === 'studio' ? 'var(--bg-elevated)' : 'transparent',
+                color: repertoireSource === 'studio' ? 'var(--accent-primary)' : 'var(--ink-secondary)',
+              }}
+              aria-pressed={repertoireSource === 'studio'}
+            >
+              <Sparkles className="h-4 w-4" />
+              <span>Studio (Generative)</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onSelectRepertoireSource('classics')}
+              className="flex min-h-[38px] items-center justify-center gap-1.5 rounded-lg text-[13px] font-semibold"
+              style={{
+                backgroundColor: repertoireSource === 'classics' ? 'var(--bg-elevated)' : 'transparent',
+                color: repertoireSource === 'classics' ? 'var(--accent-primary)' : 'var(--ink-secondary)',
+              }}
+              aria-pressed={repertoireSource === 'classics'}
+            >
+              <BookOpen className="h-4 w-4" />
+              <span>Classics (Verbatim PD)</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Scrollable Body */}
+        <div className="flex-1 space-y-5 overflow-y-auto px-5 py-4">
+          {repertoireSource === 'classics' ? (
+            <>
+              {/* Bowing Variants for Classics */}
+              <section>
+                <div
+                  className="mb-2 text-[11px] font-semibold uppercase tracking-[0.08em]"
+                  style={{ color: 'var(--ink-muted)' }}
+                >
+                  Bowing Practice Variant (where supported)
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {REFERENCE_BOWING_VARIANTS.map((variant) => {
+                    const active = referenceBowingVariant === variant.id;
+                    return (
+                      <button
+                        key={variant.id}
+                        type="button"
+                        onClick={() => onSelectReferenceBowing(variant.id)}
+                        className="rounded-lg px-2.5 py-1.5 text-[12px] font-medium transition-colors"
+                        style={{
+                          backgroundColor: active ? 'var(--accent-primary)' : 'var(--bg-subtle)',
+                          color: active ? 'var(--accent-primary-ink)' : 'var(--ink-primary)',
+                        }}
+                        aria-pressed={active}
+                        title={variant.description}
+                      >
+                        {variant.shortLabel}
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+
+              {/* Verbatim Public-Domain Excerpts Catalog */}
+              <section className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <div
+                    className="text-[11px] font-semibold uppercase tracking-[0.08em]"
+                    style={{ color: 'var(--ink-muted)' }}
+                  >
+                    Verbatim Public-Domain Excerpts ({REFERENCE_EXCERPTS.length})
+                  </div>
+                  <span className="text-[11px]" style={{ color: 'var(--ink-muted)' }}>
+                    Full 13&quot; page chunks
+                  </span>
+                </div>
+
+                <div className="space-y-2">
+                  {REFERENCE_EXCERPTS.map((excerpt) => {
+                    const isActive = activeReferenceId === excerpt.id;
+                    return (
+                      <button
+                        key={excerpt.id}
+                        type="button"
+                        onClick={() => {
+                          onSelectReferenceExcerpt(excerpt.id, referenceBowingVariant);
+                          onClose();
+                        }}
+                        className="flex w-full items-start justify-between gap-3 rounded-xl p-3 text-left transition-transform active:scale-[0.99]"
+                        style={{
+                          backgroundColor: isActive ? 'var(--accent-soft)' : 'var(--bg-paper)',
+                          border: isActive
+                            ? '1.5px solid var(--accent-primary)'
+                            : '1px solid var(--border-subtle)',
+                        }}
+                      >
+                        <div className="min-w-0">
+                          <div className="text-[11px] font-semibold uppercase tracking-[0.04em]" style={{ color: 'var(--accent-primary)' }}>
+                            {excerpt.composer}
+                          </div>
+                          <div className="mt-0.5 font-serif text-[16px] font-semibold leading-snug">
+                            {excerpt.workTitle}
+                          </div>
+                          <div className="mt-0.5 text-[12px]" style={{ color: 'var(--ink-secondary)' }}>
+                            {excerpt.sectionLabel}
+                          </div>
+                          <div
+                            className="mt-1.5 flex flex-wrap items-center gap-1.5 font-mono text-[10.5px]"
+                            style={{ color: 'var(--ink-muted)' }}
+                          >
+                            <span>{excerpt.barCount} bars</span>
+                            <span>·</span>
+                            <span>{excerpt.keySignature}</span>
+                            <span>·</span>
+                            <span>Strings: {excerpt.targetStrings.join('·')}</span>
+                            {excerpt.supportsBowingVariants && (
+                              <>
+                                <span>·</span>
+                                <span>Bowing variants</span>
+                              </>
+                            )}
+                          </div>
+                        </div>
+                        <PlayCircle
+                          className="mt-1 h-5 w-5 shrink-0"
+                          style={{ color: isActive ? 'var(--accent-primary)' : 'var(--ink-muted)' }}
+                        />
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+            </>
+          ) : (
+            <>
+              {/* Section A: Auto Musical Mix Hero Card */}
+              <section>
+                <button
+                  type="button"
+                  onClick={() => onSelectFocusMode('auto_mix')}
+                  className="w-full rounded-2xl p-4 text-left transition-transform active:scale-[0.99]"
+                  style={{
+                    backgroundColor:
+                      focusMode === 'auto_mix' ? 'var(--accent-soft)' : 'var(--bg-paper)',
+                    border:
+                      focusMode === 'auto_mix'
+                        ? '1.5px solid var(--accent-primary)'
+                        : '1px solid var(--border-subtle)',
+                  }}
+                  aria-pressed={focusMode === 'auto_mix'}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <Compass
+                        className="h-4 w-4"
+                        style={{ color: 'var(--accent-primary)' }}
+                        strokeWidth={2}
+                      />
+                      <span className="text-[14px] font-semibold">
+                        Auto Musical Mix
+                      </span>
+                    </div>
+                    <span
+                      className="rounded-full px-2 py-0.5 text-[11px] font-semibold"
+                      style={{
+                        backgroundColor:
+                          focusMode === 'auto_mix' ? 'var(--accent-primary)' : 'var(--bg-subtle)',
+                        color:
+                          focusMode === 'auto_mix'
+                            ? 'var(--accent-primary-ink)'
+                            : 'var(--ink-secondary)',
+                      }}
+                    >
+                      {focusMode === 'auto_mix' ? 'Active' : 'Recommended'}
+                    </span>
+                  </div>
+                  <p className="mt-1.5 text-[12.5px] leading-relaxed" style={{ color: 'var(--ink-secondary)' }}>
+                    Balances Kreutzer bowing &amp; agility with Polo double stops and shifting, weaving
+                    in left-hand recovery automatically.
+                  </p>
+                </button>
+              </section>
+
+              {/* Section B: Manual Physical State & Active Steer */}
+              <section>
+                <div className="mb-2 flex items-center justify-between">
+                  <div
+                    className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.08em]"
+                    style={{ color: 'var(--ink-muted)' }}
+                  >
+                    <Activity className="h-3.5 w-3.5" />
+                    <span>Physical State</span>
+                  </div>
+                  {(activeSteer || physicalState !== 'fresh') && (
+                    <button
+                      type="button"
+                      onClick={onClearSteer}
+                      className="inline-flex items-center gap-1 text-[11.5px] font-semibold"
+                      style={{ color: 'var(--accent-primary)' }}
+                    >
+                      <RotateCcw className="h-3 w-3" />
+                      Reset to Fresh
+                    </button>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-3 gap-2">
+                  {PHYSICAL_STATE_PILLS.map((pill) => {
+                    const active = physicalState === pill.id;
+                    return (
+                      <button
+                        key={pill.id}
+                        type="button"
+                        onClick={() => onSelectPhysicalState(pill.id)}
+                        className="flex min-h-[60px] flex-col justify-between rounded-xl p-2.5 text-left transition-transform active:scale-95"
+                        style={{
+                          backgroundColor: active ? 'var(--accent-primary)' : 'var(--bg-paper)',
+                          color: active ? 'var(--accent-primary-ink)' : 'var(--ink-primary)',
+                          border: active
+                            ? '1px solid var(--accent-primary)'
+                            : '1px solid var(--border-subtle)',
+                        }}
+                        aria-pressed={active}
+                      >
+                        <span className="text-[12.5px] font-semibold leading-tight">{pill.label}</span>
+                        <span
+                          className="text-[10.5px] leading-tight"
+                          style={{ opacity: active ? 0.88 : 0.7 }}
+                        >
+                          {pill.hint}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {activeSteer?.summaryLabel && (
+                  <div
+                    className="mt-2 flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-[12px]"
+                    style={{
+                      backgroundColor: 'var(--bg-subtle)',
+                      color: 'var(--ink-secondary)',
+                    }}
+                  >
+                    <span className="truncate">
+                      Active steer:{' '}
+                      <strong style={{ color: 'var(--ink-primary)' }}>{activeSteer.summaryLabel}</strong>
+                    </span>
+                    {activeSteer.remainingEtudes !== undefined && activeSteer.remainingEtudes > 0 && (
+                      <span className="shrink-0 font-mono text-[11px] tabular-nums">
+                        {activeSteer.remainingEtudes} left
+                      </span>
+                    )}
+                  </div>
+                )}
+              </section>
+
+              {/* Section C: Comfort Level Selector (NO numeric difficulty grading pills) */}
+              <section>
+                <div
+                  className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.08em]"
+                  style={{ color: 'var(--ink-muted)' }}
+                >
+                  <Sparkles className="h-3.5 w-3.5" />
+                  <span>Comfort Level</span>
+                </div>
+                <div className="grid grid-cols-2 gap-2" role="group" aria-label="Comfort Level">
+                  {COMFORT_LEVEL_OPTIONS.map((opt) => {
+                    const active = activeComfort === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => onSelectComfortLevel(opt.id)}
+                        className="rounded-xl p-3 text-left transition-transform active:scale-[0.98]"
+                        style={{
+                          backgroundColor: active ? 'var(--accent-soft)' : 'var(--bg-paper)',
+                          border: active
+                            ? '1.5px solid var(--accent-primary)'
+                            : '1px solid var(--border-subtle)',
+                        }}
+                        aria-pressed={active}
+                      >
+                        <div
+                          className="text-[13px] font-semibold leading-snug"
+                          style={{ color: active ? 'var(--accent-primary)' : 'var(--ink-primary)' }}
+                        >
+                          {opt.label}
+                        </div>
+                        <div
+                          className="mt-0.5 text-[11px] leading-snug"
+                          style={{ color: 'var(--ink-secondary)' }}
+                        >
+                          {opt.description}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+
+              {/* Section D: Kreutzer & Polo Focus Presets */}
+              <section>
+                <div
+                  className="mb-2 text-[11px] font-semibold uppercase tracking-[0.08em]"
+                  style={{ color: 'var(--ink-muted)' }}
+                >
+                  Style &amp; Focus Presets
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  {FOCUS_PRESETS.map((preset) => {
+                    const active = focusMode === preset.id;
+                    return (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        onClick={() => onSelectFocusMode(preset.id)}
+                        className="rounded-xl p-3 text-left transition-transform active:scale-[0.98]"
+                        style={{
+                          backgroundColor: active ? 'var(--accent-soft)' : 'var(--bg-paper)',
+                          border: active
+                            ? '1.5px solid var(--accent-primary)'
+                            : '1px solid var(--border-subtle)',
+                        }}
+                        aria-pressed={active}
+                      >
+                        <div className="text-[13px] font-semibold leading-snug">{preset.title}</div>
+                        <div
+                          className="mt-0.5 text-[11px] leading-snug"
+                          style={{ color: 'var(--ink-secondary)' }}
+                        >
+                          {preset.subtitle}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+
+              {/* Section E: 6-Axis SVG Technical Balance Radar */}
+              <section className="pb-2">
+                <div className="mb-2 flex items-center justify-between gap-2">
+                  <div
+                    className="text-[11px] font-semibold uppercase tracking-[0.08em]"
+                    style={{ color: 'var(--ink-muted)' }}
+                  >
+                    6-Axis Technical Balance
+                  </div>
+                  <span
+                    className="font-mono text-[11px] tabular-nums"
+                    style={{ color: 'var(--ink-muted)' }}
+                  >
+                    {profile.totalEtudesCompleted} studies played
+                  </span>
+                </div>
+
+                <div
+                  className="rounded-2xl p-3"
+                  style={{
+                    backgroundColor: 'var(--bg-paper)',
+                    border: '1px solid var(--border-subtle)',
+                  }}
+                >
+                  <SkillRadarSvg mastery={profile.mastery} />
+
+                  <div className="mt-3 flex flex-wrap gap-1.5">
+                    {ALL_SKILL_IDS.map((skillId) => {
+                      const isFocused = focusMode === skillId;
+                      return (
+                        <button
+                          key={skillId}
+                          type="button"
+                          onClick={() => onSelectFocusMode(isFocused ? 'auto_mix' : skillId)}
+                          className="rounded-lg px-2.5 py-1.5 text-[12px] font-medium transition-colors"
+                          style={{
+                            backgroundColor: isFocused ? 'var(--accent-primary)' : 'var(--bg-subtle)',
+                            color: isFocused ? 'var(--accent-primary-ink)' : 'var(--ink-primary)',
+                          }}
+                          aria-pressed={isFocused}
+                          title="Tap to focus on this technique"
+                        >
+                          {SKILL_DISPLAY[skillId].name}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </section>
+            </>
+          )}
+        </div>
+      </aside>
+    </div>
+  );
+};
+
+interface SkillRadarSvgProps {
+  mastery: PlayerProfile['mastery'];
+}
+
+const SkillRadarSvg: React.FC<SkillRadarSvgProps> = ({ mastery }) => {
+  const cx = 150;
+  const cy = 112;
+  const maxR = 76;
+  const count = ALL_SKILL_IDS.length;
+
+  const pointAt = (index: number, radius: number) => {
+    const angle = -Math.PI / 2 + (index * 2 * Math.PI) / count;
+    return {
+      x: cx + radius * Math.cos(angle),
+      y: cy + radius * Math.sin(angle),
+    };
+  };
+
+  const rings = [0.33, 0.66, 1.0];
+
+  const dataPoints = ALL_SKILL_IDS.map((skillId, idx) => {
+    const normalized = Math.max(0.15, Math.min(1, mastery[skillId].rating / 10));
+    return pointAt(idx, normalized * maxR);
+  });
+
+  const polygonPath = dataPoints.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+
+  return (
+    <svg
+      viewBox="0 0 300 226"
+      className="mx-auto h-[190px] w-full max-w-[300px]"
+      role="img"
+      aria-label="6-axis violin skill mastery radar chart"
+    >
+      {/* Concentric Hexagonal Webs */}
+      {rings.map((ratio) => {
+        const pts = ALL_SKILL_IDS.map((_, idx) => {
+          const p = pointAt(idx, ratio * maxR);
+          return `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
+        }).join(' ');
+        return (
+          <polygon
+            key={ratio}
+            points={pts}
+            fill="none"
+            stroke="var(--border-strong)"
+            strokeWidth={ratio === 1 ? 1.1 : 0.8}
+            strokeDasharray={ratio === 1 ? undefined : '2 3'}
+          />
+        );
+      })}
+
+      {/* Radial Axis Spokes */}
+      {ALL_SKILL_IDS.map((skillId, idx) => {
+        const outer = pointAt(idx, maxR);
+        return (
+          <line
+            key={skillId}
+            x1={cx}
+            y1={cy}
+            x2={outer.x}
+            y2={outer.y}
+            stroke="var(--border-subtle)"
+            strokeWidth={1}
+          />
+        );
+      })}
+
+      {/* Filled Balance Polygon */}
+      <polygon
+        points={polygonPath}
+        fill="var(--accent-primary)"
+        fillOpacity={0.22}
+        stroke="var(--accent-primary)"
+        strokeWidth={2}
+        strokeLinejoin="round"
+      />
+
+      {/* Vertex Dots */}
+      {dataPoints.map((p, idx) => (
+        <circle
+          key={ALL_SKILL_IDS[idx]}
+          cx={p.x}
+          cy={p.y}
+          r={3.8}
+          fill="var(--accent-primary)"
+          stroke="var(--bg-paper)"
+          strokeWidth={1.5}
+        />
+      ))}
+
+      {/* Axis Labels */}
+      {ALL_SKILL_IDS.map((skillId, idx) => {
+        const labelPos = pointAt(idx, maxR + 22);
+        const anchor =
+          Math.abs(labelPos.x - cx) < 10 ? 'middle' : labelPos.x > cx ? 'start' : 'end';
+        const dy = idx === 0 ? -2 : idx === 3 ? 6 : 3;
+        return (
+          <text
+            key={skillId}
+            x={labelPos.x}
+            y={labelPos.y + dy}
+            textAnchor={anchor}
+            fill="var(--ink-secondary)"
+            fontSize="10.5"
+            fontWeight="500"
+            fontFamily="var(--font-sans)"
+          >
+            {SKILL_DISPLAY[skillId].short}
+          </text>
+        );
+      })}
+    </svg>
+  );
+};
