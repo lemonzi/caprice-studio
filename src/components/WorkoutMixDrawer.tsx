@@ -2,6 +2,7 @@ import React from 'react';
 import {
   Activity,
   BookOpen,
+  Check,
   Compass,
   PlayCircle,
   RotateCcw,
@@ -10,6 +11,7 @@ import {
 } from 'lucide-react';
 import {
   REFERENCE_BOWING_VARIANTS,
+  REFERENCE_COMPOSERS,
   REFERENCE_EXCERPTS,
 } from '../engine/referenceLibrary';
 import {
@@ -27,12 +29,14 @@ export interface WorkoutMixDrawerProps {
   open: boolean;
   profile: PlayerProfile;
   repertoireSource: RepertoireSourceMode;
+  selectedClassicComposers: readonly string[];
   activeReferenceId: string | null;
   referenceBowingVariant: string;
   focusMode: WorkoutFocusMode;
   physicalState: PhysicalState;
   activeSteer: SessionSteer | null;
   onSelectRepertoireSource: (mode: RepertoireSourceMode) => void;
+  onToggleClassicComposer: (composer: string) => void;
   onSelectReferenceExcerpt: (excerptId: string, bowingVariant?: string) => void;
   onSelectReferenceBowing: (bowingVariant: string) => void;
   onSelectFocusMode: (mode: WorkoutFocusMode) => void;
@@ -129,12 +133,14 @@ export const WorkoutMixDrawer: React.FC<WorkoutMixDrawerProps> = ({
   open,
   profile,
   repertoireSource,
+  selectedClassicComposers,
   activeReferenceId,
   referenceBowingVariant,
   focusMode,
   physicalState,
   activeSteer,
   onSelectRepertoireSource,
+  onToggleClassicComposer,
   onSelectReferenceExcerpt,
   onSelectReferenceBowing,
   onSelectFocusMode,
@@ -146,6 +152,11 @@ export const WorkoutMixDrawer: React.FC<WorkoutMixDrawerProps> = ({
   if (!open) return null;
 
   const activeComfort = profile.preferences.comfortLevel ?? 'returning_flow';
+  const activeComposers =
+    selectedClassicComposers.length > 0 ? selectedClassicComposers : [...REFERENCE_COMPOSERS];
+  const filteredExcerpts = REFERENCE_EXCERPTS.filter((e) =>
+    activeComposers.includes(e.composer),
+  );
 
   return (
     <div
@@ -178,7 +189,7 @@ export const WorkoutMixDrawer: React.FC<WorkoutMixDrawerProps> = ({
               Practice Focus &amp; Repertoire
             </h2>
             <p className="text-[12px]" style={{ color: 'var(--ink-muted)' }}>
-              Switch between Studio generative studies &amp; verbatim Public-Domain Classics
+              Switch between Studio generative studies &amp; Classic violin repertoire
             </p>
           </div>
           <button
@@ -224,7 +235,7 @@ export const WorkoutMixDrawer: React.FC<WorkoutMixDrawerProps> = ({
               aria-pressed={repertoireSource === 'classics'}
             >
               <BookOpen className="h-4 w-4" />
-              <span>Classics (Verbatim PD)</span>
+              <span>Classics</span>
             </button>
           </div>
         </div>
@@ -233,6 +244,68 @@ export const WorkoutMixDrawer: React.FC<WorkoutMixDrawerProps> = ({
         <div className="flex-1 space-y-5 overflow-y-auto px-5 py-4">
           {repertoireSource === 'classics' ? (
             <>
+              {/* Composer / Author Mix Checkboxes */}
+              <section>
+                <div className="mb-2 flex items-center justify-between">
+                  <div
+                    className="text-[11px] font-semibold uppercase tracking-[0.08em]"
+                    style={{ color: 'var(--ink-muted)' }}
+                  >
+                    Authors to Mix (Next Etude →)
+                  </div>
+                  <span className="text-[11px]" style={{ color: 'var(--ink-muted)' }}>
+                    {activeComposers.length} of {REFERENCE_COMPOSERS.length} active
+                  </span>
+                </div>
+                <div className="flex flex-wrap gap-2" role="group" aria-label="Classic authors to mix">
+                  {REFERENCE_COMPOSERS.map((composer) => {
+                    const checked = activeComposers.includes(composer);
+                    const count = REFERENCE_EXCERPTS.filter((e) => e.composer === composer).length;
+                    const isLastChecked = checked && activeComposers.length <= 1;
+                    return (
+                      <button
+                        key={composer}
+                        type="button"
+                        role="checkbox"
+                        aria-checked={checked}
+                        aria-disabled={isLastChecked}
+                        onClick={() => {
+                          if (!isLastChecked) onToggleClassicComposer(composer);
+                        }}
+                        title={
+                          isLastChecked
+                            ? 'Keep at least one author selected'
+                            : `Toggle ${composer} in Classics mix`
+                        }
+                        className="flex min-h-[38px] items-center gap-2 rounded-xl px-3 py-1.5 text-[12.5px] font-medium transition-colors"
+                        style={{
+                          backgroundColor: checked ? 'var(--accent-soft)' : 'var(--bg-subtle)',
+                          color: checked ? 'var(--accent-primary)' : 'var(--ink-secondary)',
+                          border: checked
+                            ? '1px solid var(--accent-primary)'
+                            : '1px solid var(--border-subtle)',
+                        }}
+                      >
+                        <span
+                          className="flex h-4 w-4 shrink-0 items-center justify-center rounded"
+                          style={{
+                            backgroundColor: checked ? 'var(--accent-primary)' : 'var(--bg-elevated)',
+                            color: checked ? 'var(--accent-primary-ink)' : 'transparent',
+                            border: checked ? 'none' : '1px solid var(--border-strong)',
+                          }}
+                        >
+                          <Check className="h-3 w-3" strokeWidth={2.5} />
+                        </span>
+                        <span>{composer}</span>
+                        <span className="font-mono text-[11px] opacity-70 tabular-nums">
+                          ({count})
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+
               {/* Bowing Variants for Classics */}
               <section>
                 <div
@@ -264,14 +337,14 @@ export const WorkoutMixDrawer: React.FC<WorkoutMixDrawerProps> = ({
                 </div>
               </section>
 
-              {/* Verbatim Public-Domain Excerpts Catalog */}
+              {/* Classic Master Excerpts Catalog */}
               <section className="space-y-2">
                 <div className="flex items-center justify-between">
                   <div
                     className="text-[11px] font-semibold uppercase tracking-[0.08em]"
                     style={{ color: 'var(--ink-muted)' }}
                   >
-                    Verbatim Public-Domain Excerpts ({REFERENCE_EXCERPTS.length})
+                    Classic Master Excerpts ({filteredExcerpts.length})
                   </div>
                   <span className="text-[11px]" style={{ color: 'var(--ink-muted)' }}>
                     Full 13&quot; page chunks
@@ -279,7 +352,7 @@ export const WorkoutMixDrawer: React.FC<WorkoutMixDrawerProps> = ({
                 </div>
 
                 <div className="space-y-2">
-                  {REFERENCE_EXCERPTS.map((excerpt) => {
+                  {filteredExcerpts.map((excerpt) => {
                     const isActive = activeReferenceId === excerpt.id;
                     return (
                       <button

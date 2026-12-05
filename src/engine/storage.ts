@@ -31,6 +31,7 @@ import {
   type SteerLogEntry,
   type ViewportDensityPreset,
 } from '../types/etude';
+import { REFERENCE_COMPOSERS } from './referenceLibrary';
 
 export const PROFILE_STORAGE_KEY = 'generative_etudes_profile_v1';
 export const LLM_CONFIG_STORAGE_KEY = 'generative_etudes_llm_config_v1';
@@ -99,6 +100,7 @@ export function createDefaultPreferences(): PlayerPreferences {
     notationScale: 100,
     comfortLevel: 'returning_flow',
     repertoireSource: 'studio',
+    selectedClassicComposers: [...REFERENCE_COMPOSERS],
     mirrorDock: false,
     preferredBarCount: 12,
   };
@@ -457,6 +459,19 @@ function sanitizePreferences(raw: unknown): PlayerPreferences {
   const preferredBarCount: 8 | 12 | 16 =
     barCount === 8 || barCount === 12 || barCount === 16 ? barCount : defaults.preferredBarCount;
 
+  const validComposerSet = new Set<string>(REFERENCE_COMPOSERS);
+  const rawComposers = Array.isArray(obj.selectedClassicComposers)
+    ? Array.from(
+        new Set(
+          obj.selectedClassicComposers.filter(
+            (c): c is string => typeof c === 'string' && validComposerSet.has(c),
+          ),
+        ),
+      )
+    : [];
+  const selectedClassicComposers =
+    rawComposers.length > 0 ? rawComposers : [...REFERENCE_COMPOSERS];
+
   return {
     showFingerings: typeof obj.showFingerings === 'boolean' ? obj.showFingerings : defaults.showFingerings,
     showBowings: typeof obj.showBowings === 'boolean' ? obj.showBowings : defaults.showBowings,
@@ -483,6 +498,7 @@ function sanitizePreferences(raw: unknown): PlayerPreferences {
       VALID_REPERTOIRE_SOURCES.has(obj.repertoireSource as RepertoireSourceMode)
         ? (obj.repertoireSource as RepertoireSourceMode)
         : defaults.repertoireSource,
+    selectedClassicComposers,
     mirrorDock: typeof obj.mirrorDock === 'boolean' ? obj.mirrorDock : defaults.mirrorDock,
     preferredBarCount,
   };

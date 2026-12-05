@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   REFERENCE_BOWING_VARIANTS,
+  REFERENCE_COMPOSERS,
   REFERENCE_EXCERPTS,
   getReferenceEtude,
   getReferenceExcerptMeta,
@@ -14,6 +15,7 @@ import type { SkillId } from '../../types/etude';
 describe('Public-Domain Verbatim Reference Library', () => {
   it('contains at least 10 curated, full-page (16–24 bar) public-domain excerpts with complete attribution', () => {
     expect(REFERENCE_EXCERPTS.length).toBeGreaterThanOrEqual(10);
+    expect(REFERENCE_COMPOSERS).toEqual(['J.S. Bach', 'Niccolò Paganini', 'Hans Sitt']);
 
     const seenIds = new Set<string>();
     for (const meta of REFERENCE_EXCERPTS) {
@@ -21,12 +23,14 @@ describe('Public-Domain Verbatim Reference Library', () => {
       seenIds.add(meta.id);
 
       expect(meta.composer.trim().length).toBeGreaterThan(0);
+      expect(meta.composer).not.toMatch(/\(\d{4}/);
       expect(meta.workTitle.trim().length).toBeGreaterThan(0);
       expect(meta.sectionLabel.trim().length).toBeGreaterThan(0);
       expect(meta.barRange.trim().length).toBeGreaterThan(0);
       expect(meta.sourceAttribution.trim().length).toBeGreaterThan(10);
       expect(meta.publicDomainNote.toLowerCase()).toContain('public domain');
       expect(meta.coachingCue.trim().length).toBeGreaterThan(10);
+      expect(meta.coachingCue).not.toContain('Verbatim Public Domain');
       expect(meta.targetStrings.length).toBeGreaterThanOrEqual(2);
 
       // Full 13" conservatory page density (never 8-bar snippets)
@@ -45,7 +49,8 @@ describe('Public-Domain Verbatim Reference Library', () => {
       expect(report.valid, `${meta.id} should be valid`).toBe(true);
       expect(etude.id).toBe(`ref_${meta.id}`);
       expect(isReferenceEtude(etude)).toBe(true);
-      expect(etude.subtitle).toContain('Verbatim Public Domain');
+      expect(etude.subtitle).toBe(`${meta.composer} · ${meta.barRange}`);
+      expect(etude.subtitle).not.toContain('Verbatim Public Domain');
       expect(etude.measures.length).toBe(meta.barCount);
 
       const expectedTicks = measureCapacityTicks(etude.timeSignature);
@@ -112,7 +117,7 @@ describe('Public-Domain Verbatim Reference Library', () => {
     expect(p24m1).toEqual(['a/4', 'R', 'a/4', 'a/4', 'c/5', 'b/4', 'a/4']);
   });
 
-  it('cycles through selectNextReferenceEtude() without repeating and honors skill filters', () => {
+  it('cycles through selectNextReferenceEtude() without repeating and honors skill & composer filters', () => {
     const visited: string[] = [];
     for (let i = 0; i < REFERENCE_EXCERPTS.length; i++) {
       const next = selectNextReferenceEtude(visited);
@@ -131,5 +136,20 @@ describe('Public-Domain Verbatim Reference Library', () => {
       const filtered = selectNextReferenceEtude([], skill);
       expect(filtered.skillId).toBe(skill);
     }
+
+    // Composer filtering restricts cycling strictly to allowedComposers (falling back to all if empty)
+    const paganiniIds = REFERENCE_EXCERPTS.filter((e) => e.composer === 'Niccolò Paganini').map(
+      (e) => `ref_${e.id}`,
+    );
+    const seenPaganini: string[] = [];
+    for (let i = 0; i < paganiniIds.length; i++) {
+      const pick = selectNextReferenceEtude(seenPaganini, undefined, undefined, ['Niccolò Paganini']);
+      expect(paganiniIds).toContain(pick.id);
+      expect(seenPaganini).not.toContain(pick.id);
+      seenPaganini.push(pick.id);
+    }
+
+    const fallbackPick = selectNextReferenceEtude([], undefined, undefined, []);
+    expect(isReferenceEtude(fallbackPick)).toBe(true);
   });
 });

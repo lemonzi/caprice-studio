@@ -218,10 +218,9 @@ export const StandDisplayPopover: React.FC<StandDisplayPopoverProps> = ({
           <div className="grid grid-cols-2 gap-1.5">
             {(
               [
-                { key: 'showFingerings', label: 'Fingerings', shortcut: 'G' },
-                { key: 'showBowings', label: 'Bowings', shortcut: 'B' },
-                { key: 'showHints', label: 'Position Hints', shortcut: 'H' },
-                { key: 'showCue', label: 'Musical Cue', shortcut: '' },
+                { key: 'showFingerings', label: 'Fingerings', shortcut: 'G', span2: false },
+                { key: 'showBowings', label: 'Bowings', shortcut: 'B', span2: false },
+                { key: 'showHints', label: 'Position Hints', shortcut: 'H', span2: true },
               ] as const
             ).map((item) => {
               const checked = preferences[item.key];
@@ -230,7 +229,9 @@ export const StandDisplayPopover: React.FC<StandDisplayPopoverProps> = ({
                   key={item.key}
                   type="button"
                   onClick={() => onUpdatePreferences({ [item.key]: !checked })}
-                  className="flex min-h-[38px] items-center justify-between rounded-xl px-2.5 text-[12px] font-medium transition-colors"
+                  className={`flex min-h-[38px] items-center justify-between rounded-xl px-2.5 text-[12px] font-medium transition-colors ${
+                    item.span2 ? 'col-span-2' : ''
+                  }`}
                   style={{
                     backgroundColor: checked ? 'var(--accent-soft)' : 'var(--bg-subtle)',
                     color: checked ? 'var(--accent-primary)' : 'var(--ink-secondary)',

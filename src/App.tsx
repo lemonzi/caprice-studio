@@ -51,6 +51,7 @@ import {
   testLlmConnection,
 } from './engine/llmClient';
 import {
+  REFERENCE_COMPOSERS,
   getReferenceEtude,
   isReferenceEtude,
   selectNextReferenceEtude,
@@ -123,7 +124,12 @@ function getRequestViewport(preferences: PlayerPreferences): GenerationRequest['
 
 function buildOpeningEtude(initialProfile: PlayerProfile, initialSession: SessionState): Etude {
   if (initialProfile.preferences.repertoireSource === 'classics') {
-    return selectNextReferenceEtude([]);
+    return selectNextReferenceEtude(
+      [],
+      undefined,
+      undefined,
+      initialProfile.preferences.selectedClassicComposers,
+    );
   }
   const openingPlan = selectNextWorkoutPlan(initialProfile, initialSession, {
     viewport: getRequestViewport(initialProfile.preferences),
@@ -335,6 +341,7 @@ export default function App() {
           recentReferenceIdsRef.current,
           undefined,
           referenceBowingVariant,
+          activeProfile.preferences.selectedClassicComposers,
         );
         const refSlug = nextRef.id.replace(/^ref_/, '').split('__')[0];
         recentReferenceIdsRef.current = [...recentReferenceIdsRef.current.slice(-10), refSlug];
@@ -436,6 +443,7 @@ export default function App() {
         recentReferenceIdsRef.current,
         undefined,
         referenceBowingVariant,
+        profileRef.current.preferences.selectedClassicComposers,
       );
       const refSlug = nextRef.id.replace(/^ref_/, '').split('__')[0];
       recentReferenceIdsRef.current = [...recentReferenceIdsRef.current.slice(-10), refSlug];
@@ -533,6 +541,7 @@ export default function App() {
           recentReferenceIdsRef.current,
           undefined,
           referenceBowingVariant,
+          nextProfile.preferences.selectedClassicComposers,
         );
         const refSlug = refEtude.id.replace(/^ref_/, '').split('__')[0];
         recentReferenceIdsRef.current = [...recentReferenceIdsRef.current.slice(-10), refSlug];
@@ -546,6 +555,31 @@ export default function App() {
     },
     [appendAndSelectEtude, referenceBowingVariant, serveNextEtude],
   );
+
+  const handleToggleClassicComposer = useCallback((composer: string) => {
+    setProfile((prev) => {
+      const current =
+        prev.preferences.selectedClassicComposers &&
+        prev.preferences.selectedClassicComposers.length > 0
+          ? prev.preferences.selectedClassicComposers
+          : [...REFERENCE_COMPOSERS];
+      const exists = current.includes(composer);
+      if (exists && current.length <= 1) {
+        return prev;
+      }
+      const nextComposers = exists
+        ? current.filter((c) => c !== composer)
+        : [...current, composer];
+      return {
+        ...prev,
+        updatedAt: new Date().toISOString(),
+        preferences: {
+          ...prev.preferences,
+          selectedClassicComposers: nextComposers,
+        },
+      };
+    });
+  }, []);
 
   const handleSelectReferenceExcerpt = useCallback(
     (excerptId: string, bowingVariant?: string) => {
@@ -1023,6 +1057,11 @@ export default function App() {
 
   const combinedVoiceError = manualVoiceError || voiceSteer.error;
   const repertoireSource = profile.preferences.repertoireSource ?? 'studio';
+  const selectedClassicComposers =
+    profile.preferences.selectedClassicComposers &&
+    profile.preferences.selectedClassicComposers.length > 0
+      ? profile.preferences.selectedClassicComposers
+      : [...REFERENCE_COMPOSERS];
   const activeReferenceId = isReferenceEtude(currentEtude)
     ? currentEtude.id.replace(/^ref_/, '').split('__')[0]
     : null;
@@ -1064,7 +1103,6 @@ export default function App() {
       <ScoreStage
         etude={currentEtude}
         renderOptions={renderOptions}
-        showCue={profile.preferences.showCue}
         standMode={standMode}
         isComposingAi={isComposingAi}
         composingStatusText={composingStatusText}
@@ -1204,12 +1242,14 @@ export default function App() {
         open={workoutMixOpen}
         profile={profile}
         repertoireSource={repertoireSource}
+        selectedClassicComposers={selectedClassicComposers}
         activeReferenceId={activeReferenceId}
         referenceBowingVariant={referenceBowingVariant}
         focusMode={session.focusMode}
         physicalState={session.physicalState}
         activeSteer={session.activeSteer}
         onSelectRepertoireSource={handleSelectRepertoireSource}
+        onToggleClassicComposer={handleToggleClassicComposer}
         onSelectReferenceExcerpt={handleSelectReferenceExcerpt}
         onSelectReferenceBowing={handleSelectReferenceBowing}
         onSelectFocusMode={handleSelectFocusMode}

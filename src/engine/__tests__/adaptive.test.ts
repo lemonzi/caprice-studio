@@ -443,7 +443,8 @@ describe('journal.ts — bounded holistic Practice Notes (caprice-practice-notes
     expect(localStorage.getItem(JOURNAL_STORAGE_KEY)).toContain('Light bow arm recovery');
 
     const ctx = buildJournalContextForLlm(imported);
-    expect(ctx).toContain('caprice-practice-notes.md');
+    expect(ctx).toContain("## Today's Session Focus");
+    expect(ctx).not.toContain('PRACTICE NOTES (human-edited');
     expect(ctx).toContain('- Light bow arm recovery');
     expect(ctx).toContain('- 2026-12-04: Polo thirds in G');
     expect(ctx).toContain('- Prefers cantabile D minor studies');

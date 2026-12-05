@@ -124,7 +124,7 @@ export const TopBar: React.FC<TopBarProps> = ({
       {/* Left Cluster: Brand + 2-Way Studio/Classics Toggle + Musical Context + Steer */}
       <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
         <div
-          className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg font-serif text-lg font-semibold leading-none sm:flex"
+          className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg sm:flex"
           style={{
             backgroundColor: 'var(--bg-elevated)',
             color: 'var(--accent-primary)',
@@ -133,10 +133,46 @@ export const TopBar: React.FC<TopBarProps> = ({
           aria-label="Caprice Studio"
           title="Caprice Studio"
         >
-          C
+          <svg
+            viewBox="0 0 32 32"
+            className="h-[22px] w-[22px]"
+            fill="none"
+            aria-hidden="true"
+          >
+            {/* Sweeping Violin Bow Arc */}
+            <path
+              d="M4.5 21.4 Q16.2 16.0 27.6 9.8"
+              stroke="var(--ink-secondary)"
+              strokeOpacity="0.6"
+              strokeWidth="1.35"
+              strokeLinecap="round"
+            />
+            <line
+              x1="5.6"
+              y1="22.8"
+              x2="27.3"
+              y2="10.4"
+              stroke="var(--ink-secondary)"
+              strokeOpacity="0.4"
+              strokeWidth="0.9"
+              strokeLinecap="round"
+            />
+            <path
+              d="M4.6 21.6 L6.8 20.4 L7.5 21.8 L5.3 23.0 Z"
+              fill="var(--ink-secondary)"
+              fillOpacity="0.65"
+            />
+            {/* Luthier Violin f-hole with upper/lower circular eyes and central bridge nicks */}
+            <path
+              d="M19.3 5.2 C16.3 5.3 15.2 9.2 14.8 14.9 L13.4 15.5 L14.7 16.2 C14.3 21.4 13.4 25.0 11.4 25.3 C10.4 25.5 9.8 24.8 9.8 23.8 C9.8 25.6 11.2 27.0 13.0 26.8 C16.0 26.6 17.0 22.5 17.3 17.0 L18.7 16.4 L17.4 15.7 C17.8 10.6 18.6 6.9 20.6 6.6 C21.6 6.5 22.2 7.2 22.2 8.2 C22.2 6.4 20.9 5.1 19.3 5.2 Z"
+              fill="currentColor"
+            />
+            <circle cx="20.6" cy="8.2" r="1.85" fill="currentColor" />
+            <circle cx="11.4" cy="23.8" r="2.15" fill="currentColor" />
+          </svg>
         </div>
 
-        {/* Sleek 2-Way Segmented Toggle: Studio (Generative/AI) vs Classics (Verbatim PD) */}
+        {/* Sleek 2-Way Segmented Toggle: Studio (Generative/AI) vs Classics */}
         <div
           className="flex shrink-0 items-center rounded-full p-0.5"
           style={{
@@ -149,7 +185,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           {(
             [
               { id: 'studio', label: 'Studio', title: 'Generative & Gemini AI Etudes' },
-              { id: 'classics', label: 'Classics', title: 'Verbatim Public-Domain Masters (Bach, Paganini, Sitt)' },
+              { id: 'classics', label: 'Classics', title: 'Classic Violin Masterworks (Bach, Paganini, Sitt)' },
             ] as const
           ).map((item) => {
             const active = repertoireSource === item.id;
@@ -186,7 +222,7 @@ export const TopBar: React.FC<TopBarProps> = ({
         >
           <span className="truncate text-[12px] font-medium sm:text-[13px]">
             <span className="hidden md:inline">
-              {repertoireSource === 'classics' ? 'Public Domain · ' : `${STYLE_LABELS[etude.style]} · `}
+              {repertoireSource === 'classics' ? 'Classics · ' : `${STYLE_LABELS[etude.style]} · `}
             </span>
             <span className="sm:hidden">
               {SKILL_COMPACT_LABELS[etude.skillId]} · {formatCompactKey(etude.keySignature)}

@@ -2,18 +2,42 @@
   <rect width="512" height="512" rx="112" fill="#FAF7F0" />
   <rect x="24" y="24" width="464" height="464" rx="92" fill="none" stroke="#8C3B2B" stroke-opacity="0.22" stroke-width="8" />
   <!-- Minimalist conservatory staff lines -->
-  <g stroke="#1A1816" stroke-opacity="0.16" stroke-width="5">
-    <line x1="76" y1="184" x2="436" y2="184" />
-    <line x1="76" y1="220" x2="436" y2="220" />
-    <line x1="76" y1="256" x2="436" y2="256" />
-    <line x1="76" y1="292" x2="436" y2="292" />
-    <line x1="76" y1="328" x2="436" y2="328" />
+  <g stroke="#1A1816" stroke-opacity="0.13" stroke-width="5">
+    <line x1="72" y1="184" x2="440" y2="184" />
+    <line x1="72" y1="220" x2="440" y2="220" />
+    <line x1="72" y1="256" x2="440" y2="256" />
+    <line x1="72" y1="292" x2="440" y2="292" />
+    <line x1="72" y1="328" x2="440" y2="328" />
   </g>
-  <!-- Editorial Luthier-burgundy f-hole / C monogram -->
+  <!-- Sweeping Violin Bow Arc (ebony & warm stick) -->
   <path
-    d="M312 132c-38 0-64 34-76 92l-24 114c-8 38-24 58-46 58-12 0-22-8-22-20 0-12 10-20 22-20 8 0 14 4 17 10 10-4 17-18 22-42l22-104c14-68 48-114 96-114 26 0 44 16 44 38 0 18-13 31-29 31-14 0-24-10-24-22 0-10 6-17 14-20-4-1-10-1-16-1z"
+    d="M72 342 Q259 256 442 157"
+    fill="none"
+    stroke="#1A1816"
+    stroke-opacity="0.72"
+    stroke-width="18"
+    stroke-linecap="round"
+  />
+  <line
+    x1="90"
+    y1="365"
+    x2="437"
+    y2="166"
+    stroke="#1A1816"
+    stroke-opacity="0.38"
+    stroke-width="9"
+    stroke-linecap="round"
+  />
+  <path
+    d="M74 345 L109 326 L120 349 L85 368 Z"
+    fill="#1A1816"
+    fill-opacity="0.82"
+  />
+  <!-- Luthier Burgundy Violin f-hole with upper/lower eyes and central bridge nicks -->
+  <path
+    d="M309 83 C261 85 243 147 237 238 L214 248 L235 259 C229 342 214 400 182 405 C166 408 157 397 157 381 C157 410 179 432 208 429 C256 426 272 360 277 272 L299 262 L278 251 C285 170 298 110 330 106 C346 104 355 115 355 131 C355 102 334 82 309 83 Z"
     fill="#8C3B2B"
   />
-  <circle cx="298" cy="256" r="14" fill="#1A1816" />
-  <line x1="214" y1="256" x2="298" y2="256" stroke="#8C3B2B" stroke-width="10" stroke-linecap="round" />
+  <circle cx="330" cy="131" r="29" fill="#8C3B2B" />
+  <circle cx="182" cy="381" r="34" fill="#8C3B2B" />
 </svg>

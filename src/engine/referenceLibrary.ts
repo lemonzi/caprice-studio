@@ -109,7 +109,7 @@ interface InternalMeta extends ReferenceExcerptMeta {
 const INTERNAL_EXCERPTS: readonly InternalMeta[] = [
   {
     "id": "sitt_32_5_detache",
-    "composer": "Hans Sitt (1850–1922)",
+    "composer": "Hans Sitt",
     "workTitle": "100 Etudes, Op. 32 — No. 5 in C Major",
     "sectionLabel": "Détaché & Bowing Variants (Bars 1–20)",
     "barRange": "Bars 1–20",
@@ -134,11 +134,11 @@ const INTERNAL_EXCERPTS: readonly InternalMeta[] = [
     "supportsBowingVariants": true,
     "sourceAttribution": "Hans Sitt, 100 Etudes Op. 32, Book 1 (1888) — Mutopia Project LilyPond (Mutopia #929)",
     "publicDomainNote": "Public Domain worldwide (published 1888; composer died 1922).",
-    "coachingCue": "Verbatim Public Domain · Keep right elbow level across D–A–E crossings; try Kreutzer-style 2+2, 3+1, or martelé bowing variants."
+    "coachingCue": "Keep right elbow level across D–A–E crossings; try Kreutzer-style 2+2, 3+1, or martelé bowing variants."
   },
   {
     "id": "sitt_32_18_broken_thirds",
-    "composer": "Hans Sitt (1850–1922)",
+    "composer": "Hans Sitt",
     "workTitle": "100 Etudes, Op. 32 — No. 18 in D Major",
     "sectionLabel": "Broken Thirds & String Agility (Bars 1–16)",
     "barRange": "Bars 1–16",
@@ -164,11 +164,11 @@ const INTERNAL_EXCERPTS: readonly InternalMeta[] = [
     "supportsBowingVariants": true,
     "sourceAttribution": "Hans Sitt, 100 Etudes Op. 32, Book 1 (1888) — Mutopia Project LilyPond (Mutopia #929)",
     "publicDomainNote": "Public Domain worldwide (published 1888; composer died 1922).",
-    "coachingCue": "Verbatim Public Domain · Keep fingers hovering close to the string in broken-third frames; prepare 4th finger cleanly on string crossings."
+    "coachingCue": "Keep fingers hovering close to the string in broken-third frames; prepare 4th finger cleanly on string crossings."
   },
   {
     "id": "sitt_32_20_arpeggios",
-    "composer": "Hans Sitt (1850–1922)",
+    "composer": "Hans Sitt",
     "workTitle": "100 Etudes, Op. 32 — No. 20 in D Major",
     "sectionLabel": "6/8 Sweeping Arpeggios (Bars 1–16)",
     "barRange": "Bars 1–16",
@@ -193,11 +193,11 @@ const INTERNAL_EXCERPTS: readonly InternalMeta[] = [
     "supportsBowingVariants": true,
     "sourceAttribution": "Hans Sitt, 100 Etudes Op. 32, Book 1 (1888) — Mutopia Project LilyPond (Mutopia #929)",
     "publicDomainNote": "Public Domain worldwide (published 1888; composer died 1922).",
-    "coachingCue": "Verbatim Public Domain · Sculpt 6-note arpeggio waves with a fluid circular right-arm plane across D, A, and E strings."
+    "coachingCue": "Sculpt 6-note arpeggio waves with a fluid circular right-arm plane across D, A, and E strings."
   },
   {
     "id": "bach_1006_opening",
-    "composer": "J.S. Bach (1685–1750)",
+    "composer": "J.S. Bach",
     "workTitle": "Partita No. 3 in E Major, BWV 1006 — Preludio",
     "sectionLabel": "Opening Exposition & First Bariolage (Bars 1–16)",
     "barRange": "Bars 1–16",
@@ -222,11 +222,11 @@ const INTERNAL_EXCERPTS: readonly InternalMeta[] = [
     "supportsBowingVariants": true,
     "sourceAttribution": "J.S. Bach, Sei Solo BWV 1006 (1720) — Bach Violin Dataset MusicXML (Public Domain)",
     "publicDomainNote": "Public Domain worldwide (composed 1720; composer died 1750).",
-    "coachingCue": "Verbatim Public Domain · Match open E with 4th-finger E on the A string starting in bar 13; keep wrist supple in upper-middle détaché."
+    "coachingCue": "Match open E with 4th-finger E on the A string starting in bar 13; keep wrist supple in upper-middle détaché."
   },
   {
     "id": "bach_1006_bariolage_ae",
-    "composer": "J.S. Bach (1685–1750)",
+    "composer": "J.S. Bach",
     "workTitle": "Partita No. 3 in E Major, BWV 1006 — Preludio",
     "sectionLabel": "Open-E & A-String Bariolage Descent (Bars 13–28)",
     "barRange": "Bars 13–28",
@@ -250,11 +250,11 @@ const INTERNAL_EXCERPTS: readonly InternalMeta[] = [
     "supportsBowingVariants": false,
     "sourceAttribution": "J.S. Bach, Sei Solo BWV 1006 (1720) — Bach Violin Dataset MusicXML (Public Domain)",
     "publicDomainNote": "Public Domain worldwide (composed 1720; composer died 1750).",
-    "coachingCue": "Verbatim Public Domain · Iconic A/E-string bariolage: keep the bow hair close to both strings so the shimmering E5 pedal rings effortlessly."
+    "coachingCue": "Iconic A/E-string bariolage: keep the bow hair close to both strings so the shimmering E5 pedal rings effortlessly."
   },
   {
     "id": "bach_1006_low_strings",
-    "composer": "J.S. Bach (1685–1750)",
+    "composer": "J.S. Bach",
     "workTitle": "Partita No. 3 in E Major, BWV 1006 — Preludio",
     "sectionLabel": "Low-String Compound Sequence (Bars 29–46)",
     "barRange": "Bars 29–46",
@@ -279,11 +279,11 @@ const INTERNAL_EXCERPTS: readonly InternalMeta[] = [
     "supportsBowingVariants": true,
     "sourceAttribution": "J.S. Bach, Sei Solo BWV 1006 (1720) — Bach Violin Dataset MusicXML (Public Domain)",
     "publicDomainNote": "Public Domain worldwide (composed 1720; composer died 1750).",
-    "coachingCue": "Verbatim Public Domain · Bring out the rising bass line on G and D strings as the harmony sequences into C# minor."
+    "coachingCue": "Bring out the rising bass line on G and D strings as the harmony sequences into C# minor."
   },
   {
     "id": "bach_1006_mid_sequence",
-    "composer": "J.S. Bach (1685–1750)",
+    "composer": "J.S. Bach",
     "workTitle": "Partita No. 3 in E Major, BWV 1006 — Preludio",
     "sectionLabel": "Mid-Movement Dominant Sequence (Bars 67–86)",
     "barRange": "Bars 67–86",
@@ -309,11 +309,11 @@ const INTERNAL_EXCERPTS: readonly InternalMeta[] = [
     "supportsBowingVariants": false,
     "sourceAttribution": "J.S. Bach, Sei Solo BWV 1006 (1720) — Bach Violin Dataset MusicXML (Public Domain)",
     "publicDomainNote": "Public Domain worldwide (composed 1720; composer died 1750).",
-    "coachingCue": "Verbatim Public Domain · Voice the implied 2-part counterpoint across all four strings with steady middle-bow articulation."
+    "coachingCue": "Voice the implied 2-part counterpoint across all four strings with steady middle-bow articulation."
   },
   {
     "id": "bach_1001_presto_cascade",
-    "composer": "J.S. Bach (1685–1750)",
+    "composer": "J.S. Bach",
     "workTitle": "Sonata No. 1 in G Minor, BWV 1001 — Presto",
     "sectionLabel": "Opening 4-String Arpeggio Cascade (Bars 1–24)",
     "barRange": "Bars 1–24",
@@ -339,11 +339,11 @@ const INTERNAL_EXCERPTS: readonly InternalMeta[] = [
     "supportsBowingVariants": true,
     "sourceAttribution": "J.S. Bach, Sei Solo BWV 1001 (1720) — Bach Violin Dataset MusicXML (Public Domain)",
     "publicDomainNote": "Public Domain worldwide (composed 1720; composer died 1750).",
-    "coachingCue": "Verbatim Public Domain · Feel each 3/8 bar in one buoyant pulse; block left-hand triad frames ahead of string crossings."
+    "coachingCue": "Feel each 3/8 bar in one buoyant pulse; block left-hand triad frames ahead of string crossings."
   },
   {
     "id": "bach_1001_presto_crossings",
-    "composer": "J.S. Bach (1685–1750)",
+    "composer": "J.S. Bach",
     "workTitle": "Sonata No. 1 in G Minor, BWV 1001 — Presto",
     "sectionLabel": "Sequential String-Crossing Waves (Bars 25–48)",
     "barRange": "Bars 25–48",
@@ -369,11 +369,11 @@ const INTERNAL_EXCERPTS: readonly InternalMeta[] = [
     "supportsBowingVariants": true,
     "sourceAttribution": "J.S. Bach, Sei Solo BWV 1001 (1720) — Bach Violin Dataset MusicXML (Public Domain)",
     "publicDomainNote": "Public Domain worldwide (composed 1720; composer died 1750).",
-    "coachingCue": "Verbatim Public Domain · Keep bow strokes compact at the balance point; lean gently into each harmonic sequence downbeat."
+    "coachingCue": "Keep bow strokes compact at the balance point; lean gently into each harmonic sequence downbeat."
   },
   {
     "id": "bach_1002_corrente_double",
-    "composer": "J.S. Bach (1685–1750)",
+    "composer": "J.S. Bach",
     "workTitle": "Partita No. 1 in B Minor, BWV 1002 — Corrente Double",
     "sectionLabel": "Continuous Scalar & Crossing Agility (Bars 1–20)",
     "barRange": "Bars 1–20",
@@ -399,11 +399,11 @@ const INTERNAL_EXCERPTS: readonly InternalMeta[] = [
     "supportsBowingVariants": true,
     "sourceAttribution": "J.S. Bach, Sei Solo BWV 1002 (1720) — Bach Violin Dataset MusicXML (Public Domain)",
     "publicDomainNote": "Public Domain worldwide (composed 1720; composer died 1750).",
-    "coachingCue": "Verbatim Public Domain · Crisp left-hand articulation through B-minor melodic scales; keep 1st-finger anchor relaxed across 3-string sweeps."
+    "coachingCue": "Crisp left-hand articulation through B-minor melodic scales; keep 1st-finger anchor relaxed across 3-string sweeps."
   },
   {
     "id": "paganini_2_exposition",
-    "composer": "Niccolò Paganini (1782–1840)",
+    "composer": "Niccolò Paganini",
     "workTitle": "24 Caprices, Op. 1 — No. 2 in B Minor",
     "sectionLabel": "String-Crossing Exposition & D-Major Episode (Bars 1–23)",
     "barRange": "Bars 1–23",
@@ -429,11 +429,11 @@ const INTERNAL_EXCERPTS: readonly InternalMeta[] = [
     "supportsBowingVariants": false,
     "sourceAttribution": "Niccolò Paganini, 24 Caprices Op. 1 (1820, Ricordi 1836) — Mutopia Project LilyPond (Mutopia #996)",
     "publicDomainNote": "Public Domain worldwide (published 1820; composer died 1840).",
-    "coachingCue": "Verbatim Public Domain · Keep the upper pivot note resonant while leaping across non-adjacent strings; relax the bow wrist on wide crossings."
+    "coachingCue": "Keep the upper pivot note resonant while leaping across non-adjacent strings; relax the bow wrist on wide crossings."
   },
   {
     "id": "paganini_24_theme",
-    "composer": "Niccolò Paganini (1782–1840)",
+    "composer": "Niccolò Paganini",
     "workTitle": "24 Caprices, Op. 1 — No. 24 in A Minor",
     "sectionLabel": "Tema (16 Bars, Repeat Written Out)",
     "barRange": "Tema (16 bars)",
@@ -458,11 +458,11 @@ const INTERNAL_EXCERPTS: readonly InternalMeta[] = [
     "supportsBowingVariants": false,
     "sourceAttribution": "Niccolò Paganini, 24 Caprices Op. 1 (1820, Ricordi 1836) — Mutopia Project LilyPond (Mutopia #2000)",
     "publicDomainNote": "Public Domain worldwide (published 1820; composer died 1840).",
-    "coachingCue": "Verbatim Public Domain · Crisp off-the-string pickup into each slurred 16th turn; keep the 2/4 dance pulse light and taut."
+    "coachingCue": "Crisp off-the-string pickup into each slurred 16th turn; keep the 2/4 dance pulse light and taut."
   },
   {
     "id": "paganini_24_var2",
-    "composer": "Niccolò Paganini (1782–1840)",
+    "composer": "Niccolò Paganini",
     "workTitle": "24 Caprices, Op. 1 — No. 24 in A Minor",
     "sectionLabel": "Variation II: Chromatic Agility (16 Bars)",
     "barRange": "Var. II (16 bars)",
@@ -487,13 +487,26 @@ const INTERNAL_EXCERPTS: readonly InternalMeta[] = [
     "supportsBowingVariants": true,
     "sourceAttribution": "Niccolò Paganini, 24 Caprices Op. 1 (1820, Ricordi 1836) — Mutopia Project LilyPond (Mutopia #2000)",
     "publicDomainNote": "Public Domain worldwide (published 1820; composer died 1840).",
-    "coachingCue": "Verbatim Public Domain · Keep half-step chromatic lower-neighbor oscillations light and even; avoid pressing the left thumb."
+    "coachingCue": "Keep half-step chromatic lower-neighbor oscillations light and even; avoid pressing the left thumb."
   }
 ] as const;
 
 export const REFERENCE_EXCERPTS: readonly ReferenceExcerptMeta[] = INTERNAL_EXCERPTS.map(
   ({ lhStrain: _lh, rhStrain: _rh, physicalLoad: _pl, ...meta }) => meta,
 );
+
+const COMPOSER_DISPLAY_ORDER = ['J.S. Bach', 'Niccolò Paganini', 'Hans Sitt'];
+
+export const REFERENCE_COMPOSERS: readonly string[] = Array.from(
+  new Set(REFERENCE_EXCERPTS.map((e) => e.composer)),
+).sort((a, b) => {
+  const idxA = COMPOSER_DISPLAY_ORDER.indexOf(a);
+  const idxB = COMPOSER_DISPLAY_ORDER.indexOf(b);
+  if (idxA !== -1 && idxB !== -1) return idxA - idxB;
+  if (idxA !== -1) return -1;
+  if (idxB !== -1) return 1;
+  return a.localeCompare(b);
+});
 
 /**
  * Compact verbatim bar notation extracted directly from verified public-domain symbolic scores.
@@ -1012,12 +1025,11 @@ export function getReferenceEtude(id: string, bowingVariant?: string): Etude {
       : undefined;
 
   const variantSuffix = variantObj && variantObj.id !== 'detache' ? ` · ${variantObj.shortLabel}` : '';
-  const targetStrText = meta.targetStrings.join('·');
 
   const rawEtude: Etude = {
     id: `ref_${meta.id}`,
     title: `${meta.workTitle}`,
-    subtitle: `Verbatim Public Domain · ${meta.composer} · ${meta.sectionLabel} · Strings: ${targetStrText}${variantSuffix}`,
+    subtitle: `${meta.composer} · ${meta.barRange}${variantSuffix}`,
     style: meta.composer.includes('Bach') || meta.composer.includes('Paganini') ? 'custom' : 'kreutzer',
     skillId: meta.skill,
     archetypeId: `ref_${meta.id}`,
@@ -1049,17 +1061,23 @@ export function getReferenceEtude(id: string, bowingVariant?: string): Etude {
 
 /**
  * Cycles cleanly through the verbatim Public-Domain Reference Library without repeating
- * recently played excerpts, optionally filtered by `SkillId`.
+ * recently played excerpts, optionally filtered by `SkillId` and `allowedComposers`.
  */
 export function selectNextReferenceEtude(
   recentIds: string[],
   skillFilter?: SkillId,
   bowingVariant?: string,
+  allowedComposers?: readonly string[],
 ): Etude {
-  const pool = skillFilter
-    ? REFERENCE_EXCERPTS.filter((e) => e.skill === skillFilter)
+  const composerSet =
+    allowedComposers && allowedComposers.length > 0 ? new Set(allowedComposers) : null;
+  const composerPool = composerSet
+    ? REFERENCE_EXCERPTS.filter((e) => composerSet.has(e.composer))
     : REFERENCE_EXCERPTS;
-  const activePool = pool.length > 0 ? pool : REFERENCE_EXCERPTS;
+  const basePool = composerPool.length > 0 ? composerPool : REFERENCE_EXCERPTS;
+
+  const skillPool = skillFilter ? basePool.filter((e) => e.skill === skillFilter) : basePool;
+  const activePool = skillPool.length > 0 ? skillPool : basePool;
 
   const normalizedRecent = recentIds.map(normalizeRefId);
   const recentSet = new Set(normalizedRecent);

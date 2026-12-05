@@ -470,6 +470,7 @@ export interface PlayerPreferences {
   notationScale: NotationScale;
   comfortLevel: ComfortLevel;
   repertoireSource: RepertoireSourceMode;
+  selectedClassicComposers?: string[];
   mirrorDock: boolean;
   preferredBarCount: 8 | 12 | 16;
 }

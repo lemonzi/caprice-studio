@@ -1,12 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Loader2, RefreshCw, Sparkles } from 'lucide-react';
+import { getReferenceExcerptMeta, isReferenceEtude } from '../engine/referenceLibrary';
 import { renderEtudeSvg } from '../notation/vexRenderer';
 import type { Etude, RenderOptions } from '../types/etude';
 
 export interface ScoreStageProps {
   etude: Etude;
   renderOptions: RenderOptions;
-  showCue: boolean;
   standMode: boolean;
   isComposingAi: boolean;
   composingStatusText?: string;
@@ -25,7 +25,6 @@ export interface ScoreStageProps {
 export const ScoreStage: React.FC<ScoreStageProps> = ({
   etude,
   renderOptions,
-  showCue,
   standMode,
   isComposingAi,
   composingStatusText,
@@ -38,6 +37,14 @@ export const ScoreStage: React.FC<ScoreStageProps> = ({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [sizeTick, setSizeTick] = useState(0);
   const [renderError, setRenderError] = useState<string | null>(null);
+
+  const referenceMeta = useMemo(
+    () =>
+      isReferenceEtude(etude)
+        ? getReferenceExcerptMeta(etude.id.replace(/^ref_/, ''))
+        : undefined,
+    [etude],
+  );
 
   const stableOptions = useMemo<RenderOptions>(
     () => ({
@@ -177,15 +184,14 @@ export const ScoreStage: React.FC<ScoreStageProps> = ({
           </div>
         </div>
 
-        {/* Optional 1-Line Musical & Technical Focus Cue */}
-        {showCue && etude.coachingNote && !standMode && (
-          <div className="shrink-0 px-5 pb-1 text-center sm:px-8">
+        {/* Classic Urtext Composer Attribution (Classics mode only; zero directions or PD clutter) */}
+        {referenceMeta && (
+          <div className="shrink-0 px-4 pb-0.5 text-center sm:px-6">
             <p
-              className="truncate font-serif text-[13.5px] italic leading-snug sm:text-[14.5px]"
+              className="truncate font-serif text-[13px] italic leading-tight sm:text-[14px]"
               style={{ color: 'var(--ink-secondary)' }}
-              title={etude.coachingNote}
             >
-              {etude.coachingNote}
+              {referenceMeta.composer} · {referenceMeta.barRange}
             </p>
           </div>
         )}

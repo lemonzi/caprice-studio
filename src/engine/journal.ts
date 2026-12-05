@@ -376,5 +376,5 @@ export function buildJournalContextForLlm(notesOrMd: PracticeNotes | string): st
       ? serializePracticeNotesMd(parsePracticeNotesMd(notesOrMd))
       : serializePracticeNotesMd(notesOrMd);
 
-  return `PRACTICE NOTES (human-edited ${JOURNAL_FILENAME} — sent verbatim to Gemini):\n${md.trim()}`;
+  return md.trim();
 }
