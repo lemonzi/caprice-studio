@@ -169,39 +169,41 @@ export const TopBar: React.FC<TopBarProps> = ({
           })}
         </div>
 
-        <button
-          type="button"
-          onClick={onOpenWorkoutMix}
-          className="flex min-h-[36px] min-w-0 items-center gap-1.5 rounded-full px-2 py-1 text-left transition-transform active:scale-[0.98] sm:min-h-[38px] sm:px-3"
-          style={{
-            backgroundColor: 'var(--bg-elevated)',
-            border: '1px solid var(--border-subtle)',
-            color: 'var(--ink-primary)',
-          }}
-          title="Open Practice Focus & Comfort"
-        >
-          <span className="truncate text-[12px] font-medium sm:text-[13px]">
-            <span className="hidden md:inline">
-              {repertoireSource === 'classics' ? 'Classics · ' : `${STYLE_LABELS[etude.style]} · `}
-            </span>
-            <span className="sm:hidden">
-              {SKILL_COMPACT_LABELS[etude.skillId]} · {formatCompactKey(etude.keySignature)}
-            </span>
-            <span className="hidden sm:inline">{SKILL_SHORT_LABELS[etude.skillId]}</span>
-          </span>
-          <span
-            className="hidden h-3 w-px shrink-0 sm:inline-block"
-            style={{ backgroundColor: 'var(--border-strong)' }}
-          />
-          <span
-            className="hidden shrink-0 text-[12px] sm:inline"
-            style={{ color: 'var(--ink-secondary)' }}
+        {(repertoireSource === 'classics' || (isAiConnected && etude.source === 'llm')) && (
+          <button
+            type="button"
+            onClick={onOpenWorkoutMix}
+            className="flex min-h-[36px] min-w-0 items-center gap-1.5 rounded-full px-2 py-1 text-left transition-transform active:scale-[0.98] sm:min-h-[38px] sm:px-3"
+            style={{
+              backgroundColor: 'var(--bg-elevated)',
+              border: '1px solid var(--border-subtle)',
+              color: 'var(--ink-primary)',
+            }}
+            title="Open Practice Focus & Comfort"
           >
-            {formatKeySignature(etude.keySignature)}
-          </span>
-        </button>
+            <span className="truncate text-[12px] font-medium sm:text-[13px]">
+              <span className="hidden md:inline">
+                {repertoireSource === 'classics' ? 'Classics · ' : `${STYLE_LABELS[etude.style]} · `}
+              </span>
+              <span className="sm:hidden">
+                {SKILL_COMPACT_LABELS[etude.skillId]} · {formatCompactKey(etude.keySignature)}
+              </span>
+              <span className="hidden sm:inline">{SKILL_SHORT_LABELS[etude.skillId]}</span>
+            </span>
+            <span
+              className="hidden h-3 w-px shrink-0 sm:inline-block"
+              style={{ backgroundColor: 'var(--border-strong)' }}
+            />
+            <span
+              className="hidden shrink-0 text-[12px] sm:inline"
+              style={{ color: 'var(--ink-secondary)' }}
+            >
+              {formatKeySignature(etude.keySignature)}
+            </span>
+          </button>
+        )}
 
-        {repertoireSource === 'studio' && steerBadgeText && (
+        {repertoireSource === 'studio' && isAiConnected && steerBadgeText && (
           <div
             className="hidden max-w-[140px] items-center gap-1 rounded-full pl-2 pr-1 text-[11.5px] font-medium sm:flex sm:max-w-[260px] sm:pl-2.5 sm:text-[12px]"
             style={{

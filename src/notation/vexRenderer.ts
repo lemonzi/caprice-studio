@@ -554,39 +554,35 @@ function computeBaseVerticalSpacing(
   const hasTopOverlays =
     options.showFingerings || options.showBowings || options.showHints;
 
-  // VexFlow Stave adds 40px built-in above staff line 0 (F5).
-  // Generous topMargin ensures Above Articulations + Slur + Stacked Fingerings + Bowing + Position NEVER clip top!
-  let topMargin = 42;
-  if (hasTopOverlays) topMargin += 16;
-  if (metrics.hasArticulations && hasTopOverlays) topMargin += 10;
-  if (metrics.hasDoubleStops && options.showFingerings) topMargin += 14;
-  if (metrics.hasHighNotes) topMargin += 10;
-  if (metrics.hasVeryHighNotes) topMargin += 10;
+  // Generous topMargin ensures Above Articulations + Slur + Stacked Fingerings + Bowing + Position NEVER clip top
+  let topMargin = 36;
+  if (hasTopOverlays) topMargin += 14;
+  if (metrics.hasArticulations && hasTopOverlays) topMargin += 8;
+  if (metrics.hasDoubleStops && options.showFingerings) topMargin += 12;
+  if (metrics.hasHighNotes) topMargin += 8;
+  if (metrics.hasVeryHighNotes) topMargin += 6;
 
-  // Generous inter-system pitch so lowered dynamics/expression/hairpins on System R
-  // NEVER collide with lifted above-articulation fingerings/bowings/position labels on System R+1!
-  let systemPitch = 198;
-  if (hasTopOverlays) systemPitch += 20;
-  if (metrics.hasArticulations && hasTopOverlays) systemPitch += 12;
-  if (metrics.hasDoubleStops && options.showFingerings) systemPitch += 18;
-  if (metrics.hasHighNotes) systemPitch += 10;
-  if (metrics.hasVeryHighNotes) systemPitch += 10;
-  if (metrics.hasLowNotes) systemPitch += 12;
-  if (metrics.hasDynamicsOrHairpins) systemPitch += 14;
+  // Inter-system pitch keeps below-staff dynamics/hairpins clear of next row's above-staff overlays
+  let systemPitch = 184;
+  if (hasTopOverlays) systemPitch += 16;
+  if (metrics.hasArticulations && hasTopOverlays) systemPitch += 8;
+  if (metrics.hasDoubleStops && options.showFingerings) systemPitch += 16;
+  if (metrics.hasHighNotes) systemPitch += 8;
+  if (metrics.hasVeryHighNotes) systemPitch += 8;
+  if (metrics.hasLowNotes) systemPitch += 10;
+  if (metrics.hasDynamicsOrHairpins) systemPitch += 10;
 
-  // Slightly tighten pitch only when 5-7 systems must fit cleanly on one page without scroll
-  if (systemCount >= 5) {
-    systemPitch = Math.max(
-      192,
-      systemPitch - (systemCount >= 7 ? 26 : systemCount === 6 ? 20 : 12),
-    );
+  if (systemCount >= 4) {
+    const stepReduction =
+      systemCount >= 7 ? 32 : systemCount === 6 ? 26 : systemCount === 5 ? 20 : 12;
+    systemPitch = Math.max(190, systemPitch - stepReduction);
   } else if (systemCount <= 2) {
-    systemPitch = Math.max(systemPitch, 232);
+    systemPitch = Math.max(systemPitch, 224);
   }
 
-  let bottomPad = 64;
-  if (metrics.hasLowNotes) bottomPad += 16;
-  if (metrics.hasDynamicsOrHairpins) bottomPad += 18;
+  let bottomPad = 48;
+  if (metrics.hasLowNotes) bottomPad += 14;
+  if (metrics.hasDynamicsOrHairpins) bottomPad += 12;
 
   return { topMargin, systemPitch, bottomPad };
 }
@@ -760,8 +756,8 @@ export function computeScoreLayout(
         else if (bps === 3) score += 8;
         else if (bps >= 4) score -= 40;
       } else if (isPortrait) {
-        if (bps === 3) score += 24;
-        else if (bps === 2) score += 12;
+        if (bps === 3) score += 30;
+        else if (bps === 2) score += 8;
         else if (bps >= 4) score -= 36;
       } else {
         // Landscape & Desktop Wide: allow 4 bars/system on 3/4 & 6/8 16ths (12-event bars) for crisp 4x4 layout,

@@ -624,10 +624,9 @@ export const VoiceSteerOverlay: React.FC<VoiceSteerOverlayProps> = ({
                 color: 'var(--ink-muted)',
               }}
             >
-              Prefer practicing 100% offline? Use{' '}
-              <strong style={{ color: 'var(--ink-secondary)' }}>Next Etude</strong> and the{' '}
-              <strong style={{ color: 'var(--ink-secondary)' }}>Practice Focus</strong> drawer for
-              instant local Kreutzer &amp; Polo conditioning anytime.
+              Prefer practicing without an API key? Switch to{' '}
+              <strong style={{ color: 'var(--ink-secondary)' }}>Classics</strong> for Bach,
+              Paganini, and Hans Sitt repertoire anytime.
             </div>
           </div>
         </div>

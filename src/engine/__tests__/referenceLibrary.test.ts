@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
 import {
   REFERENCE_BOWING_VARIANTS,
@@ -9,7 +10,7 @@ import {
   selectNextReferenceEtude,
   selectRandomReferenceEtude,
 } from '../referenceLibrary';
-import { computeScoreLayout } from '../../notation/vexRenderer';
+import { renderEtudeSvg } from '../../notation/vexRenderer';
 import { validateEtude } from '../validator';
 import { durationToTicks, measureCapacityTicks } from '../violinTheory';
 import type { RenderOptions, SkillId } from '../../types/etude';
@@ -158,7 +159,7 @@ describe('Public-Domain Verbatim Reference Library', () => {
     expect(paganiniIds).toContain(randomPag.id);
   });
 
-  it('guarantees >=32px staff height for every Classics excerpt on 13" iPad Portrait and Landscape', () => {
+  it('guarantees >=32px staff height for every Classics excerpt on real 13" iPad Portrait (966x1103) and Landscape (1308x761) SVG viewports', () => {
     const opts: RenderOptions = {
       showFingerings: true,
       showBowings: true,
@@ -168,17 +169,34 @@ describe('Public-Domain Verbatim Reference Library', () => {
       notationScale: 100,
     };
 
+    const makeBox = (w: number, h: number): HTMLDivElement => {
+      const div = document.createElement('div');
+      Object.defineProperty(div, 'clientWidth', { value: w });
+      Object.defineProperty(div, 'clientHeight', { value: h });
+      return div;
+    };
+
     for (const meta of REFERENCE_EXCERPTS) {
       const etude = getReferenceEtude(meta.id);
-      const portrait = computeScoreLayout(etude, 980, 1200, opts);
-      const landscape = computeScoreLayout(etude, 1320, 880, opts);
+
+      const pBox = makeBox(966, 1103);
+      const pLayout = renderEtudeSvg(pBox, etude, opts);
+      const pSvg = pBox.querySelector('svg')!;
+      const [, , pVbW, pVbH] = (pSvg.getAttribute('viewBox') ?? '0 0 1 1').split(' ').map(Number);
+      const pStaffPx = Math.min(966 / pVbW, 1103 / pVbH) * 40;
       expect(
-        portrait.estimatedStaffHeightPx,
-        `${meta.id} Portrait staff height`,
+        pStaffPx,
+        `${meta.id} Portrait (${pLayout.systemCount}x${pLayout.barsPerSystem}, vb=${pVbW}x${pVbH})`,
       ).toBeGreaterThanOrEqual(32);
+
+      const lBox = makeBox(1308, 761);
+      const lLayout = renderEtudeSvg(lBox, etude, opts);
+      const lSvg = lBox.querySelector('svg')!;
+      const [, , lVbW, lVbH] = (lSvg.getAttribute('viewBox') ?? '0 0 1 1').split(' ').map(Number);
+      const lStaffPx = Math.min(1308 / lVbW, 761 / lVbH) * 40;
       expect(
-        landscape.estimatedStaffHeightPx,
-        `${meta.id} Landscape staff height`,
+        lStaffPx,
+        `${meta.id} Landscape (${lLayout.systemCount}x${lLayout.barsPerSystem}, vb=${lVbW}x${lVbH})`,
       ).toBeGreaterThanOrEqual(32);
     }
   });
