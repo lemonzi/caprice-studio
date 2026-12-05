@@ -1,12 +1,16 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Loader2, RefreshCw, Sparkles } from 'lucide-react';
+import { AlertCircle, BookOpen, Loader2, RefreshCw, Sparkles, X } from 'lucide-react';
 import { getReferenceExcerptMeta, isReferenceEtude } from '../engine/referenceLibrary';
 import { renderEtudeSvg } from '../notation/vexRenderer';
-import type { Etude, RenderOptions } from '../types/etude';
+import type { Etude, RenderOptions, RepertoireSourceMode } from '../types/etude';
 
 export interface ScoreStageProps {
   etude: Etude;
   renderOptions: RenderOptions;
+  repertoireSource: RepertoireSourceMode;
+  isAiConnected: boolean;
+  studioError?: string | null;
+  classicsAiNotice?: string | null;
   standMode: boolean;
   isComposingAi: boolean;
   composingStatusText?: string;
@@ -15,6 +19,10 @@ export interface ScoreStageProps {
   onPrevious: () => void;
   onNext: () => void;
   onCancelComposing?: () => void;
+  onConnectGemini?: () => void;
+  onSwitchToClassics?: () => void;
+  onRetryStudio?: () => void;
+  onDismissClassicsNotice?: () => void;
 }
 
 /**
@@ -25,6 +33,10 @@ export interface ScoreStageProps {
 export const ScoreStage: React.FC<ScoreStageProps> = ({
   etude,
   renderOptions,
+  repertoireSource,
+  isAiConnected,
+  studioError,
+  classicsAiNotice,
   standMode,
   isComposingAi,
   composingStatusText,
@@ -33,17 +45,29 @@ export const ScoreStage: React.FC<ScoreStageProps> = ({
   onPrevious,
   onNext,
   onCancelComposing,
+  onConnectGemini,
+  onSwitchToClassics,
+  onRetryStudio,
+  onDismissClassicsNotice,
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [sizeTick, setSizeTick] = useState(0);
   const [renderError, setRenderError] = useState<string | null>(null);
 
+  const showStudioGate = repertoireSource === 'studio' && !isAiConnected;
+  const isStudioWaitingForFirstAiScore =
+    repertoireSource === 'studio' && isAiConnected && etude.source !== 'llm';
+  const showStudioErrorOverlay =
+    repertoireSource === 'studio' && isAiConnected && Boolean(studioError);
+  const shouldRenderScore =
+    !showStudioGate && !isStudioWaitingForFirstAiScore;
+
   const referenceMeta = useMemo(
     () =>
-      isReferenceEtude(etude)
+      repertoireSource === 'classics' && isReferenceEtude(etude)
         ? getReferenceExcerptMeta(etude.id.replace(/^ref_/, ''))
         : undefined,
-    [etude],
+    [etude, repertoireSource],
   );
 
   const stableOptions = useMemo<RenderOptions>(
@@ -65,45 +89,77 @@ export const ScoreStage: React.FC<ScoreStageProps> = ({
     ],
   );
 
-  // Debounced ResizeObserver (80ms) for smooth 13" iPad Portrait <-> Landscape & Split View reflow
+  // Debounced ResizeObserver + iPadOS Safari orientationchange / visualViewport reflow (100ms & 350ms)
   useEffect(() => {
     const el = containerRef.current;
-    if (!el || typeof ResizeObserver === 'undefined') return;
+    if (!el || !shouldRenderScore) return;
 
     let timer: number | null = null;
+    let rotationTimerA: number | null = null;
+    let rotationTimerB: number | null = null;
     let lastW = Math.round(el.clientWidth);
     let lastH = Math.round(el.clientHeight);
 
-    const observer = new ResizeObserver((entries) => {
-      const rect = entries[0]?.contentRect;
-      if (!rect) return;
-      const nextW = Math.round(rect.width);
-      const nextH = Math.round(rect.height);
-      if (Math.abs(nextW - lastW) < 2 && Math.abs(nextH - lastH) < 2) return;
-      lastW = nextW;
-      lastH = nextH;
-
+    const scheduleDebouncedReflow = (delayMs: number) => {
       if (timer !== null) {
         window.clearTimeout(timer);
       }
       timer = window.setTimeout(() => {
         setSizeTick((n) => n + 1);
-      }, 80);
-    });
-
-    observer.observe(el);
-    return () => {
-      observer.disconnect();
-      if (timer !== null) {
-        window.clearTimeout(timer);
-      }
+      }, delayMs);
     };
-  }, [etude.id]);
+
+    const observer =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver((entries) => {
+            const rect = entries[0]?.contentRect;
+            if (!rect) return;
+            const nextW = Math.round(rect.width);
+            const nextH = Math.round(rect.height);
+            if (Math.abs(nextW - lastW) < 2 && Math.abs(nextH - lastH) < 2) return;
+            lastW = nextW;
+            lastH = nextH;
+            scheduleDebouncedReflow(80);
+          })
+        : null;
+
+    observer?.observe(el);
+
+    const handleOrientationOrViewportChange = () => {
+      if (rotationTimerA !== null) window.clearTimeout(rotationTimerA);
+      if (rotationTimerB !== null) window.clearTimeout(rotationTimerB);
+      // Schedule two re-measures (100ms and 350ms) to outlast iPadOS Safari's ~300ms rotation animation
+      rotationTimerA = window.setTimeout(() => {
+        setSizeTick((n) => n + 1);
+      }, 100);
+      rotationTimerB = window.setTimeout(() => {
+        setSizeTick((n) => n + 1);
+      }, 350);
+    };
+
+    window.addEventListener('resize', handleOrientationOrViewportChange);
+    window.addEventListener('orientationchange', handleOrientationOrViewportChange);
+    const vv = typeof window !== 'undefined' ? window.visualViewport : null;
+    vv?.addEventListener('resize', handleOrientationOrViewportChange);
+
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', handleOrientationOrViewportChange);
+      window.removeEventListener('orientationchange', handleOrientationOrViewportChange);
+      vv?.removeEventListener('resize', handleOrientationOrViewportChange);
+      if (timer !== null) window.clearTimeout(timer);
+      if (rotationTimerA !== null) window.clearTimeout(rotationTimerA);
+      if (rotationTimerB !== null) window.clearTimeout(rotationTimerB);
+    };
+  }, [etude.id, shouldRenderScore]);
 
   // Render engraved VexFlow SVG synchronously when etude, overlays, theme, or container size change
   useEffect(() => {
     const el = containerRef.current;
-    if (!el) return;
+    if (!el || !shouldRenderScore) {
+      if (el) el.innerHTML = '';
+      return;
+    }
 
     try {
       renderEtudeSvg(el, etude, stableOptions);
@@ -113,12 +169,20 @@ export const ScoreStage: React.FC<ScoreStageProps> = ({
         err instanceof Error ? err.message : 'Unable to engrave this study.';
       setRenderError(message);
     }
-  }, [etude, stableOptions, sizeTick]);
+  }, [etude, shouldRenderScore, stableOptions, sizeTick]);
 
   const useDesktopMaxWidth =
     !standMode &&
     (renderOptions.densityPreset === 'desktop-wide' ||
       renderOptions.densityPreset === 'auto');
+
+  const resolvedClassicsNotice =
+    repertoireSource === 'classics' && !standMode
+      ? classicsAiNotice ||
+        (!isAiConnected
+          ? 'AI steering unavailable (connect Gemini key) — shuffling randomly within selected Classics'
+          : null)
+      : null;
 
   return (
     <main
@@ -136,105 +200,272 @@ export const ScoreStage: React.FC<ScoreStageProps> = ({
           border: standMode ? 'none' : '1px solid var(--border-subtle)',
         }}
       >
-        {/* In-Paper Urtext Header — kept ultra-compact so >=80% viewport is pure engraved score */}
-        <div
-          className={`flex shrink-0 items-baseline justify-between gap-3 px-4 sm:px-6 ${
-            standMode ? 'pb-0.5 pt-2' : 'pb-0.5 pt-2.5'
-          }`}
-        >
-          {/* Left: Tempo & Character Marking */}
-          <div className="flex min-w-0 shrink-0 items-baseline gap-1.5">
-            <span
-              className="font-serif text-[14px] font-medium italic sm:text-[16px]"
+        {showStudioGate ? (
+          <div className="flex flex-1 flex-col items-center justify-center p-6 text-center sm:p-10">
+            <div
+              className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl"
+              style={{
+                backgroundColor: 'var(--accent-soft)',
+                color: 'var(--accent-primary)',
+                border: '1px solid var(--accent-primary)',
+              }}
+            >
+              <Sparkles className="h-6 w-6" strokeWidth={1.75} />
+            </div>
+            <h1
+              className="font-serif text-[26px] font-semibold leading-tight sm:text-[30px]"
+              style={{ color: 'var(--ink-primary)' }}
+            >
+              Studio AI Composer
+            </h1>
+            <p
+              className="mt-2.5 max-w-md text-[14.5px] leading-relaxed sm:text-[15.5px]"
               style={{ color: 'var(--ink-secondary)' }}
             >
-              {etude.tempoMarking}
-            </span>
-            <span
-              className="font-mono text-[12px] font-medium tabular-nums sm:text-[13px]"
+              Studio composes bespoke violin etudes on demand with Gemini
+            </p>
+            <p
+              className="mt-1.5 max-w-md text-[12.5px]"
               style={{ color: 'var(--ink-muted)' }}
             >
-              ♩={etude.tempoBpm}
-            </span>
-          </div>
-
-          {/* Center: Conservatory Etude Title */}
-          <h1
-            className="min-w-0 flex-1 truncate text-center font-serif text-[18px] font-semibold leading-tight tracking-[-0.01em] sm:text-[22px]"
-            style={{ color: 'var(--ink-primary)' }}
-          >
-            {etude.title}
-          </h1>
-
-          {/* Right: Regenerate Variation Button (hidden in Stand Mode for pure Urtext margin) */}
-          <div className="flex shrink-0 items-center justify-end gap-1.5 sm:min-w-[92px]">
-            {!standMode && (
-              <button
-                type="button"
-                onClick={onRegenerate}
-                className="no-print flex h-8 items-center gap-1 rounded-lg px-2 text-[11.5px] font-medium transition-opacity active:scale-95"
-                style={{ color: 'var(--ink-muted)' }}
-                aria-label="Regenerate fresh variation"
-                title="Fresh variation (R)"
-              >
-                <RefreshCw className="h-3.5 w-3.5" strokeWidth={1.75} />
-                <span className="hidden md:inline">New Var.</span>
-              </button>
-            )}
-          </div>
-        </div>
-
-        {/* Classic Urtext Composer Attribution (Classics mode only; zero directions or PD clutter) */}
-        {referenceMeta && (
-          <div className="shrink-0 px-4 pb-0.5 text-center sm:px-6">
-            <p
-              className="truncate font-serif text-[13px] italic leading-tight sm:text-[14px]"
-              style={{ color: 'var(--ink-secondary)' }}
-            >
-              {referenceMeta.composer} · {referenceMeta.barRange}
+              Strict RAM-only Google AI Studio key · Every score passes 5-pass violin playability validation
             </p>
-          </div>
-        )}
-
-        {/* Pure VexFlow SVG Engraved Sheet Music Canvas */}
-        <div
-          key={etude.id}
-          className={`animate-etude-enter relative min-h-0 flex-1 w-full overflow-hidden px-2 pb-2 sm:px-4 sm:pb-3 ${
-            isComposingAi ? 'opacity-50 transition-opacity duration-200' : ''
-          }`}
-        >
-          <div
-            ref={containerRef}
-            className="vf-score-container h-full w-full"
-            data-testid="vexflow-score-container"
-            aria-label={`Engraved violin score for ${etude.title}`}
-          />
-
-          {renderError && (
-            <div
-              className="absolute inset-0 flex flex-col items-center justify-center gap-2 p-6 text-center"
-              style={{ backgroundColor: 'var(--bg-paper)' }}
-            >
-              <p className="font-serif text-[18px] font-semibold">
-                Could not engrave this study cleanly.
-              </p>
-              <p className="max-w-md text-[13px]" style={{ color: 'var(--ink-secondary)' }}>
-                {renderError}
-              </p>
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
               <button
                 type="button"
-                onClick={onRegenerate}
-                className="mt-2 min-h-[44px] rounded-xl px-4 text-[13.5px] font-semibold"
+                onClick={onConnectGemini}
+                className="flex min-h-[46px] items-center gap-2 rounded-xl px-5 text-[14px] font-semibold transition-transform active:scale-95"
                 style={{
                   backgroundColor: 'var(--accent-primary)',
                   color: 'var(--accent-primary-ink)',
                 }}
               >
-                Serve Fresh Etude
+                <Sparkles className="h-4 w-4" />
+                <span>Connect Gemini Key</span>
+              </button>
+              <button
+                type="button"
+                onClick={onSwitchToClassics}
+                className="flex min-h-[46px] items-center gap-2 rounded-xl px-5 text-[14px] font-medium transition-transform active:scale-95"
+                style={{
+                  backgroundColor: 'var(--bg-subtle)',
+                  color: 'var(--ink-primary)',
+                  border: '1px solid var(--border-strong)',
+                }}
+              >
+                <BookOpen className="h-4 w-4" />
+                <span>Switch to Classics</span>
               </button>
             </div>
-          )}
-        </div>
+          </div>
+        ) : (
+          <>
+            {/* In-Paper Urtext Header — kept ultra-compact so >=80% viewport is pure engraved score */}
+            {shouldRenderScore && (
+              <div
+                className={`flex shrink-0 items-baseline justify-between gap-3 px-4 sm:px-6 ${
+                  standMode ? 'pb-0.5 pt-2' : 'pb-0.5 pt-2.5'
+                }`}
+              >
+                {/* Left: Tempo & Character Marking */}
+                <div className="flex min-w-0 shrink-0 items-baseline gap-1.5">
+                  <span
+                    className="font-serif text-[14px] font-medium italic sm:text-[16px]"
+                    style={{ color: 'var(--ink-secondary)' }}
+                  >
+                    {etude.tempoMarking}
+                  </span>
+                  <span
+                    className="font-mono text-[12px] font-medium tabular-nums sm:text-[13px]"
+                    style={{ color: 'var(--ink-muted)' }}
+                  >
+                    ♩={etude.tempoBpm}
+                  </span>
+                </div>
+
+                {/* Center: Conservatory Etude Title */}
+                <h1
+                  className="min-w-0 flex-1 truncate text-center font-serif text-[18px] font-semibold leading-tight tracking-[-0.01em] sm:text-[22px]"
+                  style={{ color: 'var(--ink-primary)' }}
+                >
+                  {etude.title}
+                </h1>
+
+                {/* Right: Regenerate Variation Button (hidden in Stand Mode for pure Urtext margin) */}
+                <div className="flex shrink-0 items-center justify-end gap-1.5 sm:min-w-[92px]">
+                  {!standMode && (
+                    <button
+                      type="button"
+                      onClick={onRegenerate}
+                      className="no-print flex h-8 items-center gap-1 rounded-lg px-2 text-[11.5px] font-medium transition-opacity active:scale-95"
+                      style={{ color: 'var(--ink-muted)' }}
+                      aria-label="Regenerate fresh variation"
+                      title="Fresh variation (R)"
+                    >
+                      <RefreshCw className="h-3.5 w-3.5" strokeWidth={1.75} />
+                      <span className="hidden md:inline">New Var.</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* Classic Urtext Composer Attribution (Classics mode ONLY; never shown for Studio AI etudes) */}
+            {referenceMeta && (
+              <div className="shrink-0 px-4 pb-0.5 text-center sm:px-6">
+                <p
+                  className="truncate font-serif text-[13px] italic leading-tight sm:text-[14px]"
+                  style={{ color: 'var(--ink-secondary)' }}
+                >
+                  {referenceMeta.composer} · {referenceMeta.barRange}
+                </p>
+              </div>
+            )}
+
+            {/* Non-blocking Classics AI-steering status notice */}
+            {resolvedClassicsNotice && (
+              <div className="no-print shrink-0 px-3 pb-1 sm:px-6">
+                <div
+                  role="status"
+                  className="mx-auto flex max-w-2xl items-center justify-center gap-2 rounded-full px-3 py-1 text-[11.5px]"
+                  style={{
+                    backgroundColor: 'var(--bg-subtle)',
+                    color: 'var(--ink-secondary)',
+                    border: '1px solid var(--border-subtle)',
+                  }}
+                >
+                  <span className="truncate">{resolvedClassicsNotice}</span>
+                  {!isAiConnected && onConnectGemini && (
+                    <button
+                      type="button"
+                      onClick={onConnectGemini}
+                      className="shrink-0 font-semibold underline"
+                      style={{ color: 'var(--accent-primary)' }}
+                    >
+                      Connect
+                    </button>
+                  )}
+                  {classicsAiNotice && onDismissClassicsNotice && (
+                    <button
+                      type="button"
+                      onClick={onDismissClassicsNotice}
+                      className="shrink-0 rounded-full p-0.5"
+                      aria-label="Dismiss notice"
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* Pure VexFlow SVG Engraved Sheet Music Canvas */}
+            <div
+              key={etude.id}
+              className={`animate-etude-enter relative min-h-0 flex-1 w-full overflow-hidden px-2 pb-2 sm:px-4 sm:pb-3 ${
+                isComposingAi ? 'opacity-50 transition-opacity duration-200' : ''
+              }`}
+            >
+              <div
+                ref={containerRef}
+                className="vf-score-container h-full w-full"
+                data-testid="vexflow-score-container"
+                aria-label={`Engraved violin score for ${etude.title}`}
+              />
+
+              {showStudioErrorOverlay && (
+                <div
+                  role="alert"
+                  className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 p-6 text-center"
+                  style={{ backgroundColor: 'var(--bg-paper)' }}
+                >
+                  <div
+                    className="flex h-12 w-12 items-center justify-center rounded-2xl"
+                    style={{
+                      backgroundColor: 'var(--bg-subtle)',
+                      color: 'var(--rate-rough)',
+                    }}
+                  >
+                    <AlertCircle className="h-6 w-6" />
+                  </div>
+                  <p className="font-serif text-[20px] font-semibold">
+                    Gemini could not compose this Studio study
+                  </p>
+                  <p className="max-w-md text-[13px]" style={{ color: 'var(--ink-secondary)' }}>
+                    {studioError}
+                  </p>
+                  <div className="mt-1 flex flex-wrap items-center justify-center gap-2.5">
+                    {onRetryStudio && (
+                      <button
+                        type="button"
+                        onClick={onRetryStudio}
+                        className="min-h-[44px] rounded-xl px-4 text-[13.5px] font-semibold"
+                        style={{
+                          backgroundColor: 'var(--accent-primary)',
+                          color: 'var(--accent-primary-ink)',
+                        }}
+                      >
+                        Retry with Gemini
+                      </button>
+                    )}
+                    {onConnectGemini && (
+                      <button
+                        type="button"
+                        onClick={onConnectGemini}
+                        className="min-h-[44px] rounded-xl px-4 text-[13.5px] font-medium"
+                        style={{
+                          backgroundColor: 'var(--bg-subtle)',
+                          color: 'var(--ink-primary)',
+                          border: '1px solid var(--border-strong)',
+                        }}
+                      >
+                        Check Gemini Key
+                      </button>
+                    )}
+                    {onSwitchToClassics && (
+                      <button
+                        type="button"
+                        onClick={onSwitchToClassics}
+                        className="min-h-[44px] rounded-xl px-4 text-[13.5px] font-medium"
+                        style={{
+                          backgroundColor: 'var(--bg-subtle)',
+                          color: 'var(--ink-secondary)',
+                        }}
+                      >
+                        Switch to Classics
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {renderError && shouldRenderScore && !showStudioErrorOverlay && (
+                <div
+                  className="absolute inset-0 flex flex-col items-center justify-center gap-2 p-6 text-center"
+                  style={{ backgroundColor: 'var(--bg-paper)' }}
+                >
+                  <p className="font-serif text-[18px] font-semibold">
+                    Could not engrave this study cleanly.
+                  </p>
+                  <p className="max-w-md text-[13px]" style={{ color: 'var(--ink-secondary)' }}>
+                    {renderError}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={onRegenerate}
+                    className="mt-2 min-h-[44px] rounded-xl px-4 text-[13.5px] font-semibold"
+                    style={{
+                      backgroundColor: 'var(--accent-primary)',
+                      color: 'var(--accent-primary-ink)',
+                    }}
+                  >
+                    Serve Fresh Etude
+                  </button>
+                </div>
+              )}
+            </div>
+          </>
+        )}
 
         {/* Calm AI Composing Shimmer Pill (never blanks out the current score) */}
         {isComposingAi && (
@@ -258,7 +489,7 @@ export const ScoreStage: React.FC<ScoreStageProps> = ({
                 style={{ color: 'var(--accent-primary)' }}
               />
               <span className="font-serif text-[16px] font-medium italic">
-                {composingStatusText || 'Composing a fresh Kreutzer / Polo etude…'}
+                {composingStatusText || 'Composing a fresh violin etude…'}
               </span>
               {onCancelComposing && (
                 <button

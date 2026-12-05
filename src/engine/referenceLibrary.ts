@@ -111,9 +111,9 @@ const INTERNAL_EXCERPTS: readonly InternalMeta[] = [
     "id": "sitt_32_5_detache",
     "composer": "Hans Sitt",
     "workTitle": "100 Etudes, Op. 32 — No. 5 in C Major",
-    "sectionLabel": "Détaché & Bowing Variants (Bars 1–20)",
-    "barRange": "Bars 1–20",
-    "barCount": 20,
+    "sectionLabel": "Détaché & Bowing Variants (Bars 1–16)",
+    "barRange": "Bars 1–16",
+    "barCount": 16,
     "targetStrings": [
       "D",
       "A",
@@ -140,9 +140,9 @@ const INTERNAL_EXCERPTS: readonly InternalMeta[] = [
     "id": "sitt_32_18_broken_thirds",
     "composer": "Hans Sitt",
     "workTitle": "100 Etudes, Op. 32 — No. 18 in D Major",
-    "sectionLabel": "Broken Thirds & String Agility (Bars 1–16)",
-    "barRange": "Bars 1–16",
-    "barCount": 16,
+    "sectionLabel": "Broken Thirds & String Agility (Bars 1–12)",
+    "barRange": "Bars 1–12",
+    "barCount": 12,
     "targetStrings": [
       "G",
       "D",
@@ -256,9 +256,9 @@ const INTERNAL_EXCERPTS: readonly InternalMeta[] = [
     "id": "bach_1006_low_strings",
     "composer": "J.S. Bach",
     "workTitle": "Partita No. 3 in E Major, BWV 1006 — Preludio",
-    "sectionLabel": "Low-String Compound Sequence (Bars 29–46)",
-    "barRange": "Bars 29–46",
-    "barCount": 18,
+    "sectionLabel": "Low-String Compound Sequence (Bars 29–44)",
+    "barRange": "Bars 29–44",
+    "barCount": 16,
     "targetStrings": [
       "G",
       "D",
@@ -285,9 +285,9 @@ const INTERNAL_EXCERPTS: readonly InternalMeta[] = [
     "id": "bach_1006_mid_sequence",
     "composer": "J.S. Bach",
     "workTitle": "Partita No. 3 in E Major, BWV 1006 — Preludio",
-    "sectionLabel": "Mid-Movement Dominant Sequence (Bars 67–86)",
-    "barRange": "Bars 67–86",
-    "barCount": 20,
+    "sectionLabel": "Mid-Movement Dominant Sequence (Bars 67–82)",
+    "barRange": "Bars 67–82",
+    "barCount": 16,
     "targetStrings": [
       "G",
       "D",
@@ -315,9 +315,9 @@ const INTERNAL_EXCERPTS: readonly InternalMeta[] = [
     "id": "bach_1001_presto_cascade",
     "composer": "J.S. Bach",
     "workTitle": "Sonata No. 1 in G Minor, BWV 1001 — Presto",
-    "sectionLabel": "Opening 4-String Arpeggio Cascade (Bars 1–24)",
-    "barRange": "Bars 1–24",
-    "barCount": 24,
+    "sectionLabel": "Opening 4-String Arpeggio Cascade (Bars 1–16)",
+    "barRange": "Bars 1–16",
+    "barCount": 16,
     "targetStrings": [
       "G",
       "D",
@@ -345,9 +345,9 @@ const INTERNAL_EXCERPTS: readonly InternalMeta[] = [
     "id": "bach_1001_presto_crossings",
     "composer": "J.S. Bach",
     "workTitle": "Sonata No. 1 in G Minor, BWV 1001 — Presto",
-    "sectionLabel": "Sequential String-Crossing Waves (Bars 25–48)",
-    "barRange": "Bars 25–48",
-    "barCount": 24,
+    "sectionLabel": "Sequential String-Crossing Waves (Bars 25–40)",
+    "barRange": "Bars 25–40",
+    "barCount": 16,
     "targetStrings": [
       "G",
       "D",
@@ -375,9 +375,9 @@ const INTERNAL_EXCERPTS: readonly InternalMeta[] = [
     "id": "bach_1002_corrente_double",
     "composer": "J.S. Bach",
     "workTitle": "Partita No. 1 in B Minor, BWV 1002 — Corrente Double",
-    "sectionLabel": "Continuous Scalar & Crossing Agility (Bars 1–20)",
-    "barRange": "Bars 1–20",
-    "barCount": 20,
+    "sectionLabel": "Continuous Scalar & Crossing Agility (Bars 1–16)",
+    "barRange": "Bars 1–16",
+    "barCount": 16,
     "targetStrings": [
       "G",
       "D",
@@ -402,12 +402,12 @@ const INTERNAL_EXCERPTS: readonly InternalMeta[] = [
     "coachingCue": "Crisp left-hand articulation through B-minor melodic scales; keep 1st-finger anchor relaxed across 3-string sweeps."
   },
   {
-    "id": "paganini_2_exposition",
+    "id": "paganini_2_opening",
     "composer": "Niccolò Paganini",
     "workTitle": "24 Caprices, Op. 1 — No. 2 in B Minor",
-    "sectionLabel": "String-Crossing Exposition & D-Major Episode (Bars 1–23)",
-    "barRange": "Bars 1–23",
-    "barCount": 23,
+    "sectionLabel": "String-Crossing Exposition (Bars 1–12)",
+    "barRange": "Bars 1–12",
+    "barCount": 12,
     "targetStrings": [
       "G",
       "D",
@@ -430,6 +430,36 @@ const INTERNAL_EXCERPTS: readonly InternalMeta[] = [
     "sourceAttribution": "Niccolò Paganini, 24 Caprices Op. 1 (1820, Ricordi 1836) — Mutopia Project LilyPond (Mutopia #996)",
     "publicDomainNote": "Public Domain worldwide (published 1820; composer died 1840).",
     "coachingCue": "Keep the upper pivot note resonant while leaping across non-adjacent strings; relax the bow wrist on wide crossings."
+  },
+  {
+    "id": "paganini_2_development",
+    "composer": "Niccolò Paganini",
+    "workTitle": "24 Caprices, Op. 1 — No. 2 in B Minor",
+    "sectionLabel": "F# Cadence & D-Major Episode (Bars 13–23)",
+    "barRange": "Bars 13–23",
+    "barCount": 11,
+    "targetStrings": [
+      "G",
+      "D",
+      "A",
+      "E"
+    ],
+    "skill": "shifting",
+    "keySignature": "Bm",
+    "timeSignature": {
+      "beats": 6,
+      "beatValue": 8
+    },
+    "tempoBpm": 72,
+    "tempoMarking": "Moderato",
+    "difficulty": 9,
+    "lhStrain": 4,
+    "rhStrain": 5,
+    "physicalLoad": "high",
+    "supportsBowingVariants": false,
+    "sourceAttribution": "Niccolò Paganini, 24 Caprices Op. 1 (1820, Ricordi 1836) — Mutopia Project LilyPond (Mutopia #996)",
+    "publicDomainNote": "Public Domain worldwide (published 1820; composer died 1840).",
+    "coachingCue": "Project the D-major pedal A5 cleanly over descending G and D string crossings."
   },
   {
     "id": "paganini_24_theme",
@@ -565,8 +595,6 @@ const VERBATIM_BARS: Readonly<Record<string, readonly string[]>> = {
     "b#/4:1 d#/5:1 b#/4:1 g#/4:1 a/4:1 g#/4:1 a/4:1 g#/4:1 a/4:1 d#/4:1 e/4:1 c#/4:1",
     "b#/3:1 f#/4:1 c#/4:1 f#/4:1 d#/4:1 f#/4:1 c#/4:1 f#/4:1 b#/3:1 f#/4:1 d#/4:1 f#/4:1",
     "g#/3:1 f#/4:1 d#/5:1 f#/4:1 b#/4:1 f#/4:1 d#/5:1 f#/4:1 b#/4:1 f#/4:1 d#/5:1 f#/4:1",
-    "g#/3:1 e/4:1 c#/5:1 e/4:1 e/5:1 e/4:1 c#/5:1 e/4:1 e/5:1 e/4:1 c#/5:1 e/4:1",
-    "g#/3:1 f#/4:1 d#/5:1 f#/4:1 b#/4:1 f#/4:1 d#/5:1 f#/4:1 b#/4:1 f#/4:1 d#/5:1 f#/4:1",
     "g#/3:1 e/4:1 c#/5:1 e/4:1 e/5:1 e/4:1 c#/5:1 e/4:1 e/5:1 e/4:1 c#/5:1 e/4:1"
   ],
   "bach_1006_mid_sequence": [
@@ -585,11 +613,7 @@ const VERBATIM_BARS: Readonly<Record<string, readonly string[]>> = {
     "a/3:1 b/3:1 a/3:1 b/3:1 c#/4:1 e/4:1 a/3:1 b/3:1 c#/4:1 e/4:1 a/3:1 b/3:1",
     "c#/4:1 d/4:1 c#/4:1 d/4:1 e/4:1 a/4:1 c#/4:1 d/4:1 e/4:1 a/4:1 c#/4:1 d/4:1",
     "e/4:1 f#/4:1 e/4:1 f#/4:1 g/4:1 c#/5:1 e/4:1 f#/4:1 g/4:1 c#/5:1 e/4:1 f#/4:1",
-    "g/4:1 e/5:1 c#/5:1 d/5:1 e/5:1 c#/5:1 a#/4:1 b/4:1 c#/5:1 a#/4:1 f#/4:1 e/4:1",
-    "d/4:1 c#/4:1 b/3:1 c#/4:1 d/4:1 f#/4:1 b/3:1 c#/4:1 d/4:1 f#/4:1 b/3:1 c#/4:1",
-    "d/4:1 e/4:1 d/4:1 e/4:1 f#/4:1 b/4:1 d/4:1 e/4:1 f#/4:1 b/4:1 d/4:1 e/4:1",
-    "f#/4:1 g#/4:1 f#/4:1 g#/4:1 a/4:1 d#/5:1 f#/4:1 g#/4:1 a/4:1 d#/5:1 f#/4:1 g#/4:1",
-    "a/4:1 f#/5:1 d#/5:1 e/5:1 f#/5:1 d#/5:1 b#/4:1 c#/5:1 d#/5:1 b#/4:1 g#/4:1 f#/4:1"
+    "g/4:1 e/5:1 c#/5:1 d/5:1 e/5:1 c#/5:1 a#/4:1 b/4:1 c#/5:1 a#/4:1 f#/4:1 e/4:1"
   ],
   "bach_1001_presto_cascade": [
     "g/5:1 bb/5:1 g/5:1 d/5:1 g/5:1 d/5:1",
@@ -607,15 +631,7 @@ const VERBATIM_BARS: Readonly<Record<string, readonly string[]>> = {
     "g/4:1 c/5:1 bb/4:1 c/5:1 d/5:1 f/4:1",
     "c/4:1 f/5:1 e/5:1 f/5:1 g/5:1 bb/4:1",
     "f/4:1 bb/4:1 a/4:1 bb/4:1 c/5:1 eb/4:1",
-    "bb/3:1 eb/5:1 d/5:1 eb/5:1 f/5:1 ab/4:1",
-    "eb/4:1 bb/3:1 eb/4:1 g/4:1 eb/4:1 g/4:1",
-    "c/5:1 g/4:1 c/5:1 eb/5:1 c/5:1 eb/5:1",
-    "f/4:1 c/4:1 f/4:1 a/4:1 f/4:1 a/4:1",
-    "d/5:1 a/4:1 d/5:1 f/5:1 d/5:1 f/5:1",
-    "g/4:1 d/4:1 g/4:1 bb/4:1 g/4:1 bb/4:1",
-    "eb/5:1 bb/4:1 eb/5:1 g/5:1 eb/5:1 g/5:1",
-    "a/4:1 f/4:1 a/4:1 c/5:1 a/4:1 c/5:1",
-    "f/5:1 c/5:1 f/5:1 a/5:1 f/5:1 a/5:1"
+    "bb/3:1 eb/5:1 d/5:1 eb/5:1 f/5:1 ab/4:1"
   ],
   "bach_1001_presto_crossings": [
     "bb/4:1 c/5:1 d/5:1 bb/5:1 a/5:1 bb/5:1",
@@ -633,15 +649,7 @@ const VERBATIM_BARS: Readonly<Record<string, readonly string[]>> = {
     "bb/4:1 a/5:1 g/5:1 f/5:1 e/5:1 d/5:1",
     "e/5:1 c/5:1 f/5:1 c/5:1 g/5:1 bb/4:1",
     "a/4:1 g/5:1 f/5:1 e/5:1 d/5:1 c#/5:1",
-    "d/5:1 bb/4:1 e/5:1 bb/4:1 f/5:1 a/4:1",
-    "g/4:1 f/5:1 e/5:1 d/5:1 c#/5:1 b/4:1",
-    "c#/5:1 a/4:1 d/5:1 a/4:1 e/5:1 g/4:1",
-    "f/4:1 d/5:1 bb/4:1 g/4:1 e/4:1 c/5:1",
-    "d/4:1 bb/4:1 g/4:1 e/4:1 c/4:1 a/4:1",
-    "bb/3:1 g/4:1 e/4:1 c#/4:1 a/3:1 f/4:1",
-    "g/3:1 f/4:1 e/4:1 d/4:1 c#/4:1 b/3:1",
-    "a/3:1 d/4:1 c#/4:1 e/4:1 d/4:1 f/4:1",
-    "a/3:1 e/4:1 d/4:1 f/4:1 e/4:1 g/4:1"
+    "d/5:1 bb/4:1 e/5:1 bb/4:1 f/5:1 a/4:1"
   ],
   "bach_1002_corrente_double": [
     "b/4:2 a/4:1 g/4:1 f#/4:1 e/4:1 d/4:1 c#/4:1 b/3:1 d/4:1 c#/4:1 b/3:1",
@@ -659,13 +667,9 @@ const VERBATIM_BARS: Readonly<Record<string, readonly string[]>> = {
     "c#/6:1 a/5:1 g#/5:1 f#/5:1 e/5:1 d/5:1 c#/5:1 b/4:1 a/4:1 g/4:1 f#/4:1 e/4:1",
     "d/4:1 a/4:1 b/4:1 c#/5:1 d/5:1 e/5:1 f#/5:1 g/5:1 a/5:1 b/5:1 c/6:1 a/5:1",
     "b/5:1 g/5:1 f#/5:1 e/5:1 d/5:1 c/5:1 b/4:1 a/4:1 g/4:1 f#/4:1 e/4:1 d/4:1",
-    "c#/4:1 e/4:1 f#/4:1 g/4:1 a/4:1 b/4:1 c#/5:1 d/5:1 e/5:1 f#/5:1 g/5:1 e/5:1",
-    "f#/5:1 a/5:1 b/5:1 c#/6:1 d/6:1 f#/5:1 e/5:1 d/5:1 a/4:1 e/5:1 d/6:1 c#/6:1",
-    "d/6:1 a/5:1 f#/5:1 d/6:1 a/5:1 f#/5:1 d/5:1 a/5:1 f#/5:1 d/5:1 c#/5:1 b/4:1",
-    "a#/4:1 g/5:1 f#/5:1 e/5:1 c#/6:1 b/5:1 a#/5:1 g#/5:1 f#/5:1 e/5:1 d/5:1 c#/5:1",
-    "d/5:1 b/4:1 d/5:1 f#/5:1 b/5:1 c#/6:1 d/6:1 c#/6:1 b/5:1 a/5:1 g#/5:1 f#/5:1"
+    "c#/4:1 e/4:1 f#/4:1 g/4:1 a/4:1 b/4:1 c#/5:1 d/5:1 e/5:1 f#/5:1 g/5:1 e/5:1"
   ],
-  "paganini_2_exposition": [
+  "paganini_2_opening": [
     "b/4:1 b/5:1 a#/5:1 b/5:1 a/5:1 b/5:1 g/5:1 b/5:1 f#/5:1 b/5:1 e/5:1 b/5:1",
     "d/5:1 b/5:1 c#/5:1 b/5:1 b/4:1 b/5:1 a#/4:1 b/5:1 b/4:1 b/5:1 d/5:1 b/5:1",
     "c#/5:1 a#/5:1 g/5:1 a#/5:1 f#/5:1 a#/5:1 e/5:1 a#/5:1 d/5:1 a#/5:1 c#/5:1 a#/5:1",
@@ -677,7 +681,9 @@ const VERBATIM_BARS: Readonly<Record<string, readonly string[]>> = {
     "f#/4:1 c#/6:1 a#/4:1 c#/6:1 g/4:1 c#/6:1 f#/4:1 c#/6:1 f#/4:1 c#/6:1 f#/4:1 c#/6:1",
     "g/4:1 b/5:1 b/4:1 d/6:1 a/4:1 c#/6:1 g/4:1 b/5:1 f#/4:1 b/5:1 e#/4:1 b/5:1",
     "f#/4:1 a#/5:1 f#/5:1 f#/5:1 e#/5:1 g#/5:1 e/5:1 a#/5:1 d/5:1 b/5:1 a#/4:1 c#/6:1",
-    "b/4:1 d/6:1 g/4:1 b/5:1 g/4:1 a/5:1 g/4:1 g/5:1 g/4:1 f#/5:1 g/4:1 e#/5:1",
+    "b/4:1 d/6:1 g/4:1 b/5:1 g/4:1 a/5:1 g/4:1 g/5:1 g/4:1 f#/5:1 g/4:1 e#/5:1"
+  ],
+  "paganini_2_development": [
     "f#/4:1 f#/5:1 f#/4:1 a#/5:1 g/4:1 e#/5:1 f#/4:1 f#/5:1 f#/4:1 a#/5:1 g/4:1 e#/5:1",
     "f#/4:1 f#/5:1 f#/4:1 a#/5:1 f#/4:1 c#/6:1 f#/4:1 f#/6:1 f#/4:1 c#/6:1 f#/4:1 a#/5:1",
     "f#/4+f#/5:6 R:4 R:2",
@@ -742,11 +748,7 @@ const VERBATIM_BARS: Readonly<Record<string, readonly string[]>> = {
     "f#/5:2 g/5:2 e/5:2 f#/5:2 d/5:2 e/5:2 c/5:2 d/5:2",
     "b/4:2 d/5:2 g/5:2 f#/5:2 e/5:2 d/5:2 c/5:2 b/4:2",
     "a/4:2 e/5:2 d/5:2 c/5:2 b/4:2 a/4:2 g/4:2 f#/4:2",
-    "g/4:2 d/4:2 e/4:2 f#/4:2 g/4:2 a/4:2 b/4:2 d/5:2",
-    "f/5:2 d/5:2 e/5:2 f/5:2 e/5:2 c/5:2 d/5:2 e/5:2",
-    "d/5:2 c/5:2 b/4:2 a/4:2 b/4:2 d/5:2 e/5:2 f/5:2",
-    "g/5:2 e/5:2 f/5:2 g/5:2 f/5:2 d/5:2 e/5:2 f/5:2",
-    "e/5:2 d/5:2 c/5:2 b/4:2 c/5:2 e/5:2 g/5:2 a/5:2"
+    "g/4:2 d/4:2 e/4:2 f#/4:2 g/4:2 a/4:2 b/4:2 d/5:2"
   ],
   "sitt_32_18_broken_thirds": [
     "d/4:1 f#/4:1 e/4:1 g/4:1 f#/4:1 a/4:1 g/4:1 b/4:1 a/4:1 c#/5:1 b/4:1 d/5:1 c#/5:1 e/5:1 d/5:1 f#/5:1",
@@ -760,11 +762,7 @@ const VERBATIM_BARS: Readonly<Record<string, readonly string[]>> = {
     "d/4:1 f#/4:1 a/4:1 f#/4:1 a/4:1 f#/4:1 a/4:1 f#/4:1 d/4:1 f#/4:1 a/4:1 f#/4:1 d/4:1 f#/4:1 a/4:1 f#/4:1",
     "a/4:1 c#/5:1 e/5:1 c#/5:1 e/5:1 c#/5:1 e/5:1 c#/5:1 a/4:1 c#/5:1 e/5:1 c#/5:1 a/4:1 c#/5:1 e/5:1 c#/5:1",
     "d/4:1 f#/4:1 a/4:1 f#/4:1 a/4:1 f#/4:1 a/4:1 f#/4:1 e/4:1 f#/4:1 g#/4:1 a/4:1 b/4:1 c#/5:1 e/5:1 d/5:1",
-    "c#/5:1 a/4:1 b/4:1 c#/5:1 d/5:1 e/5:1 f#/5:1 g#/5:1 a/5:1 e/5:1 c#/5:1 b/4:1 a/4:4",
-    "a/4:1 c#/5:1 e/5:1 c#/5:1 e/5:1 c#/5:1 e/5:1 c#/5:1 a/4:1 c#/5:1 e/5:1 c#/5:1 a/4:1 c#/5:1 e/5:1 c#/5:1",
-    "e/5:1 g/5:1 b/5:1 g/5:1 b/5:1 g/5:1 b/5:1 g/5:1 e/5:1 g/5:1 b/5:1 g/5:1 e/5:1 g/5:1 b/5:1 g/5:1",
-    "a/4:1 c#/5:1 e/5:1 c#/5:1 e/5:1 c#/5:1 e/5:1 c#/5:1 a/4:1 e/5:1 d/5:1 c#/5:1 b/4:1 a/4:1 g/4:1 e/4:1",
-    "f#/4:1 d/4:1 e/4:1 f#/4:1 g/4:1 a/4:1 b/4:1 c#/5:1 d/5:1 a/4:1 f#/4:1 e/4:1 d/4:4"
+    "c#/5:1 a/4:1 b/4:1 c#/5:1 d/5:1 e/5:1 f#/5:1 g#/5:1 a/5:1 e/5:1 c#/5:1 b/4:1 a/4:4"
   ],
   "sitt_32_20_arpeggios": [
     "d/4:1 f#/4:1 a/4:1 b/4:1 a/4:1 f#/4:1 d/4:1 g/4:1 b/4:1 c#/5:1 b/4:1 g/4:1",
@@ -1008,7 +1006,7 @@ export function getReferenceEtude(id: string, bowingVariant?: string): Etude {
       };
 
       // Mark expressive fermata on Paganini Caprice 2 bar 15 cadence
-      if (meta.id === 'paganini_2_exposition' && mIdx === 14 && eIdx === 0) {
+      if (meta.id === 'paganini_2_development' && mIdx === 2 && eIdx === 0) {
         ev.articulation = 'fermata' as ArticulationType;
       }
 
@@ -1100,4 +1098,35 @@ export function selectNextReferenceEtude(
   }
 
   return getReferenceEtude(chosen.id, bowingVariant);
+}
+
+/**
+ * Randomly selects an excerpt within `allowedComposers` (avoiding `excludeId` and
+ * recently played IDs when alternatives exist) for fallback when Gemini steering is unavailable.
+ */
+export function selectRandomReferenceEtude(
+  recentIds: string[],
+  allowedComposers?: readonly string[],
+  bowingVariant?: string,
+  excludeId?: string,
+): Etude {
+  const composerSet =
+    allowedComposers && allowedComposers.length > 0 ? new Set(allowedComposers) : null;
+  const composerPool = composerSet
+    ? REFERENCE_EXCERPTS.filter((e) => composerSet.has(e.composer))
+    : REFERENCE_EXCERPTS;
+  const basePool = composerPool.length > 0 ? composerPool : REFERENCE_EXCERPTS;
+
+  const cleanExclude = excludeId ? normalizeRefId(excludeId.split('__')[0]) : null;
+  const recentSet = new Set(recentIds.map(normalizeRefId));
+
+  const nonRecent = basePool.filter(
+    (e) => e.id !== cleanExclude && !recentSet.has(e.id),
+  );
+  const nonCurrent = basePool.filter((e) => e.id !== cleanExclude);
+  const pool =
+    nonRecent.length > 0 ? nonRecent : nonCurrent.length > 0 ? nonCurrent : basePool;
+
+  const picked = pool[Math.floor(Math.random() * pool.length)] ?? basePool[0];
+  return getReferenceEtude(picked.id, bowingVariant);
 }

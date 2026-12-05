@@ -31,7 +31,6 @@ import {
   recordEtudeServed,
   selectNextWorkoutPlan,
 } from './engine/adaptive';
-import { generateAlgorithmicEtude } from './engine/generator';
 import {
   applyHolisticNoteUpdates,
   clearShortTermSessionNotes,
@@ -48,13 +47,15 @@ import {
   GEMINI_DEFAULT_MODEL,
   generateLlmEtude,
   isLlmConfigured,
+  pickClassicWithGemini,
   testLlmConnection,
 } from './engine/llmClient';
 import {
   REFERENCE_COMPOSERS,
+  REFERENCE_EXCERPTS,
   getReferenceEtude,
   isReferenceEtude,
-  selectNextReferenceEtude,
+  selectRandomReferenceEtude,
 } from './engine/referenceLibrary';
 import { executeSemanticSteer } from './engine/steer';
 import {
@@ -122,19 +123,11 @@ function getRequestViewport(preferences: PlayerPreferences): GenerationRequest['
   };
 }
 
-function buildOpeningEtude(initialProfile: PlayerProfile, initialSession: SessionState): Etude {
-  if (initialProfile.preferences.repertoireSource === 'classics') {
-    return selectNextReferenceEtude(
-      [],
-      undefined,
-      undefined,
-      initialProfile.preferences.selectedClassicComposers,
-    );
-  }
-  const openingPlan = selectNextWorkoutPlan(initialProfile, initialSession, {
-    viewport: getRequestViewport(initialProfile.preferences),
-  });
-  return generateAlgorithmicEtude(openingPlan);
+function buildOpeningEtude(initialProfile: PlayerProfile): Etude {
+  return selectRandomReferenceEtude(
+    [],
+    initialProfile.preferences.selectedClassicComposers,
+  );
 }
 
 export default function App() {
@@ -144,11 +137,12 @@ export default function App() {
   const [session, setSession] = useState<SessionState>(() => createInitialSession());
 
   const [sessionEtudes, setSessionEtudes] = useState<Etude[]>(() => [
-    buildOpeningEtude(profile, session),
+    buildOpeningEtude(profile),
   ]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [referenceBowingVariant, setReferenceBowingVariant] = useState('detache');
   const recentReferenceIdsRef = useRef<string[]>([]);
+  const connectReasonRef = useRef<'voice' | 'stage'>('stage');
 
   // UI Overlays & Drawers
   const [standMode, setStandMode] = useState(false);
@@ -163,6 +157,8 @@ export default function App() {
   // Async AI & Steer States
   const [isComposingAi, setIsComposingAi] = useState(false);
   const [composingStatusText, setComposingStatusText] = useState<string | undefined>(undefined);
+  const [studioError, setStudioError] = useState<string | null>(null);
+  const [classicsAiNotice, setClassicsAiNotice] = useState<string | null>(null);
   const [isSteerBusy, setIsSteerBusy] = useState(false);
   const [manualVoiceError, setManualVoiceError] = useState<string | null>(null);
   const [steerConfirmation, setSteerConfirmation] = useState<SteerConfirmationBanner | null>(null);
@@ -290,25 +286,25 @@ export default function App() {
       request?: Partial<GenerationRequest>;
       sessionOverride?: SessionState;
       profileOverride?: PlayerProfile;
-      forceAlgorithmic?: boolean;
+      configOverride?: LlmProviderConfig;
       freeformPrompt?: string;
       etudeOverride?: Etude;
       replaceCurrent?: boolean;
       recordCurrentCompleted?: boolean;
     }) => {
       if (options?.etudeOverride) {
+        setStudioError(null);
         appendAndSelectEtude(options.etudeOverride);
         return;
       }
 
       let activeProfile = options?.profileOverride ?? profileRef.current;
       let activeSession = options?.sessionOverride ?? sessionRef.current;
-      const activeConfig = llmConfigRef.current;
+      const activeConfig = options?.configOverride ?? llmConfigRef.current;
 
       // Step forward in existing session history when simply tapping Next without custom overrides
       if (
         !options?.request &&
-        !options?.forceAlgorithmic &&
         !options?.freeformPrompt &&
         !options?.replaceCurrent &&
         currentIndexRef.current < sessionEtudesRef.current.length - 1
@@ -329,31 +325,116 @@ export default function App() {
         }
       }
 
-      const activeSource = activeProfile.preferences.repertoireSource ?? 'studio';
+      const activeSource = activeProfile.preferences.repertoireSource ?? 'classics';
       const isExplicitStudioRequest =
         Boolean(options?.freeformPrompt) ||
         options?.request?.enginePreference === 'llm' ||
         Boolean(options?.request?.skillId) ||
         Boolean(options?.request?.archetypeId);
 
-      if (activeSource === 'classics' && !isExplicitStudioRequest) {
-        const nextRef = selectNextReferenceEtude(
-          recentReferenceIdsRef.current,
-          undefined,
-          referenceBowingVariant,
-          activeProfile.preferences.selectedClassicComposers,
+      const effectiveSource: RepertoireSourceMode = isExplicitStudioRequest
+        ? 'studio'
+        : activeSource;
+
+      if (effectiveSource === 'studio' && activeSource !== 'studio') {
+        const switchedProfile: PlayerProfile = {
+          ...activeProfile,
+          updatedAt: new Date().toISOString(),
+          preferences: {
+            ...activeProfile.preferences,
+            repertoireSource: 'studio',
+          },
+        };
+        activeProfile = switchedProfile;
+        setProfile(switchedProfile);
+      }
+
+      if (effectiveSource === 'classics') {
+        const allowedComposers =
+          activeProfile.preferences.selectedClassicComposers &&
+          activeProfile.preferences.selectedClassicComposers.length > 0
+            ? activeProfile.preferences.selectedClassicComposers
+            : [...REFERENCE_COMPOSERS];
+        const candidates = REFERENCE_EXCERPTS.filter((e) =>
+          allowedComposers.includes(e.composer),
         );
-        const refSlug = nextRef.id.replace(/^ref_/, '').split('__')[0];
+        const activeCandidates = candidates.length > 0 ? candidates : REFERENCE_EXCERPTS;
+        const currentId = sessionEtudesRef.current[currentIndexRef.current]?.id;
+
+        if (isLlmConfigured(activeConfig)) {
+          const token = ++composeTokenRef.current;
+          setIsComposingAi(true);
+          setComposingStatusText('Selecting next Classic with Gemini…');
+          setClassicsAiNotice(null);
+
+          try {
+            const picked = await pickClassicWithGemini(
+              activeCandidates,
+              recentReferenceIdsRef.current,
+              practiceNotesRef.current,
+              activeSession.activeSteer,
+              activeConfig,
+            );
+            if (composeTokenRef.current !== token) return;
+            const nextVariant = picked.bowingVariant ?? referenceBowingVariant;
+            if (picked.bowingVariant) {
+              setReferenceBowingVariant(picked.bowingVariant);
+            }
+            const nextRef = getReferenceEtude(picked.excerptId, nextVariant);
+            const refSlug = nextRef.id.replace(/^ref_/, '').split('__')[0];
+            recentReferenceIdsRef.current = [...recentReferenceIdsRef.current.slice(-10), refSlug];
+            if (options?.replaceCurrent) {
+              setSessionEtudes((prev) => {
+                const next = [...prev];
+                next[currentIndexRef.current] = nextRef;
+                return next;
+              });
+            } else {
+              appendAndSelectEtude(nextRef);
+            }
+            if (picked.coachingReply) {
+              setStatusToast(picked.coachingReply);
+            }
+            setIsComposingAi(false);
+            setComposingStatusText(undefined);
+            return;
+          } catch (err) {
+            if (composeTokenRef.current !== token) return;
+            setIsComposingAi(false);
+            setComposingStatusText(undefined);
+            const msg =
+              err instanceof Error ? err.message : 'Gemini request failed';
+            setClassicsAiNotice(
+              `AI steering unavailable (${msg}) — shuffling randomly within selected Classics`,
+            );
+          }
+        } else {
+          setClassicsAiNotice(null);
+        }
+
+        const randomRef = selectRandomReferenceEtude(
+          recentReferenceIdsRef.current,
+          allowedComposers,
+          referenceBowingVariant,
+          currentId,
+        );
+        const refSlug = randomRef.id.replace(/^ref_/, '').split('__')[0];
         recentReferenceIdsRef.current = [...recentReferenceIdsRef.current.slice(-10), refSlug];
         if (options?.replaceCurrent) {
           setSessionEtudes((prev) => {
             const next = [...prev];
-            next[currentIndexRef.current] = nextRef;
+            next[currentIndexRef.current] = randomRef;
             return next;
           });
         } else {
-          appendAndSelectEtude(nextRef);
+          appendAndSelectEtude(randomRef);
         }
+        return;
+      }
+
+      // Studio = Pure AI-Composed ONLY (never silently fall back to local algorithmic generation)
+      if (!isLlmConfigured(activeConfig)) {
+        setStudioError(null);
         return;
       }
 
@@ -361,67 +442,45 @@ export default function App() {
         ...options?.request,
         viewport: options?.request?.viewport ?? getRequestViewport(activeProfile.preferences),
       });
-      const shouldUseLlm =
-        !options?.forceAlgorithmic &&
-        isLlmConfigured(activeConfig) &&
-        (options?.request?.enginePreference === 'llm' ||
-          Boolean(options?.freeformPrompt) ||
-          activeConfig.autoComposeOnNext);
 
-      if (shouldUseLlm) {
-        const token = ++composeTokenRef.current;
-        setIsComposingAi(true);
-        setComposingStatusText(
-          options?.freeformPrompt
-            ? `Composing ${plan.style === 'polo' ? 'Polo' : 'Kreutzer'} study in ${plan.keySignature}…`
-            : `Composing Gemini ${plan.skillId.replace(/_/g, ' ')} study…`,
+      const token = ++composeTokenRef.current;
+      setStudioError(null);
+      setIsComposingAi(true);
+      setComposingStatusText(
+        options?.freeformPrompt
+          ? `Composing ${plan.style === 'polo' ? 'Polo' : 'Violin'} study in ${plan.keySignature}…`
+          : `Composing Gemini ${plan.skillId.replace(/_/g, ' ')} study…`,
+      );
+
+      try {
+        const composed = await generateLlmEtude(
+          plan,
+          activeProfile,
+          activeConfig,
+          options?.freeformPrompt,
+          activeSession,
+          practiceNotesRef.current,
         );
-
-        try {
-          const composed = await generateLlmEtude(
-            plan,
-            activeProfile,
-            activeConfig,
-            options?.freeformPrompt,
-            activeSession,
-            practiceNotesRef.current,
-          );
-          if (composeTokenRef.current !== token) return;
-          if (options?.replaceCurrent) {
-            setSessionEtudes((prev) => {
-              const next = [...prev];
-              next[currentIndexRef.current] = composed;
-              return next;
-            });
-          } else {
-            appendAndSelectEtude(composed);
-          }
-          setIsComposingAi(false);
-          setComposingStatusText(undefined);
-          return;
-        } catch (err) {
-          if (composeTokenRef.current !== token) return;
-          setIsComposingAi(false);
-          setComposingStatusText(undefined);
-          if (!activeConfig.fallbackToAlgorithmic) {
-            setManualVoiceError(
-              err instanceof Error ? err.message : 'Gemini composition failed.',
-            );
-            return;
-          }
-          // Fall back seamlessly to instant melodic Kreutzer/Polo Engine A
+        if (composeTokenRef.current !== token) return;
+        const currentIsLlm = sessionEtudesRef.current[currentIndexRef.current]?.source === 'llm';
+        if (options?.replaceCurrent || !currentIsLlm) {
+          setSessionEtudes((prev) => {
+            const next = [...prev];
+            next[currentIndexRef.current] = composed;
+            return next;
+          });
+        } else {
+          appendAndSelectEtude(composed);
         }
-      }
-
-      const instantEtude = generateAlgorithmicEtude(plan);
-      if (options?.replaceCurrent) {
-        setSessionEtudes((prev) => {
-          const next = [...prev];
-          next[currentIndexRef.current] = instantEtude;
-          return next;
-        });
-      } else {
-        appendAndSelectEtude(instantEtude);
+        setIsComposingAi(false);
+        setComposingStatusText(undefined);
+      } catch (err) {
+        if (composeTokenRef.current !== token) return;
+        setIsComposingAi(false);
+        setComposingStatusText(undefined);
+        const message =
+          err instanceof Error ? err.message : 'Gemini composition failed.';
+        setStudioError(message);
       }
     },
     [appendAndSelectEtude, referenceBowingVariant],
@@ -438,32 +497,19 @@ export default function App() {
   const handleRegenerate = useCallback(() => {
     const etude = sessionEtudesRef.current[currentIndexRef.current];
     if (!etude) return;
-    if (isReferenceEtude(etude)) {
-      const nextRef = selectNextReferenceEtude(
-        recentReferenceIdsRef.current,
-        undefined,
-        referenceBowingVariant,
-        profileRef.current.preferences.selectedClassicComposers,
-      );
-      const refSlug = nextRef.id.replace(/^ref_/, '').split('__')[0];
-      recentReferenceIdsRef.current = [...recentReferenceIdsRef.current.slice(-10), refSlug];
-      setSessionEtudes((prev) => {
-        const next = [...prev];
-        next[currentIndexRef.current] = nextRef;
-        return next;
-      });
+    if (profileRef.current.preferences.repertoireSource === 'classics' || isReferenceEtude(etude)) {
+      void serveNextEtude({ replaceCurrent: true });
       return;
     }
     void serveNextEtude({
       replaceCurrent: true,
-      forceAlgorithmic: true,
       request: {
         skillId: etude.skillId,
         style: etude.style,
         seed: Math.floor(Date.now() % 2_147_483_647) + currentIndexRef.current * 37 + 19,
       },
     });
-  }, [referenceBowingVariant, serveNextEtude]);
+  }, [serveNextEtude]);
 
   const handleCancelComposing = useCallback(() => {
     composeTokenRef.current += 1;
@@ -493,10 +539,14 @@ export default function App() {
     (state: PhysicalState) => {
       const nextSession = applyManualPhysicalState(sessionRef.current, state);
       setSession(nextSession);
-      void serveNextEtude({
-        sessionOverride: nextSession,
-        forceAlgorithmic: true,
-      });
+      if (
+        profileRef.current.preferences.repertoireSource === 'studio' &&
+        isLlmConfigured(llmConfigRef.current)
+      ) {
+        void serveNextEtude({
+          sessionOverride: nextSession,
+        });
+      }
     },
     [serveNextEtude],
   );
@@ -505,10 +555,14 @@ export default function App() {
     (mode: WorkoutFocusMode) => {
       const nextSession = applyManualFocusMode(sessionRef.current, mode);
       setSession(nextSession);
-      void serveNextEtude({
-        sessionOverride: nextSession,
-        forceAlgorithmic: true,
-      });
+      if (
+        profileRef.current.preferences.repertoireSource === 'studio' &&
+        isLlmConfigured(llmConfigRef.current)
+      ) {
+        void serveNextEtude({
+          sessionOverride: nextSession,
+        });
+      }
     },
     [serveNextEtude],
   );
@@ -517,16 +571,21 @@ export default function App() {
     (level: ComfortLevel) => {
       const nextProfile = applyComfortLevel(profileRef.current, level);
       setProfile(nextProfile);
-      void serveNextEtude({
-        profileOverride: nextProfile,
-        forceAlgorithmic: true,
-      });
+      if (
+        nextProfile.preferences.repertoireSource === 'studio' &&
+        isLlmConfigured(llmConfigRef.current)
+      ) {
+        void serveNextEtude({
+          profileOverride: nextProfile,
+        });
+      }
     },
     [serveNextEtude],
   );
 
   const handleSelectRepertoireSource = useCallback(
     (mode: RepertoireSourceMode) => {
+      setStudioError(null);
       const nextProfile: PlayerProfile = {
         ...profileRef.current,
         updatedAt: new Date().toISOString(),
@@ -537,23 +596,23 @@ export default function App() {
       };
       setProfile(nextProfile);
       if (mode === 'classics') {
-        const refEtude = selectNextReferenceEtude(
-          recentReferenceIdsRef.current,
-          undefined,
-          referenceBowingVariant,
-          nextProfile.preferences.selectedClassicComposers,
-        );
-        const refSlug = refEtude.id.replace(/^ref_/, '').split('__')[0];
-        recentReferenceIdsRef.current = [...recentReferenceIdsRef.current.slice(-10), refSlug];
-        appendAndSelectEtude(refEtude);
-      } else {
-        void serveNextEtude({
-          profileOverride: nextProfile,
-          forceAlgorithmic: true,
-        });
+        const current = sessionEtudesRef.current[currentIndexRef.current];
+        if (!current || !isReferenceEtude(current)) {
+          void serveNextEtude({
+            profileOverride: nextProfile,
+            replaceCurrent: Boolean(current && current.source !== 'llm'),
+          });
+        }
+      } else if (isLlmConfigured(llmConfigRef.current)) {
+        const current = sessionEtudesRef.current[currentIndexRef.current];
+        if (!current || current.source !== 'llm') {
+          void serveNextEtude({
+            profileOverride: nextProfile,
+          });
+        }
       }
     },
-    [appendAndSelectEtude, referenceBowingVariant, serveNextEtude],
+    [serveNextEtude],
   );
 
   const handleToggleClassicComposer = useCallback((composer: string) => {
@@ -829,7 +888,6 @@ export default function App() {
             request: result.nextRequestOverrides,
             profileOverride: nextProfile,
             sessionOverride: nextSession,
-            forceAlgorithmic: !result.generatedEtude && activeConfig.generationMode === 'steer_local',
           });
         }
       } finally {
@@ -865,6 +923,7 @@ export default function App() {
       return;
     }
     if (!isLlmConfigured(llmConfigRef.current)) {
+      connectReasonRef.current = 'voice';
       setPendingSteer(null);
       setConnectAiModalOpen(true);
       return;
@@ -882,19 +941,31 @@ export default function App() {
         apiKey: apiKey.trim(),
         model: llmConfigRef.current.model || GEMINI_DEFAULT_MODEL,
       };
+      llmConfigRef.current = nextConfig;
       setLlmConfig(nextConfig);
       saveLlmConfig(nextConfig);
       setConnectAiModalOpen(false);
+      setClassicsAiNotice(null);
+      setStudioError(null);
 
       const pending = pendingSteer;
       setPendingSteer(null);
       if (pending) {
         void runSemanticSteer(pending.input, pending.source, nextConfig);
-      } else {
+      } else if (connectReasonRef.current === 'voice') {
+        connectReasonRef.current = 'stage';
         voiceSteer.startListening();
+      } else if (
+        profileRef.current.preferences.repertoireSource === 'studio' &&
+        sessionEtudesRef.current[currentIndexRef.current]?.source !== 'llm'
+      ) {
+        void serveNextEtude({
+          configOverride: nextConfig,
+          profileOverride: profileRef.current,
+        });
       }
     },
-    [pendingSteer, runSemanticSteer, voiceSteer],
+    [pendingSteer, runSemanticSteer, serveNextEtude, voiceSteer],
   );
 
   const handleComposeWithAi = useCallback(
@@ -941,11 +1012,9 @@ export default function App() {
   const handleResetProfile = useCallback(() => {
     const fresh = resetProfile('solid_returning');
     const freshSession = createInitialSession();
-    const opening = generateAlgorithmicEtude(
-      selectNextWorkoutPlan(fresh, freshSession, {
-        viewport: getRequestViewport(fresh.preferences),
-      }),
-    );
+    const opening = buildOpeningEtude(fresh);
+    setStudioError(null);
+    setClassicsAiNotice(null);
     setProfile(fresh);
     setSession(freshSession);
     setSessionEtudes([opening]);
@@ -1056,7 +1125,7 @@ export default function App() {
   ]);
 
   const combinedVoiceError = manualVoiceError || voiceSteer.error;
-  const repertoireSource = profile.preferences.repertoireSource ?? 'studio';
+  const repertoireSource = profile.preferences.repertoireSource ?? 'classics';
   const selectedClassicComposers =
     profile.preferences.selectedClassicComposers &&
     profile.preferences.selectedClassicComposers.length > 0
@@ -1103,6 +1172,10 @@ export default function App() {
       <ScoreStage
         etude={currentEtude}
         renderOptions={renderOptions}
+        repertoireSource={repertoireSource}
+        isAiConnected={isAiConnected}
+        studioError={studioError}
+        classicsAiNotice={classicsAiNotice}
         standMode={standMode}
         isComposingAi={isComposingAi}
         composingStatusText={composingStatusText}
@@ -1111,6 +1184,14 @@ export default function App() {
         onPrevious={handlePrevious}
         onNext={handleNext}
         onCancelComposing={handleCancelComposing}
+        onConnectGemini={() => {
+          connectReasonRef.current = 'stage';
+          setAiDrawerTab('gemini');
+          setAiDrawerOpen(true);
+        }}
+        onSwitchToClassics={() => handleSelectRepertoireSource('classics')}
+        onRetryStudio={() => void serveNextEtude({ replaceCurrent: true })}
+        onDismissClassicsNotice={() => setClassicsAiNotice(null)}
       />
 
       {!standMode && (
@@ -1272,7 +1353,24 @@ export default function App() {
         onDownloadPracticeNotesMd={handleDownloadPracticeNotesMd}
         onImportPracticeNotesMd={handleImportPracticeNotesMd}
         onResetPracticeNotes={handleResetPracticeNotes}
-        onSaveLlmConfig={(nextCfg) => setLlmConfig(nextCfg)}
+        onSaveLlmConfig={(nextCfg) => {
+          llmConfigRef.current = nextCfg;
+          setLlmConfig(nextCfg);
+          saveLlmConfig(nextCfg);
+          setClassicsAiNotice(null);
+          setStudioError(null);
+          if (
+            isLlmConfigured(nextCfg) &&
+            profileRef.current.preferences.repertoireSource === 'studio' &&
+            sessionEtudesRef.current[currentIndexRef.current]?.source !== 'llm'
+          ) {
+            setAiDrawerOpen(false);
+            void serveNextEtude({
+              configOverride: nextCfg,
+              profileOverride: profileRef.current,
+            });
+          }
+        }}
         onFetchModels={fetchAvailableModels}
         onTestConnection={testLlmConnection}
         onComposeWithAi={handleComposeWithAi}

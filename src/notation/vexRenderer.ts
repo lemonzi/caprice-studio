@@ -428,7 +428,7 @@ function resolveEffectivePreset(
 ): Exclude<ViewportDensityPreset, 'auto'> {
   if (preset !== 'auto') return preset;
   if (width < 700) return 'compact';
-  if (height > width * 1.05) return 'ipad13-portrait';
+  if (height > width) return 'ipad13-portrait';
   if (width >= 1220 && width / Math.max(height, 1) >= 1.52) {
     return 'desktop-wide';
   }
@@ -754,8 +754,7 @@ export function computeScoreLayout(
     }
 
     if (isDense16ths) {
-      // Dense 16th-note bars (maxEventsPerBar >= 12): NEVER cram 4 bars into one tight system!
-      // Prefer 3 bars/system on wide/landscape & iPad portrait, 2-3 bars/system on compact/narrow.
+      // Dense 16th-note bars (maxEventsPerBar >= 12): protect barline clearance while maximizing legible staff size!
       if (effectivePreset === 'compact') {
         if (bps === 2) score += 26;
         else if (bps === 3) score += 8;
@@ -765,10 +764,12 @@ export function computeScoreLayout(
         else if (bps === 2) score += 12;
         else if (bps >= 4) score -= 36;
       } else {
-        // Landscape & Desktop Wide: crisp 3 bars/system gives every 16th note generous room
-        if (bps === 3) score += 28;
-        else if (bps === 2) score += 6;
-        else if (bps >= 4) score -= 32;
+        // Landscape & Desktop Wide: allow 4 bars/system on 3/4 & 6/8 16ths (12-event bars) for crisp 4x4 layout,
+        // and reserve 3 bars/system preference for full 16-event 4/4 bars.
+        if (metrics.maxEventsPerBar < 16 && bps === 4) score += 18;
+        else if (bps === 3) score += 20;
+        else if (bps === 2) score += 4;
+        else if (bps >= 4) score -= 28;
       }
     } else if (isPortrait) {
       // 13" iPad Portrait & Compact Portrait: 4x3 for 12 bars, 4x4 for 16 bars, 5x4 for 20, 6x4 for 24

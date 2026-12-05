@@ -32,7 +32,6 @@ import {
   GEMINI_DEFAULT_MODEL,
 } from '../engine/llmClient';
 import type {
-  AiGenerationMode,
   AudioInputMode,
   LlmModelInfo,
   LlmProviderConfig,
@@ -738,10 +737,8 @@ export const AiComposerDrawer: React.FC<AiComposerDrawerProps> = ({
                   </div>
                   <div className="mt-0.5 text-[11px]" style={{ color: 'var(--ink-muted)' }}>
                     {isConfigured
-                      ? draft.generationMode === 'full_ai'
-                        ? 'Full AI Etude Composer + biomechanical safety validator'
-                        : 'AI Steer + instant local Kreutzer/Polo melodic composer'
-                      : 'Local Kreutzer & Polo engine runs offline anytime; connect a Gemini key for voice steer & custom AI composition.'}
+                      ? 'Pure Gemini Etude Composer + 5-pass violin playability validator'
+                      : 'Connect a Google AI Studio key to compose bespoke Studio etudes and enable AI steering in Classics.'}
                   </div>
                 </div>
                 <button
@@ -1084,61 +1081,11 @@ export const AiComposerDrawer: React.FC<AiComposerDrawerProps> = ({
                   </div>
                 </section>
 
-                {/* Generation Mode, Voice Capture & Auto-Compose Toggles */}
+                {/* Voice Capture Preference */}
                 <section
                   className="space-y-3 border-t pt-3.5"
                   style={{ borderColor: 'var(--border-subtle)' }}
                 >
-                  <div>
-                    <div
-                      className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.08em]"
-                      style={{ color: 'var(--ink-muted)' }}
-                    >
-                      Generation Mode
-                    </div>
-                    <div className="grid grid-cols-2 gap-1.5">
-                      {(
-                        [
-                          {
-                            id: 'steer_local',
-                            title: 'AI Steer + Local',
-                            desc: 'Fast, musical, 100% playable',
-                          },
-                          {
-                            id: 'full_ai',
-                            title: 'Full AI Composer',
-                            desc: 'Gemini writes full score + validator',
-                          },
-                        ] as ReadonlyArray<{ id: AiGenerationMode; title: string; desc: string }>
-                      ).map((mode) => {
-                        const active = draft.generationMode === mode.id;
-                        return (
-                          <button
-                            key={mode.id}
-                            type="button"
-                            onClick={() => setDraft({ ...draft, generationMode: mode.id })}
-                            className="rounded-xl p-2.5 text-left"
-                            style={{
-                              backgroundColor: active ? 'var(--accent-soft)' : 'var(--bg-paper)',
-                              border: active
-                                ? '1.5px solid var(--accent-primary)'
-                                : '1px solid var(--border-subtle)',
-                            }}
-                            aria-pressed={active}
-                          >
-                            <div className="text-[12px] font-semibold">{mode.title}</div>
-                            <div
-                              className="mt-0.5 text-[10.5px]"
-                              style={{ color: 'var(--ink-secondary)' }}
-                            >
-                              {mode.desc}
-                            </div>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
                   <div>
                     <div
                       className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.08em]"
@@ -1152,7 +1099,7 @@ export const AiComposerDrawer: React.FC<AiComposerDrawerProps> = ({
                           {
                             id: 'gemini_native_audio',
                             title: 'Native Audio (MediaRecorder)',
-                            desc: 'Best for Kreutzer / Polo terms',
+                            desc: 'Best for violin terms',
                           },
                           {
                             id: 'web_speech',
@@ -1188,41 +1135,6 @@ export const AiComposerDrawer: React.FC<AiComposerDrawerProps> = ({
                       })}
                     </div>
                   </div>
-
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={draft.autoComposeOnNext}
-                    onClick={() =>
-                      setDraft({ ...draft, autoComposeOnNext: !draft.autoComposeOnNext })
-                    }
-                    className="flex w-full items-center justify-between gap-3 rounded-xl p-2.5 text-left"
-                    style={{
-                      backgroundColor: 'var(--bg-paper)',
-                      border: '1px solid var(--border-subtle)',
-                    }}
-                  >
-                    <div>
-                      <div className="text-[12.5px] font-semibold">Auto-compose on Next Etude</div>
-                      <div className="text-[11px]" style={{ color: 'var(--ink-muted)' }}>
-                        Off = instant offline Next; On = invoke Gemini every turn
-                      </div>
-                    </div>
-                    <span
-                      className="relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors"
-                      style={{
-                        backgroundColor: draft.autoComposeOnNext
-                          ? 'var(--accent-primary)'
-                          : 'var(--border-strong)',
-                      }}
-                    >
-                      <span
-                        className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${
-                          draft.autoComposeOnNext ? 'translate-x-6' : 'translate-x-1'
-                        }`}
-                      />
-                    </span>
-                  </button>
                 </section>
 
                 {/* Privacy Badge + Test & Save Actions */}

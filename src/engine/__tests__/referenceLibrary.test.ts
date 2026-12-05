@@ -7,13 +7,15 @@ import {
   getReferenceExcerptMeta,
   isReferenceEtude,
   selectNextReferenceEtude,
+  selectRandomReferenceEtude,
 } from '../referenceLibrary';
+import { computeScoreLayout } from '../../notation/vexRenderer';
 import { validateEtude } from '../validator';
 import { durationToTicks, measureCapacityTicks } from '../violinTheory';
-import type { SkillId } from '../../types/etude';
+import type { RenderOptions, SkillId } from '../../types/etude';
 
 describe('Public-Domain Verbatim Reference Library', () => {
-  it('contains at least 10 curated, full-page (16–24 bar) public-domain excerpts with complete attribution', () => {
+  it('contains at least 10 curated, legible (11–16 bar) public-domain excerpts with complete attribution', () => {
     expect(REFERENCE_EXCERPTS.length).toBeGreaterThanOrEqual(10);
     expect(REFERENCE_COMPOSERS).toEqual(['J.S. Bach', 'Niccolò Paganini', 'Hans Sitt']);
 
@@ -33,9 +35,9 @@ describe('Public-Domain Verbatim Reference Library', () => {
       expect(meta.coachingCue).not.toContain('Verbatim Public Domain');
       expect(meta.targetStrings.length).toBeGreaterThanOrEqual(2);
 
-      // Full 13" conservatory page density (never 8-bar snippets)
-      expect(meta.barCount).toBeGreaterThanOrEqual(16);
-      expect(meta.barCount).toBeLessThanOrEqual(28);
+      // Legible stand-distance density (no cramped 20-24 bar 16th-note pages)
+      expect(meta.barCount).toBeGreaterThanOrEqual(11);
+      expect(meta.barCount).toBeLessThanOrEqual(16);
     }
   });
 
@@ -151,5 +153,33 @@ describe('Public-Domain Verbatim Reference Library', () => {
 
     const fallbackPick = selectNextReferenceEtude([], undefined, undefined, []);
     expect(isReferenceEtude(fallbackPick)).toBe(true);
+
+    const randomPag = selectRandomReferenceEtude([], ['Niccolò Paganini'], undefined, fallbackPick.id);
+    expect(paganiniIds).toContain(randomPag.id);
+  });
+
+  it('guarantees >=32px staff height for every Classics excerpt on 13" iPad Portrait and Landscape', () => {
+    const opts: RenderOptions = {
+      showFingerings: true,
+      showBowings: true,
+      showHints: true,
+      standTheme: 'sheet',
+      densityPreset: 'auto',
+      notationScale: 100,
+    };
+
+    for (const meta of REFERENCE_EXCERPTS) {
+      const etude = getReferenceEtude(meta.id);
+      const portrait = computeScoreLayout(etude, 980, 1200, opts);
+      const landscape = computeScoreLayout(etude, 1320, 880, opts);
+      expect(
+        portrait.estimatedStaffHeightPx,
+        `${meta.id} Portrait staff height`,
+      ).toBeGreaterThanOrEqual(32);
+      expect(
+        landscape.estimatedStaffHeightPx,
+        `${meta.id} Landscape staff height`,
+      ).toBeGreaterThanOrEqual(32);
+    }
   });
 });

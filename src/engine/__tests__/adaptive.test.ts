@@ -337,7 +337,7 @@ describe('storage.ts — persistence, backup export & Gemini-only RAM key isolat
     localStorage.setItem(JOURNAL_STORAGE_KEY, '{"legacy": true}');
 
     const migratedProfile = loadProfile();
-    expect(migratedProfile.preferences.repertoireSource).toBe('studio');
+    expect(migratedProfile.preferences.repertoireSource).toBe('classics');
     expect(migratedProfile.preferences.comfortLevel).toBe('returning_flow');
     expect(migratedProfile.preferences.showFingerings).toBe(false);
     expect(migratedProfile.preferences.standTheme).toBe('stage');
@@ -1005,22 +1005,24 @@ describe('adaptive.ts — computePageFitMeasureCount & full 13" page density', (
   const compactPhone = { width: 390, height: 844, preset: 'compact' as const, notationScale: 100 };
   const meter44 = { beats: 4, beatValue: 4 };
 
-  it('gives full-page counts: dense 16ths 16–20 bars, spacious Polo double stops 24–32 bars on 13" iPad', () => {
+  it('gives legible stand-distance page counts: dense 16ths 12–16 bars, medium 8ths 16–20, spacious Polo 20–24 on 13" iPad', () => {
     const densePortrait = computePageFitMeasureCount('bowing', 'bow_kreutzer2_perms', meter44, ipadPortrait);
     const poloPortrait = computePageFitMeasureCount('double_stops', 'polo_cantabile_sixths', meter44, ipadPortrait);
     const crossedPortrait = computePageFitMeasureCount('crossed_double_stops', 'cds_sixths_swap', meter44, ipadPortrait);
 
-    expect(densePortrait).toBeGreaterThanOrEqual(16);
-    expect(densePortrait).toBeLessThanOrEqual(20);
-    expect(poloPortrait).toBeGreaterThanOrEqual(28);
-    expect(poloPortrait).toBeLessThanOrEqual(32);
-    expect(crossedPortrait).toBeGreaterThanOrEqual(28);
+    expect(densePortrait).toBeGreaterThanOrEqual(12);
+    expect(densePortrait).toBeLessThanOrEqual(16);
+    expect(poloPortrait).toBeGreaterThanOrEqual(20);
+    expect(poloPortrait).toBeLessThanOrEqual(24);
+    expect(crossedPortrait).toBeGreaterThanOrEqual(20);
     expect(poloPortrait).toBeGreaterThan(densePortrait);
 
     const denseLandscape = computePageFitMeasureCount('bowing', 'bow_spiccato', meter44, ipadLandscape);
     const poloLandscape = computePageFitMeasureCount('double_stops', 'polo_cantabile_thirds', meter44, ipadLandscape);
-    expect(denseLandscape).toBe(16);
-    expect(poloLandscape).toBe(24);
+    expect(denseLandscape).toBeGreaterThanOrEqual(12);
+    expect(denseLandscape).toBeLessThanOrEqual(16);
+    expect(poloLandscape).toBeGreaterThanOrEqual(20);
+    expect(poloLandscape).toBeLessThanOrEqual(24);
     expect(poloLandscape).toBeGreaterThan(denseLandscape);
   });
 
@@ -1041,16 +1043,16 @@ describe('adaptive.ts — computePageFitMeasureCount & full 13" page density', (
       const landscapeBars = computePageFitMeasureCount(skill, archetypeId, meter44, ipadLandscape);
       const compactBars = computePageFitMeasureCount(skill, archetypeId, meter44, compactPhone);
       expect(portraitBars).toBeGreaterThanOrEqual(compactBars);
-      expect(portraitBars).toBeGreaterThanOrEqual(16);
-      expect(landscapeBars).toBeGreaterThanOrEqual(16);
+      expect(portraitBars).toBeGreaterThanOrEqual(12);
+      expect(landscapeBars).toBeGreaterThanOrEqual(12);
       expect(portraitBars % 4).toBe(0);
       expect(compactBars % 4).toBe(0);
       expect(compactBars).toBeGreaterThanOrEqual(12);
-      expect(portraitBars).toBeLessThanOrEqual(32);
+      expect(portraitBars).toBeLessThanOrEqual(24);
     }
   });
 
-  it('gives medium 8ths 20 (Landscape/Desktop) and 24 (13" Portrait) and respects notationScale', () => {
+  it('caps medium 8ths at 16–20 bars and respects notationScale', () => {
     const dense92 = computePageFitMeasureCount('bowing', 'bow_bariolage', meter44, {
       ...ipadPortrait,
       notationScale: 92,
@@ -1059,14 +1061,16 @@ describe('adaptive.ts — computePageFitMeasureCount & full 13" page density', (
       ...ipadPortrait,
       notationScale: 112,
     });
-    expect(dense92).toBeLessThanOrEqual(20);
+    expect(dense92).toBeLessThanOrEqual(16);
     expect(dense112).toBeLessThanOrEqual(dense92);
 
     const shiftingLandscape = computePageFitMeasureCount('shifting', 'shift_old_finger', meter44, desktopWide);
     const shiftingPortrait = computePageFitMeasureCount('shifting', 'shift_old_finger', meter44, ipadPortrait);
     const shiftingCompact = computePageFitMeasureCount('shifting', 'shift_old_finger', meter44, compactPhone);
-    expect(shiftingLandscape).toBe(20);
-    expect(shiftingPortrait).toBe(24);
+    expect(shiftingLandscape).toBeGreaterThanOrEqual(16);
+    expect(shiftingLandscape).toBeLessThanOrEqual(20);
+    expect(shiftingPortrait).toBeGreaterThanOrEqual(16);
+    expect(shiftingPortrait).toBeLessThanOrEqual(20);
     expect(shiftingCompact).toBe(12);
 
     const polo92 = computePageFitMeasureCount('crossed_double_stops', 'cds_sixths_swap', meter44, {
@@ -1090,8 +1094,8 @@ describe('adaptive.ts — computePageFitMeasureCount & full 13" page density', (
       viewport: ipadPortrait,
       seed: 101,
     });
-    expect(poloPlan.barCount).toBeGreaterThanOrEqual(28);
-    expect(poloPlan.barCount).toBeLessThanOrEqual(32);
+    expect(poloPlan.barCount).toBeGreaterThanOrEqual(20);
+    expect(poloPlan.barCount).toBeLessThanOrEqual(24);
 
     const densePlan = selectNextWorkoutPlan(profile, session, {
       skillId: 'bowing',
@@ -1099,8 +1103,8 @@ describe('adaptive.ts — computePageFitMeasureCount & full 13" page density', (
       viewport: ipadPortrait,
       seed: 101,
     });
-    expect(densePlan.barCount).toBeGreaterThanOrEqual(16);
-    expect(densePlan.barCount).toBeLessThanOrEqual(20);
+    expect(densePlan.barCount).toBeGreaterThanOrEqual(12);
+    expect(densePlan.barCount).toBeLessThanOrEqual(16);
     expect(poloPlan.barCount).toBeGreaterThan(densePlan.barCount);
 
     const forcedPlan = selectNextWorkoutPlan(profile, session, {

@@ -1,43 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#FAF7F0" />
-  <rect x="24" y="24" width="464" height="464" rx="92" fill="none" stroke="#8C3B2B" stroke-opacity="0.22" stroke-width="8" />
-  <!-- Minimalist conservatory staff lines -->
-  <g stroke="#1A1816" stroke-opacity="0.13" stroke-width="5">
-    <line x1="72" y1="184" x2="440" y2="184" />
-    <line x1="72" y1="220" x2="440" y2="220" />
-    <line x1="72" y1="256" x2="440" y2="256" />
-    <line x1="72" y1="292" x2="440" y2="292" />
-    <line x1="72" y1="328" x2="440" y2="328" />
-  </g>
-  <!-- Sweeping Violin Bow Arc (ebony & warm stick) -->
-  <path
-    d="M72 342 Q259 256 442 157"
+  <rect width="512" height="512" rx="112" fill="#6B232B" />
+  <rect
+    x="26"
+    y="26"
+    width="460"
+    height="460"
+    rx="90"
     fill="none"
-    stroke="#1A1816"
-    stroke-opacity="0.72"
-    stroke-width="18"
-    stroke-linecap="round"
+    stroke="#FAF7F0"
+    stroke-opacity="0.16"
+    stroke-width="6"
   />
-  <line
-    x1="90"
-    y1="365"
-    x2="437"
-    y2="166"
-    stroke="#1A1816"
-    stroke-opacity="0.38"
-    stroke-width="9"
-    stroke-linecap="round"
-  />
+  <!-- Classical warm-ivory treble clef (G-clef) silhouette -->
   <path
-    d="M74 345 L109 326 L120 349 L85 368 Z"
-    fill="#1A1816"
-    fill-opacity="0.82"
+    d="M276 336 C312 329 332 296 324 261 C316 226 280 207 246 218 C215 228 201 262 214 291 C224 313 249 322 268 313 C252 310 239 298 236 280 C233 261 246 244 266 243 C288 242 303 260 301 285 C299 312 273 332 238 327 C194 321 169 278 183 231 C195 191 236 160 270 129 C292 109 301 87 293 66 C288 53 277 48 267 56 C251 69 246 105 251 153 L283 377 C288 411 273 439 245 446 C223 451 203 438 200 417 C197 400 209 385 226 385 C240 385 251 396 250 410 C249 418 244 424 237 427 C246 432 259 428 265 415 C270 403 268 387 265 368 L234 152 C227 104 236 52 263 36 C284 24 308 38 314 66 C321 98 302 135 268 168 C236 199 208 221 201 251 C193 285 215 315 252 318 C261 319 269 318 276 315 Z"
+    fill="#FAF7F0"
   />
-  <!-- Luthier Burgundy Violin f-hole with upper/lower eyes and central bridge nicks -->
-  <path
-    d="M309 83 C261 85 243 147 237 238 L214 248 L235 259 C229 342 214 400 182 405 C166 408 157 397 157 381 C157 410 179 432 208 429 C256 426 272 360 277 272 L299 262 L278 251 C285 170 298 110 330 106 C346 104 355 115 355 131 C355 102 334 82 309 83 Z"
-    fill="#8C3B2B"
-  />
-  <circle cx="330" cy="131" r="29" fill="#8C3B2B" />
-  <circle cx="182" cy="381" r="34" fill="#8C3B2B" />
+  <circle cx="225" cy="408" r="17" fill="#FAF7F0" />
 </svg>

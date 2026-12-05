@@ -1241,19 +1241,18 @@ export function computePageFitMeasureCount(
   const rawBars = barsPerSystem * maxSystems;
   const snapped = Math.round(rawBars / 4) * 4;
 
-  const minAllowed = 16;
+  const minAllowed =
+    density.tier === 'dense16'
+      ? 12
+      : density.tier === 'medium8'
+        ? 16
+        : 20;
   const maxAllowed =
     density.tier === 'dense16'
-      ? isLandscape
-        ? 16
-        : 20
+      ? 16
       : density.tier === 'medium8'
-        ? isLandscape
-          ? 20
-          : 24
-        : isLandscape
-          ? 24
-          : 32;
+        ? 20
+        : 24;
 
   return clamp(snapped, minAllowed, maxAllowed);
 }

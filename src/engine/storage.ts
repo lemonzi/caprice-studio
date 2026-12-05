@@ -99,7 +99,7 @@ export function createDefaultPreferences(): PlayerPreferences {
     densityPreset: 'auto',
     notationScale: 100,
     comfortLevel: 'returning_flow',
-    repertoireSource: 'studio',
+    repertoireSource: 'classics',
     selectedClassicComposers: [...REFERENCE_COMPOSERS],
     mirrorDock: false,
     preferredBarCount: 12,

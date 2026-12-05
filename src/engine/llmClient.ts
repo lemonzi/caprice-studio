@@ -22,6 +22,7 @@ import {
   type PitchSpec,
   type PlayerProfile,
   type SessionState,
+  type SessionSteer,
   type SkillId,
   type StrainLevel,
   type ViolinString,
@@ -512,6 +513,7 @@ function hydrateRawEtude(
 function buildEtudeComposerSystemPrompt(): string {
   return [
     'You are a master conservatory violin pedagogue composing bespoke 1-screenful conditioning etudes in the melodic, harmonically rewarding spirit of Rodolphe Kreutzer (42 Etudes) and Enrico Polo (30 Studies in Double Stops, Op. 30).',
+    'STRICT TITLE & SUBTITLE RULE: You are the composer. NEVER include historical composer names (Kreutzer, Polo, Fiorillo, Mazas, Dont, Gaviniès, Bach, Paganini, Sitt) in the etude `title` or `subtitle`, even when writing in their style. Use clean musical titles such as "Étude in G Minor — Crossed-Finger Sixths", "Bariolage Study in D Major", or "Lyrical Shifting Study in A Major".',
     'STRICT ANTI-SEVCIK LAW: NEVER write dry mechanical finger-treadmill permutations. Every study MUST have real tonal chord changes every 1–2 bars (`harmony` field), a singable melodic contour or cantabile 2-voice Polo voice-leading, expressive dynamics/hairpins, and a clean V(7)->I/i tonic cadence on the final measure.',
     'HARD VIOLIN BIOMECHANICS:',
     '- Open strings: G=55 (g/3), D=62 (d/4), A=69 (a/4), E=76 (e/5).',
@@ -621,4 +623,85 @@ export async function generateLlmEtude(
   throw new Error(
     `Gemini composition could not pass biomechanical validation after retry (${second.report.issues.filter((i) => i.severity === 'error').length} errors).`,
   );
+}
+
+const VALID_BOWING_VARIANT_IDS = new Set([
+  'detache',
+  'slur_2_2',
+  'slur_3_1',
+  'slur_1_3',
+  'slur_4',
+  'martele',
+]);
+
+export async function pickClassicWithGemini(
+  candidates: readonly import('./referenceLibrary').ReferenceExcerptMeta[],
+  recentIds: string[],
+  journalMd: import('./journal').PracticeNotes | string,
+  activeSteer: SessionSteer | null,
+  config: LlmProviderConfig,
+): Promise<{ excerptId: string; bowingVariant?: string; coachingReply?: string }> {
+  if (!isLlmConfigured(config)) {
+    throw new Error('Gemini API key is not configured.');
+  }
+  if (candidates.length === 0) {
+    throw new Error('No classic repertoire candidates available.');
+  }
+
+  const journalContext = buildJournalContextForLlm(journalMd);
+  const candidateLines = candidates.map(
+    (c) =>
+      `- id="${c.id}" | composer="${c.composer}" | title="${c.workTitle}" | section="${c.sectionLabel}" | key=${c.keySignature} | skill=${c.skill} | difficulty=${c.difficulty}/10 | strings=${c.targetStrings.join(',')} | supportsBowingVariants=${c.supportsBowingVariants}`,
+  );
+
+  const steerLine = activeSteer
+    ? `Active Steer: state=${activeSteer.physicalState}, label="${activeSteer.summaryLabel ?? ''}", prefer=[${activeSteer.preferSkills.join(',')}], avoid=[${activeSteer.avoidSkills.join(',')}], hints=[${activeSteer.techniqueHints.join(',')}], note="${activeSteer.freeformNote ?? ''}"`
+    : 'Active Steer: none.';
+
+  const systemPrompt = [
+    'You are a thoughtful conservatory violin mentor choosing the next classic repertoire excerpt strictly from the provided candidate list.',
+    'Honor the violinist’s Coach Notes and active steer while avoiding recently played IDs unless only one candidate fits.',
+    'If the chosen excerpt has supportsBowingVariants=true, you may choose an appropriate `bowingVariant` from: "detache", "slur_2_2", "slur_3_1", "slur_1_3", "slur_4", "martele".',
+    'Return ONLY valid JSON: { "excerptId": string, "bowingVariant"?: string, "coachingReply": string }.',
+  ].join('\n');
+
+  const userPrompt = [
+    journalContext,
+    '',
+    steerLine,
+    `Recently played excerpt IDs (avoid if alternatives exist): ${recentIds.join(', ') || 'none'}`,
+    '',
+    'CANDIDATES:',
+    ...candidateLines,
+  ].join('\n');
+
+  const raw = await callLlmJson<Record<string, unknown>>(config, systemPrompt, userPrompt, {
+    temperature: 0.3,
+    maxTokens: 512,
+    timeoutMs: 14_000,
+  });
+
+  const rawId = typeof raw.excerptId === 'string' ? raw.excerptId.replace(/^ref_/, '').trim() : '';
+  const matched = candidates.find((c) => c.id === rawId);
+  if (!matched) {
+    throw new Error(`Gemini returned an invalid classic excerptId ("${rawId || 'empty'}").`);
+  }
+
+  const rawVariant =
+    typeof raw.bowingVariant === 'string' ? raw.bowingVariant.trim() : undefined;
+  const bowingVariant =
+    matched.supportsBowingVariants && rawVariant && VALID_BOWING_VARIANT_IDS.has(rawVariant)
+      ? rawVariant
+      : undefined;
+
+  const coachingReply =
+    typeof raw.coachingReply === 'string' && raw.coachingReply.trim()
+      ? raw.coachingReply.trim()
+      : undefined;
+
+  return {
+    excerptId: matched.id,
+    ...(bowingVariant ? { bowingVariant } : {}),
+    ...(coachingReply ? { coachingReply } : {}),
+  };
 }
