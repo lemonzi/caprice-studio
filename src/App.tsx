@@ -121,23 +121,25 @@ function getRequestViewport(preferences: PlayerPreferences): GenerationRequest['
   };
 }
 
+function buildOpeningEtude(initialProfile: PlayerProfile, initialSession: SessionState): Etude {
+  if (initialProfile.preferences.repertoireSource === 'classics') {
+    return selectNextReferenceEtude([]);
+  }
+  const openingPlan = selectNextWorkoutPlan(initialProfile, initialSession, {
+    viewport: getRequestViewport(initialProfile.preferences),
+  });
+  return generateAlgorithmicEtude(openingPlan);
+}
+
 export default function App() {
   const [profile, setProfile] = useState<PlayerProfile>(() => loadProfile());
   const [llmConfig, setLlmConfig] = useState<LlmProviderConfig>(() => loadLlmConfig());
   const [practiceNotes, setPracticeNotes] = useState<PracticeNotes>(() => loadPracticeNotes());
   const [session, setSession] = useState<SessionState>(() => createInitialSession());
 
-  const [sessionEtudes, setSessionEtudes] = useState<Etude[]>(() => {
-    const initialProfile = loadProfile();
-    const initialSession = createInitialSession();
-    if (initialProfile.preferences.repertoireSource === 'classics') {
-      return [selectNextReferenceEtude([])];
-    }
-    const openingPlan = selectNextWorkoutPlan(initialProfile, initialSession, {
-      viewport: getRequestViewport(initialProfile.preferences),
-    });
-    return [generateAlgorithmicEtude(openingPlan)];
-  });
+  const [sessionEtudes, setSessionEtudes] = useState<Etude[]>(() => [
+    buildOpeningEtude(profile, session),
+  ]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [referenceBowingVariant, setReferenceBowingVariant] = useState('detache');
   const recentReferenceIdsRef = useRef<string[]>([]);

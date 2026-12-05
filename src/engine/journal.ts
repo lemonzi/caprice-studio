@@ -219,6 +219,12 @@ export function loadPracticeNotes(): PracticeNotes {
       savePracticeNotes(initial);
       return initial;
     }
+    const trimmed = raw.trimStart();
+    if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
+      const initial = createDefaultPracticeNotes();
+      savePracticeNotes(initial);
+      return initial;
+    }
     return parsePracticeNotesMd(raw);
   } catch {
     return createDefaultPracticeNotes();

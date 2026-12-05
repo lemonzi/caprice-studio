@@ -10,6 +10,13 @@ export default defineConfig({
     react(),
     ...(isSingleFile ? [viteSingleFile()] : []),
   ],
+  server: {
+    host: '0.0.0.0',
+  },
+  preview: {
+    host: '0.0.0.0',
+    port: 4173,
+  },
   build: {
     outDir: isSingleFile ? 'dist-single' : 'dist',
     target: 'es2022',

@@ -255,9 +255,202 @@ function sanitizeSkillMastery(skillId: SkillId, raw: unknown, fallbackRating: nu
   };
 }
 
+const VALID_STYLES = new Set(['kreutzer', 'polo', 'kreutzer_polo', 'custom']);
+const VALID_PHYSICAL_STATES = new Set([
+  'fresh',
+  'warming_up',
+  'left_hand_recovery',
+  'bow_arm_recovery',
+  'gentle_cooldown',
+]);
+const VALID_LOADS = new Set(['low', 'medium', 'high']);
+const VALID_ETUDE_SOURCES = new Set(['algorithmic', 'llm', 'reference']);
+const VALID_STEER_SOURCES = new Set(['voice_audio', 'voice_speech_api', 'text']);
+const VALID_SKILL_SET = new Set<SkillId>(ALL_SKILL_IDS);
+const VALID_FRICTION_SET = new Set<FrictionTag>(ALL_FRICTION_TAGS);
+
+function normalizeSkillId(raw: unknown): SkillId {
+  if (raw === 'double_stops_crossed') return 'crossed_double_stops';
+  if (typeof raw === 'string' && VALID_SKILL_SET.has(raw as SkillId)) {
+    return raw as SkillId;
+  }
+  return 'shifting';
+}
+
+function sanitizeHistoryEntry(raw: unknown, idx: number): FeedbackEntry | null {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const obj = raw as Record<string, unknown>;
+  if (typeof obj.etudeId !== 'string' || !obj.etudeId) return null;
+  if (typeof obj.rating !== 'string' || !VALID_RATINGS.has(obj.rating as FeedbackRating)) {
+    return null;
+  }
+
+  const frictionTags: FrictionTag[] = Array.isArray(obj.frictionTags)
+    ? obj.frictionTags.filter(
+        (t): t is FrictionTag => typeof t === 'string' && VALID_FRICTION_SET.has(t as FrictionTag),
+      )
+    : [];
+
+  const lhRaw = typeof obj.lhStrain === 'number' && Number.isFinite(obj.lhStrain) ? Math.round(obj.lhStrain) : 2;
+  const rhRaw = typeof obj.rhStrain === 'number' && Number.isFinite(obj.rhStrain) ? Math.round(obj.rhStrain) : 2;
+
+  return {
+    id: typeof obj.id === 'string' && obj.id ? obj.id : `fb_migrated_${idx}`,
+    etudeId: obj.etudeId,
+    etudeTitle: typeof obj.etudeTitle === 'string' && obj.etudeTitle ? obj.etudeTitle : 'Violin Study',
+    skillId: normalizeSkillId(obj.skillId),
+    ...(typeof obj.archetypeId === 'string' && obj.archetypeId ? { archetypeId: obj.archetypeId } : {}),
+    difficulty:
+      typeof obj.difficulty === 'number' && Number.isFinite(obj.difficulty)
+        ? clamp(Number(obj.difficulty.toFixed(2)), 1, 10)
+        : 5,
+    keySignature: typeof obj.keySignature === 'string' && obj.keySignature ? obj.keySignature : 'G',
+    rating: obj.rating as FeedbackRating,
+    frictionTags,
+    source:
+      typeof obj.source === 'string' && VALID_ETUDE_SOURCES.has(obj.source)
+        ? (obj.source as Etude['source'])
+        : 'algorithmic',
+    physicalLoad:
+      typeof obj.physicalLoad === 'string' && VALID_LOADS.has(obj.physicalLoad)
+        ? (obj.physicalLoad as Etude['physicalLoad'])
+        : 'medium',
+    lhStrain: clamp(lhRaw, 1, 5) as Etude['lhStrain'],
+    rhStrain: clamp(rhRaw, 1, 5) as Etude['rhStrain'],
+    timestamp:
+      typeof obj.timestamp === 'string' && obj.timestamp
+        ? obj.timestamp
+        : new Date().toISOString(),
+  };
+}
+
+function sanitizeSteerLogEntry(raw: unknown, idx: number): SteerLogEntry | null {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const obj = raw as Record<string, unknown>;
+  if (typeof obj.transcript !== 'string') return null;
+
+  const inferredFrictionTags: FrictionTag[] = Array.isArray(obj.inferredFrictionTags)
+    ? obj.inferredFrictionTags.filter(
+        (t): t is FrictionTag => typeof t === 'string' && VALID_FRICTION_SET.has(t as FrictionTag),
+      )
+    : [];
+
+  return {
+    id: typeof obj.id === 'string' && obj.id ? obj.id : `steer_migrated_${idx}`,
+    transcript: obj.transcript,
+    summary: typeof obj.summary === 'string' && obj.summary ? obj.summary : obj.transcript,
+    physicalState:
+      typeof obj.physicalState === 'string' && VALID_PHYSICAL_STATES.has(obj.physicalState)
+        ? (obj.physicalState as SteerLogEntry['physicalState'])
+        : 'fresh',
+    ...(typeof obj.inferredRating === 'string' && VALID_RATINGS.has(obj.inferredRating as FeedbackRating)
+      ? { inferredRating: obj.inferredRating as FeedbackRating }
+      : {}),
+    inferredFrictionTags,
+    source:
+      typeof obj.source === 'string' && VALID_STEER_SOURCES.has(obj.source)
+        ? (obj.source as SteerLogEntry['source'])
+        : 'text',
+    timestamp:
+      typeof obj.timestamp === 'string' && obj.timestamp
+        ? obj.timestamp
+        : new Date().toISOString(),
+  };
+}
+
+function sanitizeBookmarkedEtude(raw: unknown): BookmarkedEtude | null {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const bm = raw as Record<string, unknown>;
+  if (!bm.etude || typeof bm.etude !== 'object' || Array.isArray(bm.etude)) return null;
+  const e = bm.etude as Record<string, unknown>;
+  if (typeof e.id !== 'string' || !e.id) return null;
+  if (!Array.isArray(e.measures) || e.measures.length === 0) return null;
+
+  const tsObj =
+    e.timeSignature && typeof e.timeSignature === 'object' && !Array.isArray(e.timeSignature)
+      ? (e.timeSignature as Record<string, unknown>)
+      : {};
+  const beats =
+    typeof tsObj.beats === 'number' && Number.isFinite(tsObj.beats) && tsObj.beats > 0
+      ? Math.round(tsObj.beats)
+      : 4;
+  const beatValue =
+    typeof tsObj.beatValue === 'number' && Number.isFinite(tsObj.beatValue) && tsObj.beatValue > 0
+      ? Math.round(tsObj.beatValue)
+      : 4;
+
+  const lhRaw = typeof e.lhStrain === 'number' && Number.isFinite(e.lhStrain) ? Math.round(e.lhStrain) : 2;
+  const rhRaw = typeof e.rhStrain === 'number' && Number.isFinite(e.rhStrain) ? Math.round(e.rhStrain) : 2;
+
+  const sanitizedEtude: Etude = {
+    id: e.id,
+    title: typeof e.title === 'string' && e.title ? e.title : 'Saved Violin Study',
+    ...(typeof e.subtitle === 'string' && e.subtitle ? { subtitle: e.subtitle } : {}),
+    style:
+      typeof e.style === 'string' && VALID_STYLES.has(e.style)
+        ? (e.style as Etude['style'])
+        : 'kreutzer',
+    skillId: normalizeSkillId(e.skillId),
+    ...(Array.isArray(e.secondarySkills)
+      ? {
+          secondarySkills: e.secondarySkills
+            .map((s) => normalizeSkillId(s))
+            .filter((s, idx, arr) => arr.indexOf(s) === idx),
+        }
+      : {}),
+    ...(typeof e.archetypeId === 'string' && e.archetypeId ? { archetypeId: e.archetypeId } : {}),
+    ...(typeof e.bowingPatternId === 'string' && e.bowingPatternId
+      ? { bowingPatternId: e.bowingPatternId }
+      : {}),
+    difficulty:
+      typeof e.difficulty === 'number' && Number.isFinite(e.difficulty)
+        ? clamp(Number(e.difficulty.toFixed(2)), 1, 10)
+        : 5,
+    keySignature: typeof e.keySignature === 'string' && e.keySignature ? e.keySignature : 'G',
+    timeSignature: { beats, beatValue },
+    tempoBpm:
+      typeof e.tempoBpm === 'number' && Number.isFinite(e.tempoBpm)
+        ? clamp(Math.round(e.tempoBpm), 40, 200)
+        : 76,
+    tempoMarking:
+      typeof e.tempoMarking === 'string' && e.tempoMarking ? e.tempoMarking : 'Moderato',
+    measures: e.measures as Etude['measures'],
+    slurs: Array.isArray(e.slurs) ? (e.slurs as Etude['slurs']) : [],
+    hairpins: Array.isArray(e.hairpins) ? (e.hairpins as Etude['hairpins']) : [],
+    physicalLoad:
+      typeof e.physicalLoad === 'string' && VALID_LOADS.has(e.physicalLoad)
+        ? (e.physicalLoad as Etude['physicalLoad'])
+        : 'medium',
+    lhStrain: clamp(lhRaw, 1, 5) as Etude['lhStrain'],
+    rhStrain: clamp(rhRaw, 1, 5) as Etude['rhStrain'],
+    coachingNote: typeof e.coachingNote === 'string' ? e.coachingNote : '',
+    practiceFocus: Array.isArray(e.practiceFocus)
+      ? e.practiceFocus.filter((item): item is string => typeof item === 'string')
+      : [],
+    source:
+      typeof e.source === 'string' && VALID_ETUDE_SOURCES.has(e.source)
+        ? (e.source as Etude['source'])
+        : 'algorithmic',
+    ...(typeof e.seed === 'number' && Number.isFinite(e.seed) ? { seed: e.seed } : {}),
+    createdAt:
+      typeof e.createdAt === 'string' && e.createdAt
+        ? e.createdAt
+        : new Date().toISOString(),
+  };
+
+  return {
+    etude: sanitizedEtude,
+    savedAt:
+      typeof bm.savedAt === 'string' && bm.savedAt
+        ? bm.savedAt
+        : new Date().toISOString(),
+    ...(typeof bm.note === 'string' && bm.note ? { note: bm.note } : {}),
+  };
+}
+
 function sanitizePreferences(raw: unknown): PlayerPreferences {
   const defaults = createDefaultPreferences();
-  if (!raw || typeof raw !== 'object') return defaults;
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return defaults;
   const obj = raw as Record<string, unknown>;
 
   const barCount = obj.preferredBarCount;
@@ -297,11 +490,13 @@ function sanitizePreferences(raw: unknown): PlayerPreferences {
 
 function sanitizeProfile(raw: unknown): PlayerProfile {
   const defaults = createDefaultProfile('solid_returning');
-  if (!raw || typeof raw !== 'object') return defaults;
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return defaults;
   const obj = raw as Record<string, unknown>;
 
   const rawMastery =
-    obj.mastery && typeof obj.mastery === 'object' ? (obj.mastery as Record<string, unknown>) : {};
+    obj.mastery && typeof obj.mastery === 'object' && !Array.isArray(obj.mastery)
+      ? (obj.mastery as Record<string, unknown>)
+      : {};
   const mastery = {} as Record<SkillId, SkillMastery>;
 
   for (const skillId of ALL_SKILL_IDS) {
@@ -313,33 +508,24 @@ function sanitizeProfile(raw: unknown): PlayerProfile {
   }
 
   const history: FeedbackEntry[] = Array.isArray(obj.history)
-    ? (obj.history.filter(
-        (entry): entry is FeedbackEntry =>
-          Boolean(entry) &&
-          typeof entry === 'object' &&
-          typeof (entry as FeedbackEntry).etudeId === 'string' &&
-          typeof (entry as FeedbackEntry).rating === 'string',
-      ) as FeedbackEntry[]).slice(-MAX_HISTORY_ENTRIES)
+    ? obj.history
+        .map((entry, idx) => sanitizeHistoryEntry(entry, idx))
+        .filter((entry): entry is FeedbackEntry => entry !== null)
+        .slice(-MAX_HISTORY_ENTRIES)
     : [];
 
   const steerLog: SteerLogEntry[] = Array.isArray(obj.steerLog)
-    ? (obj.steerLog.filter(
-        (entry): entry is SteerLogEntry =>
-          Boolean(entry) &&
-          typeof entry === 'object' &&
-          typeof (entry as SteerLogEntry).transcript === 'string',
-      ) as SteerLogEntry[]).slice(-MAX_STEER_LOG_ENTRIES)
+    ? obj.steerLog
+        .map((entry, idx) => sanitizeSteerLogEntry(entry, idx))
+        .filter((entry): entry is SteerLogEntry => entry !== null)
+        .slice(-MAX_STEER_LOG_ENTRIES)
     : [];
 
   const bookmarks: BookmarkedEtude[] = Array.isArray(obj.bookmarks)
-    ? (obj.bookmarks.filter(
-        (bm): bm is BookmarkedEtude =>
-          Boolean(bm) &&
-          typeof bm === 'object' &&
-          Boolean((bm as BookmarkedEtude).etude) &&
-          typeof (bm as BookmarkedEtude).etude.id === 'string' &&
-          Array.isArray((bm as BookmarkedEtude).etude.measures),
-      ) as BookmarkedEtude[]).slice(0, MAX_BOOKMARKS)
+    ? obj.bookmarks
+        .map((bm) => sanitizeBookmarkedEtude(bm))
+        .filter((bm): bm is BookmarkedEtude => bm !== null)
+        .slice(0, MAX_BOOKMARKS)
     : [];
 
   return {
@@ -392,9 +578,28 @@ export function loadProfile(): PlayerProfile {
       return initial;
     }
     const parsed: unknown = JSON.parse(raw);
-    return sanitizeProfile(parsed);
+    const sanitized = sanitizeProfile(parsed);
+
+    // Proactively migrate stale Wave 1/2/3 profiles in localStorage
+    if (
+      !parsed ||
+      typeof parsed !== 'object' ||
+      Array.isArray(parsed) ||
+      !('preferences' in parsed) ||
+      !(parsed as Record<string, unknown>).preferences ||
+      typeof (parsed as Record<string, unknown>).preferences !== 'object' ||
+      !('repertoireSource' in ((parsed as Record<string, unknown>).preferences as Record<string, unknown>)) ||
+      !('comfortLevel' in ((parsed as Record<string, unknown>).preferences as Record<string, unknown>)) ||
+      'autoAdvanceOnRate' in ((parsed as Record<string, unknown>).preferences as Record<string, unknown>)
+    ) {
+      saveProfile(sanitized);
+    }
+
+    return sanitized;
   } catch {
-    return createDefaultProfile('solid_returning');
+    const fallback = createDefaultProfile('solid_returning');
+    saveProfile(fallback);
+    return fallback;
   }
 }
 
@@ -433,12 +638,17 @@ export function loadLlmConfig(): LlmProviderConfig {
   try {
     const raw = storage.getItem(LLM_CONFIG_STORAGE_KEY);
     if (!raw) return defaults;
-    const parsed = JSON.parse(raw) as Record<string, unknown>;
-    if (!parsed || typeof parsed !== 'object') return defaults;
+    const parsedUnknown: unknown = JSON.parse(raw);
+    if (!parsedUnknown || typeof parsedUnknown !== 'object' || Array.isArray(parsedUnknown)) {
+      saveLlmConfig(defaults);
+      return defaults;
+    }
+    const parsed = parsedUnknown as Record<string, unknown>;
 
     const hasLegacyFields =
       Object.prototype.hasOwnProperty.call(parsed, 'apiKey') ||
       Object.prototype.hasOwnProperty.call(parsed, 'baseUrl') ||
+      parsed.enabled === true ||
       (typeof parsed.provider === 'string' && parsed.provider !== 'gemini');
 
     const rawModel = typeof parsed.model === 'string' ? parsed.model.trim() : '';
@@ -480,6 +690,7 @@ export function loadLlmConfig(): LlmProviderConfig {
 
     return loaded;
   } catch {
+    saveLlmConfig(defaults);
     return defaults;
   }
 }

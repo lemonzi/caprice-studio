@@ -293,6 +293,74 @@ describe('storage.ts — persistence, backup export & Gemini-only RAM key isolat
     expect(loaded.model).toBe('gemini-2.5-pro');
     expect(loaded.apiKey).toBe('');
   });
+
+  it('deeply migrates stale Wave 2/3 localStorage profiles, partial history/bookmarks, and JSON journals', () => {
+    localStorage.setItem(
+      PROFILE_STORAGE_KEY,
+      JSON.stringify({
+        schemaVersion: 1,
+        mastery: {
+          shifting: { rating: 6.1, attempts: 3 },
+          double_stops_crossed: { rating: 4.5, attempts: 2 },
+        },
+        history: [
+          { etudeId: 'et_old_1', rating: 'just_right', skillId: 'double_stops_crossed' },
+          { invalid: true },
+        ],
+        steerLog: [{ transcript: 'gentler bowing' }],
+        bookmarks: [
+          { etude: { id: 'bm_empty', measures: [] } },
+          {
+            etude: {
+              id: 'bm_valid',
+              skillId: 'double_stops_crossed',
+              measures: makeSampleEtude().measures,
+            },
+          },
+        ],
+        preferences: {
+          showFingerings: false,
+          standTheme: 'stage',
+          autoAdvanceOnRate: true,
+        },
+      }),
+    );
+    localStorage.setItem(
+      LLM_CONFIG_STORAGE_KEY,
+      JSON.stringify({
+        enabled: true,
+        provider: 'openrouter',
+        apiKey: 'old-key',
+        model: 'openai/gpt-4o',
+      }),
+    );
+    localStorage.setItem(JOURNAL_STORAGE_KEY, '{"legacy": true}');
+
+    const migratedProfile = loadProfile();
+    expect(migratedProfile.preferences.repertoireSource).toBe('studio');
+    expect(migratedProfile.preferences.comfortLevel).toBe('returning_flow');
+    expect(migratedProfile.preferences.showFingerings).toBe(false);
+    expect(migratedProfile.preferences.standTheme).toBe('stage');
+    expect(migratedProfile.mastery.crossed_double_stops.rating).toBe(4.5);
+    expect(migratedProfile.history).toHaveLength(1);
+    expect(migratedProfile.history[0].skillId).toBe('crossed_double_stops');
+    expect(migratedProfile.history[0].frictionTags).toEqual([]);
+    expect(migratedProfile.steerLog).toHaveLength(1);
+    expect(migratedProfile.bookmarks).toHaveLength(1);
+    expect(migratedProfile.bookmarks[0].etude.skillId).toBe('crossed_double_stops');
+    expect(migratedProfile.bookmarks[0].etude.timeSignature).toEqual({ beats: 4, beatValue: 4 });
+
+    // buildPlayerMemoryBrief must never throw on migrated entries
+    expect(() => buildPlayerMemoryBrief(migratedProfile, createInitialSession())).not.toThrow();
+
+    const migratedLlm = loadLlmConfig();
+    expect(migratedLlm.provider).toBe('gemini');
+    expect(migratedLlm.apiKey).toBe('');
+    expect(migratedLlm.enabled).toBe(false);
+
+    const migratedNotes = loadPracticeNotes();
+    expect(migratedNotes.shortTermSession).toContain('Warming up cleanly');
+  });
 });
 
 /* ============================================================================
