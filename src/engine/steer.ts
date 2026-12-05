@@ -42,9 +42,10 @@ import {
 } from './adaptive';
 import { buildJournalContextForLlm, loadPracticeJournal } from './journal';
 import {
+  callAgyHarness,
   callLlmJson,
   generateLlmEtude,
-  isLlmConfigured,
+  isLlmReady,
   type LlmContentPart,
 } from './llmClient';
 import { validateAndRepairEtude } from './validator';
@@ -421,15 +422,16 @@ export async function executeSemanticSteer(
   config: LlmProviderConfig,
   session?: SessionState,
   journalMd?: import('./journal').PracticeNotes | string,
+  signal?: AbortSignal,
 ): Promise<SteerResult> {
   const fallbackTranscript = input.kind === 'text' ? input.transcript.trim() : '';
 
-  if (!isLlmConfigured(config)) {
+  if (!isLlmReady(config)) {
     return {
       status: 'needs_llm',
       transcript: fallbackTranscript,
       coachingReply:
-        'Connect your Google AI Studio (Gemini) key for semantic voice & text steering.',
+        'Connect your Google AI Studio (Gemini) key or enable AGY Harness for semantic voice & text steering.',
       sessionSteer: ctx.activeSteer,
       inferredFrictionTags: [],
       commands: [],
@@ -475,15 +477,28 @@ export async function executeSemanticSteer(
         ];
 
   try {
-    const rawJson = await callLlmJson<unknown>(config, systemPrompt, userParts, {
-      temperature: 0.25,
-      maxTokens: 1536,
-      timeoutMs: 22_000,
-    });
+    const rawJson =
+      config.provider === 'agy_harness'
+        ? await callAgyHarness<unknown>(
+            'semantic_steer',
+            {
+              input,
+              contextText,
+              systemPrompt,
+              userParts,
+            },
+            { timeoutMs: 60_000, signal },
+          )
+        : await callLlmJson<unknown>(config, systemPrompt, userParts, {
+            temperature: 0.25,
+            maxTokens: 1536,
+            timeoutMs: 22_000,
+            signal,
+          });
 
     const parsed = parseSemanticSteerResponse(rawJson, fallbackTranscript, ctx);
 
-    // In 'full_ai' mode, compose the next Gemini etude directly when advancing
+    // In 'full_ai' mode, compose the next AI etude directly when advancing
     if (
       parsed.status === 'applied' &&
       config.generationMode === 'full_ai' &&
@@ -510,6 +525,7 @@ export async function executeSemanticSteer(
           parsed.nextRequestOverrides?.freeformPrompt ?? parsed.transcript,
           baseSession,
           effectiveJournal,
+          signal,
         );
         return {
           ...parsed,
@@ -530,10 +546,11 @@ export async function executeSemanticSteer(
 
     return parsed;
   } catch (err) {
+    const providerLabel = config.provider === 'agy_harness' ? 'AGY Harness' : 'Gemini';
     return {
       status: 'error',
       transcript: fallbackTranscript,
-      coachingReply: 'Could not reach Gemini right now — you can retry or tap Next Etude.',
+      coachingReply: `Could not reach ${providerLabel} right now — you can retry or tap Next Etude.`,
       sessionSteer: ctx.activeSteer,
       inferredFrictionTags: [],
       commands: [],
@@ -542,3 +559,5 @@ export async function executeSemanticSteer(
     };
   }
 }
+
+export const interpretSteerWithLlm = executeSemanticSteer;

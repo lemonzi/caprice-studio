@@ -7,6 +7,7 @@ import {
   ChevronDown,
   ChevronUp,
   Cloud,
+  Cpu,
   Download,
   Edit3,
   ExternalLink,
@@ -30,6 +31,7 @@ import {
 import {
   GEMINI_API_KEY_URL,
   GEMINI_DEFAULT_MODEL,
+  isLlmReady,
 } from '../engine/llmClient';
 import type {
   AudioInputMode,
@@ -46,6 +48,7 @@ export interface AiComposerDrawerProps {
   profile: PlayerProfile;
   practiceNotes: PracticeNotes;
   llmConfig: LlmProviderConfig;
+  agyHarnessAvailable: boolean;
   isComposing: boolean;
   onUpdatePracticeNotes: (patch: Partial<PracticeNotes>) => void;
   onClearShortTermNotes: () => void;
@@ -105,6 +108,7 @@ export const AiComposerDrawer: React.FC<AiComposerDrawerProps> = ({
   profile,
   practiceNotes,
   llmConfig,
+  agyHarnessAvailable,
   isComposing,
   onUpdatePracticeNotes,
   onClearShortTermNotes,
@@ -163,7 +167,8 @@ export const AiComposerDrawer: React.FC<AiComposerDrawerProps> = ({
 
   if (!open) return null;
 
-  const isConfigured = Boolean(draft.apiKey.trim());
+  const isAgyMode = draft.provider === 'agy_harness';
+  const isConfigured = isLlmReady(draft);
   const journalContextPreview = buildJournalContextForLlm(practiceNotes);
   const shortTermBullets = renderBulletLines(practiceNotes.shortTermSession);
   const longTermBullets = renderBulletLines(practiceNotes.longTermStyle);
@@ -202,17 +207,46 @@ export const AiComposerDrawer: React.FC<AiComposerDrawerProps> = ({
   };
 
   const handleSave = () => {
-    const nextConfig: LlmProviderConfig = {
-      ...draft,
-      provider: 'gemini',
-      enabled: Boolean(draft.apiKey.trim()),
-      apiKey: draft.apiKey.trim(),
-      model: draft.model.trim() || GEMINI_DEFAULT_MODEL,
-    };
+    const nextConfig: LlmProviderConfig =
+      draft.provider === 'agy_harness'
+        ? {
+            ...draft,
+            provider: 'agy_harness',
+            enabled: true,
+            apiKey: '',
+          }
+        : {
+            ...draft,
+            provider: 'gemini',
+            enabled: Boolean(draft.apiKey.trim()),
+            apiKey: draft.apiKey.trim(),
+            model: draft.model.trim() || GEMINI_DEFAULT_MODEL,
+          };
     onSaveLlmConfig(nextConfig);
     setDraft(nextConfig);
     setSavedFeedback(true);
     window.setTimeout(() => setSavedFeedback(false), 2200);
+  };
+
+  const handleSelectProvider = (provider: 'gemini' | 'agy_harness') => {
+    setTestResult(null);
+    setFetchError(null);
+    const updated: LlmProviderConfig =
+      provider === 'agy_harness'
+        ? {
+            ...draft,
+            provider: 'agy_harness',
+            enabled: true,
+          }
+        : {
+            ...draft,
+            provider: 'gemini',
+            enabled: Boolean(draft.apiKey.trim()),
+          };
+    setDraft(updated);
+    if (provider === 'agy_harness' && agyHarnessAvailable) {
+      onSaveLlmConfig({ ...updated, apiKey: '' });
+    }
   };
 
   const handleComposeSubmit = (e: React.FormEvent) => {
@@ -282,7 +316,7 @@ export const AiComposerDrawer: React.FC<AiComposerDrawerProps> = ({
               Journal &amp; AI
             </h2>
             <p className="text-[12px]" style={{ color: 'var(--ink-muted)' }}>
-              Holistic Coach Notes ({JOURNAL_FILENAME}) &amp; Google Gemini
+              Holistic Coach Notes ({JOURNAL_FILENAME}) &amp; AI Backend
             </p>
           </div>
           <button
@@ -336,7 +370,7 @@ export const AiComposerDrawer: React.FC<AiComposerDrawerProps> = ({
               }}
             >
               <Wifi className="h-3.5 w-3.5" />
-              <span>Gemini Auth</span>
+              <span>AI Backend</span>
             </button>
           </div>
         </div>
@@ -711,7 +745,7 @@ export const AiComposerDrawer: React.FC<AiComposerDrawerProps> = ({
 
           {tab === 'compose' && (
             <>
-              {/* Active Gemini Status Banner */}
+              {/* Active AI Backend Status Banner */}
               <div
                 className="flex items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-[12.5px]"
                 style={{
@@ -724,21 +758,32 @@ export const AiComposerDrawer: React.FC<AiComposerDrawerProps> = ({
                     <span
                       className="h-2 w-2 rounded-full"
                       style={{
-                        backgroundColor: isConfigured
-                          ? 'var(--steer-confirm)'
-                          : 'var(--ink-muted)',
+                        backgroundColor:
+                          isAgyMode
+                            ? agyHarnessAvailable
+                              ? 'var(--steer-confirm)'
+                              : 'var(--rate-stretch)'
+                            : isConfigured
+                              ? 'var(--steer-confirm)'
+                              : 'var(--ink-muted)',
                       }}
                     />
                     <span className="truncate">
-                      {isConfigured
-                        ? `Google Gemini · ${draft.model}`
-                        : 'Google Gemini not connected yet'}
+                      {isAgyMode
+                        ? agyHarnessAvailable
+                          ? 'AGY Harness · Connected (No API Key)'
+                          : 'AGY Harness · Only available inside AGY'
+                        : isConfigured
+                          ? `Google Gemini · ${draft.model}`
+                          : 'AI Backend not connected yet'}
                     </span>
                   </div>
                   <div className="mt-0.5 text-[11px]" style={{ color: 'var(--ink-muted)' }}>
-                    {isConfigured
-                      ? 'Pure Gemini Etude Composer + 5-pass violin playability validator'
-                      : 'Connect a Google AI Studio key to compose bespoke Studio etudes and enable AI steering in Classics.'}
+                    {isAgyMode
+                      ? 'AGY subagents compose & steer etudes directly + 5-pass playability validator'
+                      : isConfigured
+                        ? 'Pure Gemini Etude Composer + 5-pass violin playability validator'
+                        : 'Connect a Google AI Studio key or enable AGY Harness to compose Studio etudes and steer Classics.'}
                   </div>
                 </div>
                 <button
@@ -750,7 +795,7 @@ export const AiComposerDrawer: React.FC<AiComposerDrawerProps> = ({
                     color: 'var(--accent-primary)',
                   }}
                 >
-                  {isConfigured ? 'Configure' : 'Connect'}
+                  {isConfigured ? 'Switch' : 'Connect'}
                 </button>
               </div>
 
@@ -762,7 +807,7 @@ export const AiComposerDrawer: React.FC<AiComposerDrawerProps> = ({
                     className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em]"
                     style={{ color: 'var(--ink-muted)' }}
                   >
-                    Ask Gemini for a Custom Kreutzer or Polo Etude
+                    Ask {isAgyMode ? 'AGY' : 'Gemini'} for a Custom Kreutzer or Polo Etude
                   </label>
                   <textarea
                     id="ai-compose-prompt"
@@ -815,7 +860,11 @@ export const AiComposerDrawer: React.FC<AiComposerDrawerProps> = ({
                     <>
                       <Sparkles className="h-4 w-4" />
                       <span>
-                        {isConfigured ? 'Compose on Stand with Gemini' : 'Connect Gemini to Compose'}
+                        {isAgyMode
+                          ? 'Compose on Stand with AGY'
+                          : isConfigured
+                            ? 'Compose on Stand with Gemini'
+                            : 'Connect AI Backend to Compose'}
                       </span>
                     </>
                   )}
@@ -913,34 +962,106 @@ export const AiComposerDrawer: React.FC<AiComposerDrawerProps> = ({
           )}
 
           {tab === 'gemini' && (
-            /* TAB 3: GOOGLE AI STUDIO (GEMINI) ONLY — RAM AUTH & LIVE DISCOVERY */
+            /* TAB 3: DUAL AI BACKEND — GEMINI API KEY (BYOK) OR AGY HARNESS (NO API KEY) */
             <div className="space-y-4">
-              <div
-                className="rounded-xl p-3.5"
-                style={{
-                  backgroundColor: 'var(--accent-soft)',
-                  border: '1px solid var(--accent-primary)',
-                }}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <div className="text-[13.5px] font-semibold">Google AI Studio (Gemini)</div>
-                  <span
-                    className="rounded-full px-2 py-0.5 text-[10.5px] font-semibold"
+              {/* 2-Option AI Backend Toggle */}
+              <section className="space-y-2">
+                <div
+                  className="text-[11px] font-semibold uppercase tracking-[0.08em]"
+                  style={{ color: 'var(--ink-muted)' }}
+                >
+                  AI Backend
+                </div>
+                <div className="grid grid-cols-1 gap-2">
+                  {/* Option 1: Gemini API Key (BYOK) */}
+                  <button
+                    type="button"
+                    onClick={() => handleSelectProvider('gemini')}
+                    aria-pressed={!isAgyMode}
+                    className="rounded-xl p-3 text-left transition-colors"
                     style={{
-                      backgroundColor: 'var(--accent-primary)',
-                      color: 'var(--accent-primary-ink)',
+                      backgroundColor: !isAgyMode ? 'var(--accent-soft)' : 'var(--bg-paper)',
+                      border: !isAgyMode
+                        ? '1.5px solid var(--accent-primary)'
+                        : '1px solid var(--border-subtle)',
                     }}
                   >
-                    Direct CORS
-                  </span>
-                </div>
-                <p className="mt-1 text-[11.5px] leading-snug" style={{ color: 'var(--ink-secondary)' }}>
-                  Free AI Studio tier · Native audio understanding for Kreutzer &amp; Enrico Polo
-                  terms · Header-only <code className="font-mono">x-goog-api-key</code> auth
-                </p>
-              </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-1.5 text-[13px] font-semibold">
+                        <Wifi className="h-3.5 w-3.5" style={{ color: 'var(--accent-primary)' }} />
+                        <span>Gemini API Key (BYOK)</span>
+                      </div>
+                      <span
+                        className="rounded-full px-2 py-0.5 text-[10.5px] font-semibold"
+                        style={{
+                          backgroundColor: 'var(--bg-subtle)',
+                          color: 'var(--ink-secondary)',
+                        }}
+                      >
+                        Standalone
+                      </span>
+                    </div>
+                    <p
+                      className="mt-1 text-[11.5px] leading-snug"
+                      style={{ color: 'var(--ink-secondary)' }}
+                    >
+                      Works standalone anywhere (GitHub Pages, iPad Safari) via Google AI Studio
+                      with strict RAM-only key handling.
+                    </p>
+                  </button>
 
-              {/* 1-Tap Face ID / Password Manager Autofill Form */}
+                  {/* Option 2: AGY Harness (No API Key) */}
+                  <button
+                    type="button"
+                    onClick={() => handleSelectProvider('agy_harness')}
+                    aria-pressed={isAgyMode}
+                    className="rounded-xl p-3 text-left transition-colors"
+                    style={{
+                      backgroundColor: isAgyMode ? 'var(--accent-soft)' : 'var(--bg-paper)',
+                      border: isAgyMode
+                        ? '1.5px solid var(--accent-primary)'
+                        : '1px solid var(--border-subtle)',
+                    }}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-1.5 text-[13px] font-semibold">
+                        <Cpu className="h-3.5 w-3.5" style={{ color: 'var(--accent-primary)' }} />
+                        <span>AGY Harness (No API Key)</span>
+                      </div>
+                      <span
+                        className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-semibold"
+                        style={{
+                          backgroundColor: agyHarnessAvailable
+                            ? 'rgba(46, 125, 50, 0.14)'
+                            : 'var(--bg-subtle)',
+                          color: agyHarnessAvailable
+                            ? 'var(--steer-confirm)'
+                            : 'var(--ink-muted)',
+                        }}
+                      >
+                        <span
+                          className="h-1.5 w-1.5 rounded-full"
+                          style={{
+                            backgroundColor: agyHarnessAvailable
+                              ? 'var(--steer-confirm)'
+                              : 'var(--ink-muted)',
+                          }}
+                        />
+                        {agyHarnessAvailable ? 'Connected' : 'Only available inside AGY'}
+                      </span>
+                    </div>
+                    <p
+                      className="mt-1 text-[11.5px] leading-snug"
+                      style={{ color: 'var(--ink-secondary)' }}
+                    >
+                      Zero API key required — AGY subagents compose, steer, and push violin etudes
+                      directly onto your music stand.
+                    </p>
+                  </button>
+                </div>
+              </section>
+
+              {/* Backend-Specific Form */}
               <form
                 autoComplete="on"
                 onSubmit={(e) => {
@@ -949,137 +1070,166 @@ export const AiComposerDrawer: React.FC<AiComposerDrawerProps> = ({
                 }}
                 className="space-y-4"
               >
-                <section className="space-y-3">
-                  <input
-                    type="text"
-                    name="username"
-                    autoComplete="username"
-                    readOnly
-                    tabIndex={-1}
-                    aria-hidden="true"
-                    value="caprice-studio-gemini"
-                    className="sr-only"
-                  />
-                  <div>
-                    <div className="mb-1 flex items-center justify-between text-[12px]">
-                      <label htmlFor="provider-api-key" className="font-medium">
-                        Google AI Studio API Key
-                      </label>
-                      <a
-                        href={GEMINI_API_KEY_URL}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 font-medium underline"
-                        style={{ color: 'var(--accent-primary)' }}
-                      >
-                        Get key
-                        <ExternalLink className="h-3 w-3" />
-                      </a>
+                {isAgyMode ? (
+                  <section
+                    className="space-y-2.5 rounded-xl p-3.5 text-[12px] leading-relaxed"
+                    style={{
+                      backgroundColor: 'var(--bg-paper)',
+                      border: '1px solid var(--border-subtle)',
+                      color: 'var(--ink-secondary)',
+                    }}
+                  >
+                    <div className="font-semibold" style={{ color: 'var(--ink-primary)' }}>
+                      How AGY Harness Mode Works
                     </div>
-                    <div className="relative">
+                    <p>
+                      When you tap <strong>Next</strong>, <strong>Compose</strong>, or{' '}
+                      <strong>Steer</strong>, Caprice Studio queues the request through the local
+                      AGY bridge (<code className="font-mono text-[11px]">/__agy/*</code>). An AGY
+                      subagent composes or selects your next study, validates playability, and
+                      delivers it straight to the stand — no Google AI Studio key needed.
+                    </p>
+                    {!agyHarnessAvailable && (
+                      <p style={{ color: 'var(--rate-stretch)' }}>
+                        The local AGY bridge is not reachable in this browser tab. Switch back to{' '}
+                        <strong>Gemini API Key (BYOK)</strong> when practicing standalone on GitHub
+                        Pages or iPad Safari.
+                      </p>
+                    )}
+                  </section>
+                ) : (
+                  <section className="space-y-3">
+                    <input
+                      type="text"
+                      name="username"
+                      autoComplete="username"
+                      readOnly
+                      tabIndex={-1}
+                      aria-hidden="true"
+                      value="caprice-studio-gemini"
+                      className="sr-only"
+                    />
+                    <div>
+                      <div className="mb-1 flex items-center justify-between text-[12px]">
+                        <label htmlFor="provider-api-key" className="font-medium">
+                          Google AI Studio API Key
+                        </label>
+                        <a
+                          href={GEMINI_API_KEY_URL}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 font-medium underline"
+                          style={{ color: 'var(--accent-primary)' }}
+                        >
+                          Get key
+                          <ExternalLink className="h-3 w-3" />
+                        </a>
+                      </div>
+                      <div className="relative">
+                        <input
+                          id="provider-api-key"
+                          name="password"
+                          type={showKey ? 'text' : 'password'}
+                          autoComplete="current-password"
+                          autoCapitalize="none"
+                          autoCorrect="off"
+                          spellCheck={false}
+                          value={draft.apiKey}
+                          onChange={(e) => setDraft({ ...draft, apiKey: e.target.value })}
+                          placeholder="AIza…"
+                          className="selectable-text min-h-[44px] w-full rounded-xl pl-3 pr-10 font-mono text-[12.5px] outline-none"
+                          style={{
+                            backgroundColor: 'var(--bg-paper)',
+                            border: '1px solid var(--border-strong)',
+                            color: 'var(--ink-primary)',
+                          }}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowKey((s) => !s)}
+                          className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg"
+                          style={{ color: 'var(--ink-muted)' }}
+                          aria-label={showKey ? 'Hide API key' : 'Show API key'}
+                        >
+                          {showKey ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Live Model Discovery + Editable Gemini Model ID */}
+                    <div>
+                      <div className="mb-1 flex items-center justify-between gap-2">
+                        <label htmlFor="provider-model-id" className="text-[12px] font-medium">
+                          Gemini Model ID (Live Discovery or Custom)
+                        </label>
+                        <button
+                          type="button"
+                          onClick={() => void handleFetchModels()}
+                          disabled={isFetchingModels}
+                          className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11.5px] font-semibold transition-transform active:scale-95 disabled:opacity-50"
+                          style={{
+                            backgroundColor: 'var(--accent-soft)',
+                            color: 'var(--accent-primary)',
+                          }}
+                        >
+                          <RefreshCw
+                            className={`h-3 w-3 ${isFetchingModels ? 'animate-spin' : ''}`}
+                          />
+                          <span>Fetch Models</span>
+                        </button>
+                      </div>
+
                       <input
-                        id="provider-api-key"
-                        name="password"
-                        type={showKey ? 'text' : 'password'}
-                        autoComplete="current-password"
-                        autoCapitalize="none"
-                        autoCorrect="off"
-                        spellCheck={false}
-                        value={draft.apiKey}
-                        onChange={(e) => setDraft({ ...draft, apiKey: e.target.value })}
-                        placeholder="AIza…"
-                        className="selectable-text min-h-[44px] w-full rounded-xl pl-3 pr-10 font-mono text-[12.5px] outline-none"
+                        id="provider-model-id"
+                        type="text"
+                        value={draft.model}
+                        onChange={(e) => setDraft({ ...draft, model: e.target.value })}
+                        placeholder={GEMINI_DEFAULT_MODEL}
+                        className="selectable-text min-h-[44px] w-full rounded-xl px-3 font-mono text-[12.5px] outline-none"
                         style={{
                           backgroundColor: 'var(--bg-paper)',
                           border: '1px solid var(--border-strong)',
                           color: 'var(--ink-primary)',
                         }}
                       />
-                      <button
-                        type="button"
-                        onClick={() => setShowKey((s) => !s)}
-                        className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg"
-                        style={{ color: 'var(--ink-muted)' }}
-                        aria-label={showKey ? 'Hide API key' : 'Show API key'}
-                      >
-                        {showKey ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                      </button>
-                    </div>
-                  </div>
 
-                  {/* Live Model Discovery + Editable Gemini Model ID */}
-                  <div>
-                    <div className="mb-1 flex items-center justify-between gap-2">
-                      <label htmlFor="provider-model-id" className="text-[12px] font-medium">
-                        Gemini Model ID (Live Discovery or Custom)
-                      </label>
-                      <button
-                        type="button"
-                        onClick={() => void handleFetchModels()}
-                        disabled={isFetchingModels}
-                        className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11.5px] font-semibold transition-transform active:scale-95 disabled:opacity-50"
-                        style={{
-                          backgroundColor: 'var(--accent-soft)',
-                          color: 'var(--accent-primary)',
-                        }}
-                      >
-                        <RefreshCw
-                          className={`h-3 w-3 ${isFetchingModels ? 'animate-spin' : ''}`}
-                        />
-                        <span>Fetch Models</span>
-                      </button>
-                    </div>
-
-                    <input
-                      id="provider-model-id"
-                      type="text"
-                      value={draft.model}
-                      onChange={(e) => setDraft({ ...draft, model: e.target.value })}
-                      placeholder={GEMINI_DEFAULT_MODEL}
-                      className="selectable-text min-h-[44px] w-full rounded-xl px-3 font-mono text-[12.5px] outline-none"
-                      style={{
-                        backgroundColor: 'var(--bg-paper)',
-                        border: '1px solid var(--border-strong)',
-                        color: 'var(--ink-primary)',
-                      }}
-                    />
-
-                    {fetchedModels.length > 0 && (
-                      <select
-                        aria-label="Pick a live discovered Gemini model"
-                        value={
-                          fetchedModels.some((m) => m.id === draft.model) ? draft.model : ''
-                        }
-                        onChange={(e) => {
-                          if (e.target.value) {
-                            setDraft({ ...draft, model: e.target.value });
+                      {fetchedModels.length > 0 && (
+                        <select
+                          aria-label="Pick a live discovered Gemini model"
+                          value={
+                            fetchedModels.some((m) => m.id === draft.model) ? draft.model : ''
                           }
-                        }}
-                        className="mt-2 min-h-[40px] w-full rounded-xl px-3 text-[12.5px] outline-none"
-                        style={{
-                          backgroundColor: 'var(--bg-subtle)',
-                          border: '1px solid var(--border-subtle)',
-                          color: 'var(--ink-primary)',
-                        }}
-                      >
-                        <option value="">
-                          Select from {fetchedModels.length} live Gemini models…
-                        </option>
-                        {fetchedModels.map((m) => (
-                          <option key={m.id} value={m.id}>
-                            {m.label}
+                          onChange={(e) => {
+                            if (e.target.value) {
+                              setDraft({ ...draft, model: e.target.value });
+                            }
+                          }}
+                          className="mt-2 min-h-[40px] w-full rounded-xl px-3 text-[12.5px] outline-none"
+                          style={{
+                            backgroundColor: 'var(--bg-subtle)',
+                            border: '1px solid var(--border-subtle)',
+                            color: 'var(--ink-primary)',
+                          }}
+                        >
+                          <option value="">
+                            Select from {fetchedModels.length} live Gemini models…
                           </option>
-                        ))}
-                      </select>
-                    )}
+                          {fetchedModels.map((m) => (
+                            <option key={m.id} value={m.id}>
+                              {m.label}
+                            </option>
+                          ))}
+                        </select>
+                      )}
 
-                    {fetchError && (
-                      <p className="mt-1.5 text-[11.5px]" style={{ color: 'var(--rate-stretch)' }}>
-                        {fetchError}
-                      </p>
-                    )}
-                  </div>
-                </section>
+                      {fetchError && (
+                        <p className="mt-1.5 text-[11.5px]" style={{ color: 'var(--rate-stretch)' }}>
+                          {fetchError}
+                        </p>
+                      )}
+                    </div>
+                  </section>
+                )}
 
                 {/* Voice Capture Preference */}
                 <section
@@ -1137,23 +1287,25 @@ export const AiComposerDrawer: React.FC<AiComposerDrawerProps> = ({
                   </div>
                 </section>
 
-                {/* Privacy Badge + Test & Save Actions */}
-                <div
-                  className="flex items-start gap-2 rounded-xl px-3 py-2.5 text-[11.5px]"
-                  style={{
-                    backgroundColor: 'var(--bg-subtle)',
-                    color: 'var(--ink-secondary)',
-                  }}
-                >
-                  <ShieldCheck
-                    className="mt-0.5 h-4 w-4 shrink-0"
-                    style={{ color: 'var(--steer-confirm)' }}
-                  />
-                  <span>
-                    Strict RAM-only · Never saved to localStorage or cookies · Autofill once per
-                    session with Face ID / Passwords
-                  </span>
-                </div>
+                {/* Privacy Badge */}
+                {!isAgyMode && (
+                  <div
+                    className="flex items-start gap-2 rounded-xl px-3 py-2.5 text-[11.5px]"
+                    style={{
+                      backgroundColor: 'var(--bg-subtle)',
+                      color: 'var(--ink-secondary)',
+                    }}
+                  >
+                    <ShieldCheck
+                      className="mt-0.5 h-4 w-4 shrink-0"
+                      style={{ color: 'var(--steer-confirm)' }}
+                    />
+                    <span>
+                      Strict RAM-only · Never saved to localStorage or cookies · Autofill once per
+                      session with Face ID / Passwords
+                    </span>
+                  </div>
+                )}
 
                 {testResult && (
                   <div

@@ -5,3 +5,4 @@ qa-screenshots/
 .DS_Store
 *.log
 .env*
+.agy-bridge/

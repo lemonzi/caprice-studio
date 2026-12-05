@@ -788,7 +788,9 @@ export function computeScoreLayout(
       score -= (estNotesPerSystem - 54) * 1.4;
     }
 
-    if (staffPx >= 38) {
+    if (staffPx < 32) {
+      score -= 28 + (32 - staffPx) * 4;
+    } else if (staffPx >= 38) {
       score += 4;
     }
 
@@ -1010,18 +1012,21 @@ interface FingeringTracker {
   hasSeenFirstNote: boolean;
 }
 
+const OPEN_STRING_MIDIS = new Set([62, 69, 76]); // D4, A4, E5 (pitches playable open or with 4th finger)
+
 function shouldDisplaySingleFingering(
-  etude: Etude,
+  _etude: Etude,
   event: VoiceEvent,
-  measureIndex: number,
-  eventIndex: number,
-  isFirstOnSystem: boolean,
-  avgEventsPerBar: number,
+  _measureIndex: number,
+  _eventIndex: number,
+  _isFirstOnSystem: boolean,
+  _avgEventsPerBar: number,
   tracker: FingeringTracker,
 ): boolean {
   const pitch = event.pitches[0];
   if (!pitch) return false;
 
+  // 1. Explicit shift, extension, or crossed finger
   if (
     event.shift ||
     pitch.shiftFromFinger !== undefined ||
@@ -1031,38 +1036,64 @@ function shouldDisplaySingleFingering(
     return true;
   }
 
-  if (!tracker.hasSeenFirstNote || (isFirstOnSystem && eventIndex === 0)) {
-    return true;
-  }
-
+  // 2. Position change or explicit string directive (e.g. sul G)
   if (
     (event.position !== undefined &&
       event.position !== tracker.currentPosition) ||
-    event.stringDirective
+    Boolean(event.stringDirective)
   ) {
     return true;
   }
 
-  if (pitch.finger === 0 || pitch.finger === 4) {
+  // 3. Opening note only when starting above 1st position
+  if (!tracker.hasSeenFirstNote && event.position !== undefined && event.position > 1) {
     return true;
   }
 
-  if (tracker.prevString !== null && pitch.string !== tracker.prevString) {
+  // 4. Non-obvious 4th finger on an open-string pitch (D4/A4/E5) or bariolage 0/4 unison alternation
+  if (pitch.finger === 4 && OPEN_STRING_MIDIS.has(pitch.midi)) {
+    return true;
+  }
+  if (
+    pitch.finger === 0 &&
+    tracker.prevMidi === pitch.midi &&
+    tracker.prevString !== null &&
+    tracker.prevString !== pitch.string
+  ) {
+    return true;
+  }
+
+  return false;
+}
+
+function shouldDisplayDoubleStopFingering(
+  event: VoiceEvent,
+  sortedPitches: PitchSpec[],
+  tracker: FingeringTracker,
+): boolean {
+  if (
+    event.shift ||
+    Boolean(event.crossingType) ||
+    Boolean(event.stringDirective) ||
+    sortedPitches.some(
+      (p) =>
+        p.shiftFromFinger !== undefined ||
+        p.extension !== undefined ||
+        Boolean(p.crossed),
+    )
+  ) {
     return true;
   }
 
   if (
-    etude.skillId === 'shifting' ||
-    etude.difficulty <= 2.5 ||
-    avgEventsPerBar <= 6
+    event.position !== undefined &&
+    event.position !== tracker.currentPosition
   ) {
-    if (eventIndex === 0 && measureIndex > 0) return true;
-    if (
-      tracker.prevMidi !== null &&
-      Math.abs(pitch.midi - tracker.prevMidi) >= 3
-    ) {
-      return true;
-    }
+    return true;
+  }
+
+  if (!tracker.hasSeenFirstNote && event.position !== undefined && event.position > 1) {
+    return true;
   }
 
   return false;
@@ -2138,44 +2169,46 @@ function renderPostLayoutAboveStaffLayers(
         // --- Layer A3: Fingerings (vertically stacked bottom-to-top) + Horizontal Separation ---
         if (options.showFingerings) {
           if (sortedPitches.length >= 2) {
-            // Polo double stop / triple stop: lower pitch closest to staff, upper pitch DIRECTLY ABOVE it!
-            let baseFingerY = cursorY;
-            const estHalfW = Math.max(
-              4.2,
-              Math.max(
-                ...sortedPitches.map(
-                  (p) =>
-                    formatPitchFinger(
-                      p,
-                      Boolean(event.shift) && p.shiftFromFinger === undefined,
-                    ).length * 3.3,
+            if (shouldDisplayDoubleStopFingering(event, sortedPitches, tracker)) {
+              // Polo double stop / triple stop: lower pitch closest to staff, upper pitch DIRECTLY ABOVE it!
+              let baseFingerY = cursorY;
+              const estHalfW = Math.max(
+                4.2,
+                Math.max(
+                  ...sortedPitches.map(
+                    (p) =>
+                      formatPitchFinger(
+                        p,
+                        Boolean(event.shift) && p.shiftFromFinger === undefined,
+                      ).length * 3.3,
+                  ),
                 ),
-              ),
-            );
-            if (
-              prevFingering &&
-              noteX - estHalfW < prevFingering.x + prevFingering.halfW + 2.5 &&
-              Math.abs(baseFingerY - prevFingering.y) < 11
-            ) {
-              baseFingerY = Math.min(baseFingerY, prevFingering.y - 12.5);
-            }
-            cursorY = baseFingerY;
+              );
+              if (
+                prevFingering &&
+                noteX - estHalfW < prevFingering.x + prevFingering.halfW + 2.5 &&
+                Math.abs(baseFingerY - prevFingering.y) < 12
+              ) {
+                baseFingerY = Math.min(baseFingerY, prevFingering.y - 12.5);
+              }
+              cursorY = baseFingerY;
 
-            for (let pIdx = 0; pIdx < sortedPitches.length; pIdx++) {
-              const pitch = sortedPitches[pIdx];
-              const isShifted =
-                Boolean(event.shift) && pitch.shiftFromFinger === undefined;
-              const text = formatPitchFinger(pitch, isShifted);
-              appendSvgText(textLayer, doc, text, noteX, cursorY, {
-                fill: ink.primary,
-                fontFamily: 'Inter, -apple-system, sans-serif',
-                fontSize: 11,
-                fontWeight: '600',
-                className: 'vf-fingering',
-              });
-              cursorY -= 12.5;
+              for (let pIdx = 0; pIdx < sortedPitches.length; pIdx++) {
+                const pitch = sortedPitches[pIdx];
+                const isShifted =
+                  Boolean(event.shift) && pitch.shiftFromFinger === undefined;
+                const text = formatPitchFinger(pitch, isShifted);
+                appendSvgText(textLayer, doc, text, noteX, cursorY, {
+                  fill: ink.primary,
+                  fontFamily: 'Inter, -apple-system, sans-serif',
+                  fontSize: 11,
+                  fontWeight: '600',
+                  className: 'vf-fingering',
+                });
+                cursorY -= 12.5;
+              }
+              prevFingering = { x: noteX, y: baseFingerY, halfW: estHalfW };
             }
-            prevFingering = { x: noteX, y: baseFingerY, halfW: estHalfW };
           } else if (
             shouldDisplaySingleFingering(
               etude,
@@ -2439,7 +2472,7 @@ function renderPostLayoutBelowStaffLayers(
 
           if (rawEv.dynamic) {
             const dynText = rawEv.dynamic;
-            const halfW = Math.max(10, dynText.length * 4.5);
+            const halfW = Math.max(12, dynText.length * 6.5);
             const textX = Math.max(
               minLabelX + halfW,
               Math.min(maxLabelX - halfW, anchorX),
@@ -2452,21 +2485,21 @@ function renderPostLayoutBelowStaffLayers(
                 measureBottomY,
               ),
             );
-            // Baseline sits >= 14px below the lowest notehead/accidental/stem/articulation in the measure & span
-            dynBaselineY = Math.max(bottomStaffY + 21, localBottom + 15);
+            // Baseline sits >= 18px below the lowest notehead/accidental/stem/articulation in the measure & span
+            dynBaselineY = Math.max(bottomStaffY + 24, localBottom + 18);
 
             appendSvgText(belowLayer, doc, dynText, textX, dynBaselineY, {
               fill: ink.primary,
               fontFamily: 'Georgia, Baskerville, serif',
-              fontSize: 13,
+              fontSize: 18,
               fontWeight: 'bold',
               fontStyle: 'italic',
               anchor: 'middle',
               className: 'vf-dynamic',
             });
 
-            if (dynBaselineY + 4 > systemTextBottomY) {
-              systemTextBottomY = dynBaselineY + 4;
+            if (dynBaselineY + 6 > systemTextBottomY) {
+              systemTextBottomY = dynBaselineY + 6;
             }
           }
 

@@ -1,15 +1,16 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { AlertCircle, BookOpen, Loader2, RefreshCw, Sparkles, X } from 'lucide-react';
+import { AlertCircle, BookOpen, Loader2, Sparkles, X } from 'lucide-react';
 import { getReferenceExcerptMeta, isReferenceEtude } from '../engine/referenceLibrary';
 import { renderEtudeSvg } from '../notation/vexRenderer';
 import type { Etude, RenderOptions, RepertoireSourceMode } from '../types/etude';
 
 export interface ScoreStageProps {
-  etude: Etude;
+  etude: Etude | null;
   renderOptions: RenderOptions;
   repertoireSource: RepertoireSourceMode;
   isAiConnected: boolean;
   studioError?: string | null;
+  repertoireError?: string | null;
   classicsAiNotice?: string | null;
   standMode: boolean;
   isComposingAi: boolean;
@@ -22,6 +23,7 @@ export interface ScoreStageProps {
   onConnectGemini?: () => void;
   onSwitchToClassics?: () => void;
   onRetryStudio?: () => void;
+  onRetryRepertoire?: () => void;
   onDismissClassicsNotice?: () => void;
 }
 
@@ -36,6 +38,7 @@ export const ScoreStage: React.FC<ScoreStageProps> = ({
   repertoireSource,
   isAiConnected,
   studioError,
+  repertoireError,
   classicsAiNotice,
   standMode,
   isComposingAi,
@@ -48,6 +51,7 @@ export const ScoreStage: React.FC<ScoreStageProps> = ({
   onConnectGemini,
   onSwitchToClassics,
   onRetryStudio,
+  onRetryRepertoire,
   onDismissClassicsNotice,
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -63,15 +67,15 @@ export const ScoreStage: React.FC<ScoreStageProps> = ({
 
   const showStudioGate = repertoireSource === 'studio' && !isAiConnected;
   const isStudioWaitingForFirstAiScore =
-    repertoireSource === 'studio' && isAiConnected && etude.source !== 'llm';
+    repertoireSource === 'studio' && isAiConnected && etude?.source !== 'llm';
   const showStudioErrorOverlay =
     repertoireSource === 'studio' && isAiConnected && Boolean(studioError);
   const shouldRenderScore =
-    !showStudioGate && !isStudioWaitingForFirstAiScore;
+    Boolean(etude) && !showStudioGate && !isStudioWaitingForFirstAiScore;
 
   const referenceMeta = useMemo(
     () =>
-      repertoireSource === 'classics' && isReferenceEtude(etude)
+      etude && repertoireSource === 'classics' && isReferenceEtude(etude)
         ? getReferenceExcerptMeta(etude.id.replace(/^ref_/, ''))
         : undefined,
     [etude, repertoireSource],
@@ -158,12 +162,12 @@ export const ScoreStage: React.FC<ScoreStageProps> = ({
       if (rotationTimerA !== null) window.clearTimeout(rotationTimerA);
       if (rotationTimerB !== null) window.clearTimeout(rotationTimerB);
     };
-  }, [etude.id, shouldRenderScore]);
+  }, [etude?.id, shouldRenderScore]);
 
   // Render engraved VexFlow SVG synchronously when etude, overlays, theme, or container size change
   useEffect(() => {
     const el = containerRef.current;
-    if (!el || !shouldRenderScore) {
+    if (!el || !etude || !shouldRenderScore) {
       if (el) el.innerHTML = '';
       return;
     }
@@ -228,19 +232,13 @@ export const ScoreStage: React.FC<ScoreStageProps> = ({
               className="font-serif text-[26px] font-semibold leading-tight sm:text-[30px]"
               style={{ color: 'var(--ink-primary)' }}
             >
-              Studio AI Composer
+              Studio
             </h1>
             <p
               className="mt-2.5 max-w-md text-[14.5px] leading-relaxed sm:text-[15.5px]"
               style={{ color: 'var(--ink-secondary)' }}
             >
-              Studio composes bespoke violin etudes on demand with Gemini
-            </p>
-            <p
-              className="mt-1.5 max-w-md text-[12.5px]"
-              style={{ color: 'var(--ink-muted)' }}
-            >
-              Strict RAM-only Google AI Studio key · Every score passes 5-pass violin playability validation
+              Custom violin etudes written for your practice session.
             </p>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
               <button
@@ -253,7 +251,7 @@ export const ScoreStage: React.FC<ScoreStageProps> = ({
                 }}
               >
                 <Sparkles className="h-4 w-4" />
-                <span>Connect Gemini Key</span>
+                <span>Connect AI</span>
               </button>
               <button
                 type="button"
@@ -273,7 +271,7 @@ export const ScoreStage: React.FC<ScoreStageProps> = ({
         ) : (
           <>
             {/* In-Paper Urtext Header — kept ultra-compact so >=80% viewport is pure engraved score */}
-            {shouldRenderScore && (
+            {shouldRenderScore && etude && (
               <div
                 className={`flex shrink-0 items-baseline justify-between gap-3 px-4 sm:px-6 ${
                   standMode ? 'pb-0.5 pt-2' : 'pb-0.5 pt-2.5'
@@ -303,22 +301,8 @@ export const ScoreStage: React.FC<ScoreStageProps> = ({
                   {etude.title}
                 </h1>
 
-                {/* Right: Regenerate Variation Button (hidden in Stand Mode for pure Urtext margin) */}
-                <div className="flex shrink-0 items-center justify-end gap-1.5 sm:min-w-[92px]">
-                  {!standMode && (
-                    <button
-                      type="button"
-                      onClick={onRegenerate}
-                      className="no-print flex h-8 items-center gap-1 rounded-lg px-2 text-[11.5px] font-medium transition-opacity active:scale-95"
-                      style={{ color: 'var(--ink-muted)' }}
-                      aria-label="Regenerate fresh variation"
-                      title="Fresh variation (R)"
-                    >
-                      <RefreshCw className="h-3.5 w-3.5" strokeWidth={1.75} />
-                      <span className="hidden md:inline">New Var.</span>
-                    </button>
-                  )}
-                </div>
+                {/* Right: Symmetric spacer to keep the Urtext title centered */}
+                <div className="hidden shrink-0 sm:block sm:min-w-[92px]" aria-hidden="true" />
               </div>
             )}
 
@@ -367,7 +351,7 @@ export const ScoreStage: React.FC<ScoreStageProps> = ({
 
             {/* Pure VexFlow SVG Engraved Sheet Music Canvas */}
             <div
-              key={etude.id}
+              key={etude?.id ?? 'loading-score'}
               className={`animate-etude-enter relative min-h-0 flex-1 w-full overflow-hidden px-2 pb-2 sm:px-4 sm:pb-3 ${
                 isComposingAi ? 'opacity-50 transition-opacity duration-200' : ''
               }`}
@@ -376,8 +360,50 @@ export const ScoreStage: React.FC<ScoreStageProps> = ({
                 ref={containerRef}
                 className="vf-score-container h-full w-full"
                 data-testid="vexflow-score-container"
-                aria-label={`Engraved violin score for ${etude.title}`}
+                aria-label={
+                  etude ? `Engraved violin score for ${etude.title}` : 'Loading engraved violin score'
+                }
               />
+
+              {!etude && !isStudioWaitingForFirstAiScore && !showStudioErrorOverlay && (
+                <div
+                  role={repertoireError ? 'alert' : 'status'}
+                  className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 p-6 text-center"
+                  style={{ backgroundColor: 'var(--bg-paper)' }}
+                >
+                  {repertoireError ? (
+                    <>
+                      <AlertCircle className="h-6 w-6" style={{ color: 'var(--rate-rough)' }} />
+                      <p className="font-serif text-[20px] font-semibold">
+                        Could not load Classic repertoire
+                      </p>
+                      <p className="max-w-md text-[13px]" style={{ color: 'var(--ink-secondary)' }}>
+                        {repertoireError}
+                      </p>
+                      {onRetryRepertoire && (
+                        <button
+                          type="button"
+                          onClick={onRetryRepertoire}
+                          className="mt-1 min-h-[44px] rounded-xl px-4 text-[13.5px] font-semibold"
+                          style={{
+                            backgroundColor: 'var(--accent-primary)',
+                            color: 'var(--accent-primary-ink)',
+                          }}
+                        >
+                          Retry Loading Classics
+                        </button>
+                      )}
+                    </>
+                  ) : (
+                    <div className="flex items-center gap-2.5" style={{ color: 'var(--ink-secondary)' }}>
+                      <Loader2 className="h-4 w-4 animate-spin" style={{ color: 'var(--accent-primary)' }} />
+                      <span className="font-serif text-[16px] italic">
+                        Opening Classic repertoire…
+                      </span>
+                    </div>
+                  )}
+                </div>
+              )}
 
               {showStudioErrorOverlay && (
                 <div

@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   AlertCircle,
   CheckCircle2,
+  Cpu,
   ExternalLink,
   KeyRound,
   Loader2,
@@ -37,6 +38,7 @@ export interface VoiceSteerOverlayProps {
   mirrorDock: boolean;
   connectAiModalOpen: boolean;
   pendingSteerText: string | null;
+  agyHarnessAvailable?: boolean;
   onStopAndSubmitVoice: () => void;
   onCancelVoice: () => void;
   onDismissVoiceError: () => void;
@@ -47,6 +49,7 @@ export interface VoiceSteerOverlayProps {
   onUndoSteer: () => void;
   onCloseConnectAiModal: () => void;
   onQuickConnectGemini: (apiKey: string) => void;
+  onQuickConnectAgyHarness?: () => void;
   onOpenFullAiSettings: () => void;
 }
 
@@ -70,6 +73,7 @@ export const VoiceSteerOverlay: React.FC<VoiceSteerOverlayProps> = ({
   mirrorDock,
   connectAiModalOpen,
   pendingSteerText,
+  agyHarnessAvailable = false,
   onStopAndSubmitVoice,
   onCancelVoice,
   onDismissVoiceError,
@@ -80,6 +84,7 @@ export const VoiceSteerOverlay: React.FC<VoiceSteerOverlayProps> = ({
   onUndoSteer,
   onCloseConnectAiModal,
   onQuickConnectGemini,
+  onQuickConnectAgyHarness,
   onOpenFullAiSettings,
 }) => {
   const [typedValue, setTypedValue] = useState('');
@@ -494,6 +499,22 @@ export const VoiceSteerOverlay: React.FC<VoiceSteerOverlayProps> = ({
                   &ldquo;{pendingSteerText}&rdquo;
                 </span>
               </div>
+            )}
+
+            {agyHarnessAvailable && onQuickConnectAgyHarness && (
+              <button
+                type="button"
+                onClick={onQuickConnectAgyHarness}
+                className="mb-3 flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl px-4 text-[13.5px] font-semibold transition-transform active:scale-[0.98]"
+                style={{
+                  backgroundColor: 'var(--accent-soft)',
+                  color: 'var(--accent-primary)',
+                  border: '1.5px solid var(--accent-primary)',
+                }}
+              >
+                <Cpu className="h-4 w-4" />
+                <span>Use AGY Harness (No API Key)</span>
+              </button>
             )}
 
             <div

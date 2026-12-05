@@ -7,12 +7,15 @@ import {
   PlayCircle,
   RotateCcw,
   Sparkles,
+  Star,
   X,
 } from 'lucide-react';
 import {
   REFERENCE_BOWING_VARIANTS,
-  REFERENCE_COMPOSERS,
-  REFERENCE_EXCERPTS,
+  getBookmarkedReferenceIds,
+  getReferenceComposers,
+  getReferenceExcerpts,
+  resolveClassicCandidates,
 } from '../engine/referenceLibrary';
 import {
   ALL_SKILL_IDS,
@@ -30,6 +33,7 @@ export interface WorkoutMixDrawerProps {
   profile: PlayerProfile;
   repertoireSource: RepertoireSourceMode;
   selectedClassicComposers: readonly string[];
+  classicsFavoritesOnly: boolean;
   activeReferenceId: string | null;
   referenceBowingVariant: string;
   focusMode: WorkoutFocusMode;
@@ -37,6 +41,8 @@ export interface WorkoutMixDrawerProps {
   activeSteer: SessionSteer | null;
   onSelectRepertoireSource: (mode: RepertoireSourceMode) => void;
   onToggleClassicComposer: (composer: string) => void;
+  onResetClassicComposers: () => void;
+  onToggleClassicsFavoritesOnly: () => void;
   onSelectReferenceExcerpt: (excerptId: string, bowingVariant?: string) => void;
   onSelectReferenceBowing: (bowingVariant: string) => void;
   onSelectFocusMode: (mode: WorkoutFocusMode) => void;
@@ -134,6 +140,7 @@ export const WorkoutMixDrawer: React.FC<WorkoutMixDrawerProps> = ({
   profile,
   repertoireSource,
   selectedClassicComposers,
+  classicsFavoritesOnly,
   activeReferenceId,
   referenceBowingVariant,
   focusMode,
@@ -141,6 +148,8 @@ export const WorkoutMixDrawer: React.FC<WorkoutMixDrawerProps> = ({
   activeSteer,
   onSelectRepertoireSource,
   onToggleClassicComposer,
+  onResetClassicComposers,
+  onToggleClassicsFavoritesOnly,
   onSelectReferenceExcerpt,
   onSelectReferenceBowing,
   onSelectFocusMode,
@@ -151,12 +160,22 @@ export const WorkoutMixDrawer: React.FC<WorkoutMixDrawerProps> = ({
 }) => {
   if (!open) return null;
 
+  const referenceComposers = getReferenceComposers();
+  const referenceExcerpts = getReferenceExcerpts();
   const activeComfort = profile.preferences.comfortLevel ?? 'returning_flow';
-  const activeComposers =
-    selectedClassicComposers.length > 0 ? selectedClassicComposers : [...REFERENCE_COMPOSERS];
-  const filteredExcerpts = REFERENCE_EXCERPTS.filter((e) =>
-    activeComposers.includes(e.composer),
-  );
+  const favoriteIds = getBookmarkedReferenceIds(profile.bookmarks);
+  const favoriteIdSet = new Set(favoriteIds);
+  const resolved = resolveClassicCandidates({
+    selectedComposers: selectedClassicComposers,
+    favoritesOnly: classicsFavoritesOnly,
+    favoriteIds,
+    allExcerpts: referenceExcerpts,
+    allComposers: referenceComposers,
+  });
+  const activeComposers = resolved.activeComposers;
+  const filteredExcerpts = resolved.candidates;
+  const favoritesCount = resolved.favoriteExcerpts.length;
+  const isAllComposersSelected = activeComposers.length >= referenceComposers.length;
 
   return (
     <div
@@ -244,23 +263,128 @@ export const WorkoutMixDrawer: React.FC<WorkoutMixDrawerProps> = ({
         <div className="flex-1 space-y-5 overflow-y-auto px-5 py-4">
           {repertoireSource === 'classics' ? (
             <>
+              {/* Favorites Only Toggle */}
+              <section>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={classicsFavoritesOnly}
+                  onClick={onToggleClassicsFavoritesOnly}
+                  className="flex w-full items-center justify-between gap-3 rounded-xl px-3.5 py-3 text-left transition-colors"
+                  style={{
+                    backgroundColor: classicsFavoritesOnly ? 'var(--accent-soft)' : 'var(--bg-paper)',
+                    border: classicsFavoritesOnly
+                      ? '1.5px solid var(--accent-primary)'
+                      : '1px solid var(--border-subtle)',
+                  }}
+                >
+                  <div className="min-w-0">
+                    <div
+                      className="flex items-center gap-1.5 text-[13.5px] font-semibold"
+                      style={{
+                        color: classicsFavoritesOnly ? 'var(--accent-primary)' : 'var(--ink-primary)',
+                      }}
+                    >
+                      <Star
+                        className="h-4 w-4 shrink-0"
+                        fill={classicsFavoritesOnly ? 'currentColor' : 'none'}
+                        strokeWidth={2}
+                      />
+                      <span>Favorites Only</span>
+                      <span className="font-mono text-[12px] opacity-80 tabular-nums">
+                        (★ {favoritesCount})
+                      </span>
+                    </div>
+                    <p
+                      className="mt-0.5 text-[11.5px] leading-snug"
+                      style={{ color: 'var(--ink-secondary)' }}
+                    >
+                      {favoritesCount === 0
+                        ? 'Bookmark a Classics etude with ★ in the top bar first'
+                        : classicsFavoritesOnly
+                          ? resolved.fallbackReason === 'no_favorites_for_authors'
+                            ? `0 favorites match selected authors — playing from all ★ ${favoritesCount} favorites`
+                            : `AI & Shuffle strictly pick from your ★ ${resolved.matchingFavorites.length} bookmarked Classics`
+                          : 'Practice only your bookmarked Classics in AI & Shuffle modes'}
+                    </p>
+                  </div>
+                  <span
+                    aria-hidden="true"
+                    className="relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors"
+                    style={{
+                      backgroundColor: classicsFavoritesOnly
+                        ? 'var(--accent-primary)'
+                        : 'var(--border-strong)',
+                    }}
+                  >
+                    <span
+                      className="inline-block h-4 w-4 rounded-full bg-white shadow-sm transition-transform"
+                      style={{
+                        transform: classicsFavoritesOnly ? 'translateX(22px)' : 'translateX(4px)',
+                      }}
+                    />
+                  </span>
+                </button>
+
+                {classicsFavoritesOnly && resolved.fallbackReason === 'no_favorites_for_authors' && (
+                  <div
+                    className="mt-2 flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-[11.5px]"
+                    style={{
+                      backgroundColor: 'var(--bg-subtle)',
+                      color: 'var(--ink-secondary)',
+                    }}
+                  >
+                    <span>No favorites under the active authors below.</span>
+                    <button
+                      type="button"
+                      onClick={onResetClassicComposers}
+                      className="shrink-0 font-semibold underline-offset-2 hover:underline"
+                      style={{ color: 'var(--accent-primary)' }}
+                    >
+                      Show all authors
+                    </button>
+                  </div>
+                )}
+              </section>
+
               {/* Composer / Author Mix Checkboxes */}
               <section>
-                <div className="mb-2 flex items-center justify-between">
+                <div className="mb-2 flex items-center justify-between gap-2">
                   <div
                     className="text-[11px] font-semibold uppercase tracking-[0.08em]"
                     style={{ color: 'var(--ink-muted)' }}
                   >
                     Authors to Mix (Next Etude →)
                   </div>
-                  <span className="text-[11px]" style={{ color: 'var(--ink-muted)' }}>
-                    {activeComposers.length} of {REFERENCE_COMPOSERS.length} active
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <span className="text-[11px] tabular-nums" style={{ color: 'var(--ink-muted)' }}>
+                      {activeComposers.length}/{referenceComposers.length} active
+                    </span>
+                    {!isAllComposersSelected && (
+                      <button
+                        type="button"
+                        onClick={onResetClassicComposers}
+                        className="rounded-md px-2 py-0.5 text-[11px] font-semibold transition-opacity hover:opacity-85"
+                        style={{
+                          backgroundColor: 'var(--accent-soft)',
+                          color: 'var(--accent-primary)',
+                        }}
+                        title="Select all Classic authors"
+                      >
+                        All
+                      </button>
+                    )}
+                  </div>
                 </div>
-                <div className="flex flex-wrap gap-2" role="group" aria-label="Classic authors to mix">
-                  {REFERENCE_COMPOSERS.map((composer) => {
+                <div
+                  className="grid max-h-[216px] grid-cols-2 gap-1.5 overflow-y-auto pr-0.5"
+                  role="group"
+                  aria-label="Classic authors to mix"
+                >
+                  {referenceComposers.map((composer) => {
                     const checked = activeComposers.includes(composer);
-                    const count = REFERENCE_EXCERPTS.filter((e) => e.composer === composer).length;
+                    const totalCount = referenceExcerpts.filter((e) => e.composer === composer).length;
+                    const favCount = resolved.favoriteExcerpts.filter((e) => e.composer === composer).length;
                     const isLastChecked = checked && activeComposers.length <= 1;
                     return (
                       <button
@@ -275,9 +399,9 @@ export const WorkoutMixDrawer: React.FC<WorkoutMixDrawerProps> = ({
                         title={
                           isLastChecked
                             ? 'Keep at least one author selected'
-                            : `Toggle ${composer} in Classics mix`
+                            : `Toggle ${composer} in Classics mix (${totalCount} excerpts${favCount > 0 ? `, ★ ${favCount} favorited` : ''})`
                         }
-                        className="flex min-h-[38px] items-center gap-2 rounded-xl px-3 py-1.5 text-[12.5px] font-medium transition-colors"
+                        className="flex min-h-[36px] min-w-0 items-center gap-2 rounded-xl px-2.5 py-1.5 text-left text-[12px] font-medium transition-colors"
                         style={{
                           backgroundColor: checked ? 'var(--accent-soft)' : 'var(--bg-subtle)',
                           color: checked ? 'var(--accent-primary)' : 'var(--ink-secondary)',
@@ -296,9 +420,11 @@ export const WorkoutMixDrawer: React.FC<WorkoutMixDrawerProps> = ({
                         >
                           <Check className="h-3 w-3" strokeWidth={2.5} />
                         </span>
-                        <span>{composer}</span>
-                        <span className="font-mono text-[11px] opacity-70 tabular-nums">
-                          ({count})
+                        <span className="min-w-0 flex-1 truncate">{composer}</span>
+                        <span className="shrink-0 font-mono text-[10.5px] opacity-75 tabular-nums">
+                          {classicsFavoritesOnly && favoritesCount > 0
+                            ? `★${favCount}`
+                            : `(${totalCount})`}
                         </span>
                       </button>
                     );
@@ -344,7 +470,9 @@ export const WorkoutMixDrawer: React.FC<WorkoutMixDrawerProps> = ({
                     className="text-[11px] font-semibold uppercase tracking-[0.08em]"
                     style={{ color: 'var(--ink-muted)' }}
                   >
-                    Classic Master Excerpts ({filteredExcerpts.length})
+                    {resolved.usingFavoritesPool
+                      ? `Favorited Classics (${filteredExcerpts.length})`
+                      : `Classic Master Excerpts (${filteredExcerpts.length})`}
                   </div>
                   <span className="text-[11px]" style={{ color: 'var(--ink-muted)' }}>
                     Full 13&quot; page chunks
@@ -354,6 +482,7 @@ export const WorkoutMixDrawer: React.FC<WorkoutMixDrawerProps> = ({
                 <div className="space-y-2">
                   {filteredExcerpts.map((excerpt) => {
                     const isActive = activeReferenceId === excerpt.id;
+                    const isFav = favoriteIdSet.has(excerpt.id);
                     return (
                       <button
                         key={excerpt.id}
@@ -371,8 +500,15 @@ export const WorkoutMixDrawer: React.FC<WorkoutMixDrawerProps> = ({
                         }}
                       >
                         <div className="min-w-0">
-                          <div className="text-[11px] font-semibold uppercase tracking-[0.04em]" style={{ color: 'var(--accent-primary)' }}>
-                            {excerpt.composer}
+                          <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.04em]" style={{ color: 'var(--accent-primary)' }}>
+                            <span>{excerpt.composer}</span>
+                            {isFav && (
+                              <Star
+                                className="h-3 w-3 shrink-0"
+                                fill="currentColor"
+                                aria-label="Bookmarked favorite"
+                              />
+                            )}
                           </div>
                           <div className="mt-0.5 font-serif text-[16px] font-semibold leading-snug">
                             {excerpt.workTitle}

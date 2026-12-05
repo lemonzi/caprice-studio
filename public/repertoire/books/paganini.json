@@ -1,0 +1,194 @@
+{
+  "bookId": "paganini",
+  "composer": "Niccolò Paganini",
+  "collectionTitle": "24 Caprices, Op. 1",
+  "excerpts": [
+    {
+      "id": "paganini_2_opening",
+      "composer": "Niccolò Paganini",
+      "workTitle": "24 Caprices, Op. 1 — No. 2 in B Minor",
+      "sectionLabel": "String-Crossing Exposition (Bars 1–12)",
+      "barRange": "Bars 1–12",
+      "barCount": 12,
+      "targetStrings": [
+        "G",
+        "D",
+        "A",
+        "E"
+      ],
+      "skill": "shifting",
+      "keySignature": "Bm",
+      "timeSignature": {
+        "beats": 6,
+        "beatValue": 8
+      },
+      "tempoBpm": 72,
+      "tempoMarking": "Moderato",
+      "difficulty": 9,
+      "lhStrain": 4,
+      "rhStrain": 5,
+      "physicalLoad": "high",
+      "supportsBowingVariants": false,
+      "sourceAttribution": "Niccolò Paganini, 24 Caprices Op. 1 (1820, Ricordi 1836) — Mutopia Project LilyPond (Mutopia #996)",
+      "publicDomainNote": "Public Domain worldwide (published 1820; composer died 1840).",
+      "coachingCue": "Keep the upper pivot note resonant while leaping across non-adjacent strings; relax the bow wrist on wide crossings.",
+      "bars": [
+        "b/4:1 b/5:1 a#/5:1 b/5:1 a/5:1 b/5:1 g/5:1 b/5:1 f#/5:1 b/5:1 e/5:1 b/5:1",
+        "d/5:1 b/5:1 c#/5:1 b/5:1 b/4:1 b/5:1 a#/4:1 b/5:1 b/4:1 b/5:1 d/5:1 b/5:1",
+        "c#/5:1 a#/5:1 g/5:1 a#/5:1 f#/5:1 a#/5:1 e/5:1 a#/5:1 d/5:1 a#/5:1 c#/5:1 a#/5:1",
+        "b/4:1 a#/5:1 a#/4:1 a#/5:1 b/4:1 a#/5:1 c#/5:1 a#/5:1 d/5:1 a#/5:1 e/5:1 a#/5:1",
+        "d/5:1 b/5:1 f#/4:1 b/5:1 e/4:1 b/5:1 d/4:1 b/5:1 c#/4:1 b/5:1 b/3:1 b/5:1",
+        "g/4:1 d/6:1 b/4:1 d/6:1 a/4:1 d/6:1 g/4:1 d/6:1 f#/4:1 d/6:1 g/4:1 d/6:1",
+        "f#/4:1 d/6:1 b/4:1 d/6:1 g/4:1 d/6:1 f#/4:1 d/6:1 e#/4:1 d/6:1 f#/4:1 d/6:1",
+        "e#/4:1 d/6:1 d/5:1 d/6:1 c#/5:1 d/6:1 b/4:1 d/6:1 g/4:1 d/6:1 e#/4:1 d/6:1",
+        "f#/4:1 c#/6:1 a#/4:1 c#/6:1 g/4:1 c#/6:1 f#/4:1 c#/6:1 f#/4:1 c#/6:1 f#/4:1 c#/6:1",
+        "g/4:1 b/5:1 b/4:1 d/6:1 a/4:1 c#/6:1 g/4:1 b/5:1 f#/4:1 b/5:1 e#/4:1 b/5:1",
+        "f#/4:1 a#/5:1 f#/5:1 f#/5:1 e#/5:1 g#/5:1 e/5:1 a#/5:1 d/5:1 b/5:1 a#/4:1 c#/6:1",
+        "b/4:1 d/6:1 g/4:1 b/5:1 g/4:1 a/5:1 g/4:1 g/5:1 g/4:1 f#/5:1 g/4:1 e#/5:1"
+      ]
+    },
+    {
+      "id": "paganini_2_development",
+      "composer": "Niccolò Paganini",
+      "workTitle": "24 Caprices, Op. 1 — No. 2 in B Minor",
+      "sectionLabel": "F# Cadence & D-Major Episode (Bars 13–23)",
+      "barRange": "Bars 13–23",
+      "barCount": 11,
+      "targetStrings": [
+        "G",
+        "D",
+        "A",
+        "E"
+      ],
+      "skill": "shifting",
+      "keySignature": "Bm",
+      "timeSignature": {
+        "beats": 6,
+        "beatValue": 8
+      },
+      "tempoBpm": 72,
+      "tempoMarking": "Moderato",
+      "difficulty": 9,
+      "lhStrain": 4,
+      "rhStrain": 5,
+      "physicalLoad": "high",
+      "supportsBowingVariants": false,
+      "sourceAttribution": "Niccolò Paganini, 24 Caprices Op. 1 (1820, Ricordi 1836) — Mutopia Project LilyPond (Mutopia #996)",
+      "publicDomainNote": "Public Domain worldwide (published 1820; composer died 1840).",
+      "coachingCue": "Project the D-major pedal A5 cleanly over descending G and D string crossings.",
+      "fermataAt": [
+        {
+          "measure": 2,
+          "event": 0
+        }
+      ],
+      "bars": [
+        "f#/4:1 f#/5:1 f#/4:1 a#/5:1 g/4:1 e#/5:1 f#/4:1 f#/5:1 f#/4:1 a#/5:1 g/4:1 e#/5:1",
+        "f#/4:1 f#/5:1 f#/4:1 a#/5:1 f#/4:1 c#/6:1 f#/4:1 f#/6:1 f#/4:1 c#/6:1 f#/4:1 a#/5:1",
+        "f#/4+f#/5:6 R:4 R:2",
+        "d/5:1 a/5:1 g#/5:1 a/5:1 g/5:1 a/5:1 e#/5:1 a/5:1 f#/5:1 a/5:1 e/5:1 a/5:1",
+        "d/5:1 a/5:1 a/4:1 a/5:1 g/4:1 a/5:1 f#/4:1 a/5:1 e/4:1 a/5:1 d/4:1 a/5:1",
+        "c#/4:1 a/5:1 g#/5:1 a/5:1 g/5:1 a/5:1 d#/5:1 a/5:1 e/5:1 a/5:1 d/5:1 a/5:1",
+        "c#/5:1 a/5:1 g/4:1 a/5:1 f#/4:1 a/5:1 e/4:1 a/5:1 a/4:1 a/5:1 g/4:1 a/5:1",
+        "f#/4:1 d/6:1 a/5:1 d/6:1 g#/5:1 d/6:1 a/5:1 d/6:1 f#/5:1 d/6:1 d/5:1 c#/6:1",
+        "g/5:1 c#/6:1 g/5:1 b/5:1 g/4:1 b/5:1 e/4:1 b/5:1 c/4:1 b/5:1 d/5:1 b/5:1",
+        "f#/5:1 b/5:1 f#/5:1 a/5:1 f#/4:1 a/5:1 d/4:1 a/5:1 b/3:1 a/5:1 b/4:1 a/5:1",
+        "e/5:1 a/5:1 e/5:1 g/5:1 e/4:1 g/5:1 c#/4:1 g/5:1 a/3:1 g/5:1 a/4:1 g/5:1"
+      ]
+    },
+    {
+      "id": "paganini_24_theme",
+      "composer": "Niccolò Paganini",
+      "workTitle": "24 Caprices, Op. 1 — No. 24 in A Minor",
+      "sectionLabel": "Tema (16 Bars, Repeat Written Out)",
+      "barRange": "Tema (16 bars)",
+      "barCount": 16,
+      "targetStrings": [
+        "D",
+        "A",
+        "E"
+      ],
+      "skill": "bowing",
+      "keySignature": "Am",
+      "timeSignature": {
+        "beats": 2,
+        "beatValue": 4
+      },
+      "tempoBpm": 108,
+      "tempoMarking": "Tema: Quasi Presto",
+      "difficulty": 6,
+      "lhStrain": 2,
+      "rhStrain": 4,
+      "physicalLoad": "medium",
+      "supportsBowingVariants": false,
+      "sourceAttribution": "Niccolò Paganini, 24 Caprices Op. 1 (1820, Ricordi 1836) — Mutopia Project LilyPond (Mutopia #2000)",
+      "publicDomainNote": "Public Domain worldwide (published 1820; composer died 1840).",
+      "coachingCue": "Crisp off-the-string pickup into each slurred 16th turn; keep the 2/4 dance pulse light and taut.",
+      "bars": [
+        "a/4:2 R:1 a/4:1 a/4:1 c/5:1 b/4:1 a/4:1",
+        "e/5:2 R:1 e/4:1 e/4:1 g#/4:1 f#/4:1 e/4:1",
+        "a/4:2 R:1 a/4:1 a/4:1 c/5:1 b/4:1 a/4:1",
+        "e/5:4 e/4:2 R:2",
+        "a/4:2 R:1 a/4:1 a/4:1 c/5:1 b/4:1 a/4:1",
+        "e/5:2 R:1 e/4:1 e/4:1 g#/4:1 f#/4:1 e/4:1",
+        "a/4:2 R:1 a/4:1 a/4:1 c/5:1 b/4:1 a/4:1",
+        "e/5:4 e/4:2 R:2",
+        "a/5:2 R:1 a/5:1 a/5:1 bb/5:1 a/5:1 g/5:1",
+        "f/5:2 R:1 d/5:1 d/5:1 f/5:1 e/5:1 d/5:1",
+        "g/5:2 R:1 g/5:1 g/5:1 a/5:1 g/5:1 f/5:1",
+        "e/5:2 R:1 c/5:1 c/5:1 e/5:1 d/5:1 c/5:1",
+        "f/5:2 R:1 b/4:1 b/4:1 d/5:1 c/5:1 b/4:1",
+        "e/5:2 R:1 a/4:1 a/4:1 c/5:1 b/4:1 a/4:1",
+        "f/4:2 R:1 d#/5:1 e/4:1 e/5:1 d/5:1 b/4:1",
+        "a/4:4 a/3:2 R:2"
+      ]
+    },
+    {
+      "id": "paganini_24_var2",
+      "composer": "Niccolò Paganini",
+      "workTitle": "24 Caprices, Op. 1 — No. 24 in A Minor",
+      "sectionLabel": "Variation II: Chromatic Agility (16 Bars)",
+      "barRange": "Var. II (16 bars)",
+      "barCount": 16,
+      "targetStrings": [
+        "D",
+        "A",
+        "E"
+      ],
+      "skill": "agility",
+      "keySignature": "Am",
+      "timeSignature": {
+        "beats": 2,
+        "beatValue": 4
+      },
+      "tempoBpm": 96,
+      "tempoMarking": "Var. II: Quasi Presto",
+      "difficulty": 8,
+      "lhStrain": 4,
+      "rhStrain": 3,
+      "physicalLoad": "high",
+      "supportsBowingVariants": true,
+      "sourceAttribution": "Niccolò Paganini, 24 Caprices Op. 1 (1820, Ricordi 1836) — Mutopia Project LilyPond (Mutopia #2000)",
+      "publicDomainNote": "Public Domain worldwide (published 1820; composer died 1840).",
+      "coachingCue": "Keep half-step chromatic lower-neighbor oscillations light and even; avoid pressing the left thumb.",
+      "bars": [
+        "a/4:1 g#/4:1 a/4:1 g#/4:1 a/4:1 b/4:1 c/5:1 d/5:1",
+        "e/5:1 d#/5:1 e/5:1 d#/5:1 e/5:1 d/5:1 c/5:1 b/4:1",
+        "a/4:1 g#/4:1 a/4:1 g#/4:1 a/4:1 b/4:1 c/5:1 d/5:1",
+        "e/5:1 d#/5:1 e/5:1 d#/5:1 e/5:2 e/4:2",
+        "a/4:1 g#/4:1 a/4:1 g#/4:1 a/4:1 b/4:1 c/5:1 d/5:1",
+        "e/5:1 d#/5:1 e/5:1 d#/5:1 e/5:1 d/5:1 c/5:1 b/4:1",
+        "a/4:1 g#/4:1 a/4:1 g#/4:1 a/4:1 b/4:1 c/5:1 d/5:1",
+        "e/5:1 d#/5:1 e/5:1 d#/5:1 e/5:2 e/4:2",
+        "a/5:1 g#/5:1 a/5:1 g#/5:1 a/5:1 g/5:1 f/5:1 e/5:1",
+        "d/5:1 c#/5:1 d/5:1 c#/5:1 d/5:1 e/5:1 f/5:1 d/5:1",
+        "g/5:1 f#/5:1 g/5:1 f#/5:1 g/5:1 f/5:1 e/5:1 d/5:1",
+        "c/5:1 b/4:1 c/5:1 b/4:1 c/5:1 d/5:1 e/5:1 c/5:1",
+        "f/5:1 e/5:1 f/5:1 e/5:1 f/5:1 d/5:1 c/5:1 b/4:1",
+        "e/5:1 d#/5:1 e/5:1 d#/5:1 e/5:1 c/5:1 b/4:1 a/4:1",
+        "b/4:1 a#/4:1 b/4:1 a#/4:1 b/4:1 f/5:1 e/5:1 g#/4:1",
+        "a/4:1 g#/4:1 a/4:1 g#/4:1 a/4:2 R:2"
+      ]
+    }
+  ]
+}

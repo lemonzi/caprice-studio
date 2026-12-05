@@ -35,9 +35,15 @@ import {
 } from '../journal';
 import {
   callLlmJson,
+  clearAgyPrefetch,
+  computeSteerKey,
   fetchAvailableModels,
   generateLlmEtude,
+  isLlmReady,
+  pickClassicWithGemini,
+  probeAgyHarness,
   testLlmConnection,
+  warmAgyPrefetch,
 } from '../llmClient';
 import { executeSemanticSteer, parseSemanticSteerResponse } from '../steer';
 import {
@@ -1117,3 +1123,554 @@ describe('adaptive.ts — computePageFitMeasureCount & full 13" page density', (
     expect(forcedPlan.barCount).toBe(8);
   });
 });
+
+/* ============================================================================
+ * 7. AGY Harness Mode (Zero API Key) Persistence, Sanitization & Bridge Tests
+ * ========================================================================== */
+
+describe('AGY Harness Mode (Zero API Key) — persistence, sanitization & bridge routing', () => {
+  const originalFetch = globalThis.fetch;
+
+  beforeEach(() => {
+    installMockLocalStorage();
+  });
+
+  afterEach(() => {
+    globalThis.fetch = originalFetch;
+    vi.restoreAllMocks();
+  });
+
+  it('persists provider: agy_harness cleanly, strips apiKey, and enables zero-key readiness', () => {
+    const geminiDefault = createDefaultLlmConfig();
+    expect(geminiDefault.provider).toBe('gemini');
+    expect(isLlmReady(geminiDefault)).toBe(false);
+
+    const agyCfg: LlmProviderConfig = {
+      ...geminiDefault,
+      provider: 'agy_harness',
+      enabled: true,
+      apiKey: 'should-never-persist',
+    };
+    saveLlmConfig(agyCfg);
+
+    const rawSaved = localStorage.getItem(LLM_CONFIG_STORAGE_KEY) ?? '';
+    expect(rawSaved).toContain('"provider":"agy_harness"');
+    expect(rawSaved).not.toContain('should-never-persist');
+    expect(Object.prototype.hasOwnProperty.call(JSON.parse(rawSaved), 'apiKey')).toBe(false);
+
+    const loaded = loadLlmConfig();
+    expect(loaded.provider).toBe('agy_harness');
+    expect(loaded.enabled).toBe(true);
+    expect(loaded.apiKey).toBe('');
+    expect(isLlmReady(loaded)).toBe(true);
+
+    // Invalid providers still sanitize back to gemini
+    localStorage.setItem(
+      LLM_CONFIG_STORAGE_KEY,
+      JSON.stringify({ provider: 'unknown_provider', enabled: true, apiKey: 'leak' }),
+    );
+    const sanitized = loadLlmConfig();
+    expect(sanitized.provider).toBe('gemini');
+    expect(sanitized.enabled).toBe(false);
+    expect(sanitized.apiKey).toBe('');
+    expect(isLlmReady(sanitized)).toBe(false);
+  });
+
+  it('probes ./__agy/health accurately (true when bridge is live, false on 404/network error)', async () => {
+    globalThis.fetch = vi.fn(async (input: RequestInfo | URL) => {
+      if (String(input) === './__agy/health') {
+        return new Response(JSON.stringify({ ok: true, mode: 'agy-harness' }), { status: 200 });
+      }
+      return new Response('Not Found', { status: 404 });
+    }) as unknown as typeof fetch;
+
+    expect(await probeAgyHarness(1500)).toBe(true);
+
+    globalThis.fetch = vi.fn(async () => new Response('Not Found', { status: 404 })) as unknown as typeof fetch;
+    expect(await probeAgyHarness(1500)).toBe(false);
+
+    globalThis.fetch = vi.fn(async () => {
+      throw new Error('Network error');
+    }) as unknown as typeof fetch;
+    expect(await probeAgyHarness(1500)).toBe(false);
+  });
+
+  it('routes generateLlmEtude, pickClassicWithGemini, and executeSemanticSteer through ./__agy/request + polling with zero API key', async () => {
+    const profile = createDefaultProfile('solid_returning');
+    const session = createInitialSession();
+    const agyConfig: LlmProviderConfig = {
+      ...createDefaultLlmConfig(),
+      provider: 'agy_harness',
+      enabled: true,
+      apiKey: '',
+    };
+
+    const requests: Array<{ kind: string; id: string }> = [];
+    const pollCounts = new Map<string, number>();
+
+    globalThis.fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      if (url === './__agy/request') {
+        const body = JSON.parse(String(init?.body)) as { kind: string };
+        const id = `req_${requests.length + 1}`;
+        requests.push({ kind: body.kind, id });
+        return new Response(JSON.stringify({ id, status: 'pending' }), { status: 200 });
+      }
+      if (url.startsWith('./__agy/response/')) {
+        const id = url.slice('./__agy/response/'.length);
+        const seen = (pollCounts.get(id) ?? 0) + 1;
+        pollCounts.set(id, seen);
+        if (seen === 1) {
+          return new Response(JSON.stringify({ status: 'pending' }), { status: 202 });
+        }
+        const entry = requests.find((r) => r.id === id);
+        if (entry?.kind === 'compose_etude') {
+          return new Response(
+            JSON.stringify({
+              title: 'Lyrical Study in G Major',
+              style: 'kreutzer',
+              skillId: 'bowing',
+              difficulty: 5.0,
+              keySignature: 'G',
+              timeSignature: { beats: 4, beatValue: 4 },
+              tempoBpm: 92,
+              tempoMarking: 'Moderato',
+              coachingNote: 'Draw a supple whole bow with relaxed right wrist.',
+              measures: [
+                {
+                  harmony: 'I',
+                  events: [
+                    { duration: 'h', pitches: [{ vexKey: 'g/4', string: 'D', finger: 3 }], bowing: 'down' },
+                    { duration: 'h', pitches: [{ vexKey: 'b/4', string: 'A', finger: 1 }], bowing: 'up' },
+                  ],
+                },
+                {
+                  harmony: 'V7',
+                  events: [
+                    { duration: 'h', pitches: [{ vexKey: 'a/4', string: 'A', finger: 0 }], bowing: 'down' },
+                    { duration: 'h', pitches: [{ vexKey: 'g/4', string: 'D', finger: 3 }], bowing: 'up' },
+                  ],
+                },
+              ],
+              slurs: [],
+              hairpins: [],
+            }),
+            { status: 200 },
+          );
+        }
+        if (entry?.kind === 'pick_classic') {
+          return new Response(
+            JSON.stringify({
+              excerptId: 'kreutzer_02',
+              bowingVariant: 'slur_2_2',
+              coachingReply: 'Try Kreutzer #2 with smooth 2+2 slurs.',
+            }),
+            { status: 200 },
+          );
+        }
+        if (entry?.kind === 'semantic_steer') {
+          return new Response(
+            JSON.stringify({
+              transcript: 'Gentle bow arm warm-up',
+              coachingReply: 'Easing into a relaxed bow-focused warm-up.',
+              sessionSteer: {
+                physicalState: 'warming_up',
+                avoidSkills: [],
+                preferSkills: ['bowing'],
+                preferredArchetypes: [],
+                difficultyDelta: -0.5,
+                techniqueHints: ['detache'],
+                remainingEtudes: 2,
+                summaryLabel: 'Warm-Up · Bowing',
+              },
+              inferredFrictionTags: [],
+              commands: [],
+              shouldAdvance: true,
+            }),
+            { status: 200 },
+          );
+        }
+      }
+      return new Response('Not Found', { status: 404 });
+    }) as unknown as typeof fetch;
+
+    // 1. Compose Etude with zero API key
+    const plan = selectNextWorkoutPlan(profile, session, { skillId: 'bowing', seed: 11 });
+    const etude = await generateLlmEtude(plan, profile, agyConfig);
+    expect(etude.source).toBe('llm');
+    expect(etude.llmMeta?.provider).toBe('agy_harness');
+    expect(etude.measures).toHaveLength(2);
+
+    // 2. Pick Classic with zero API key
+    const picked = await pickClassicWithGemini(
+      [
+        {
+          id: 'kreutzer_02',
+          composer: 'Rodolphe Kreutzer',
+          workTitle: 'Etude No. 2 in C Major',
+          sectionLabel: 'mm. 1-16',
+          keySignature: 'C',
+          skill: 'bowing',
+          difficulty: 5,
+          targetStrings: ['G', 'D', 'A', 'E'],
+          supportsBowingVariants: true,
+          barCount: 16,
+          filePath: 'books/kreutzer.json',
+        } as unknown as import('../referenceLibrary').ReferenceExcerptMeta,
+      ],
+      [],
+      '',
+      null,
+      agyConfig,
+    );
+    expect(picked.excerptId).toBe('kreutzer_02');
+    expect(picked.bowingVariant).toBe('slur_2_2');
+
+    // 3. Semantic Steer with zero API key
+    const steer = await executeSemanticSteer(
+      { kind: 'text', transcript: 'Gentle bow arm warm-up' },
+      { currentEtude: etude, activeSteer: null, profile },
+      agyConfig,
+      session,
+    );
+    expect(steer.status).toBe('applied');
+    expect(steer.sessionSteer?.physicalState).toBe('warming_up');
+    expect(requests.map((r) => r.kind)).toEqual(['compose_etude', 'pick_classic', 'semantic_steer']);
+  });
+
+  it('returns immediately on instant AGY prefetch status:"ready" hit without polling and sends steerKey', async () => {
+    const profile = createDefaultProfile('solid_returning');
+    const session = createInitialSession();
+    const agyConfig: LlmProviderConfig = {
+      ...createDefaultLlmConfig(),
+      provider: 'agy_harness',
+      enabled: true,
+      apiKey: '',
+    };
+    const steerKey = computeSteerKey({
+      repertoireSource: 'studio',
+      focusMode: session.focusMode,
+      physicalState: session.physicalState,
+      comfortLevel: profile.preferences.comfortLevel,
+      activeSteer: session.activeSteer,
+    });
+    expect(steerKey).toMatch(/^studio_auto_mix_[0-9a-f]{8}$/);
+
+    // Steer key changes deterministically when mode, steer, or filters change
+    const classicsKey = computeSteerKey({
+      repertoireSource: 'classics',
+      selectedClassicComposers: ['Rodolphe Kreutzer'],
+      classicsFavoritesOnly: true,
+    });
+    expect(classicsKey).not.toBe(steerKey);
+
+    const calledUrls: string[] = [];
+    let receivedSteerKey: string | undefined;
+
+    globalThis.fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      calledUrls.push(url);
+      if (url === './__agy/request') {
+        const body = JSON.parse(String(init?.body)) as { kind: string; steerKey?: string };
+        receivedSteerKey = body.steerKey;
+        return new Response(
+          JSON.stringify({
+            id: 'req_instant_1',
+            status: 'ready',
+            buffered: 2,
+            target: 3,
+            response: {
+              title: 'Instant Prefetched Study in D Major',
+              style: 'kreutzer',
+              skillId: 'bowing',
+              difficulty: 5.0,
+              keySignature: 'D',
+              timeSignature: { beats: 4, beatValue: 4 },
+              tempoBpm: 96,
+              tempoMarking: 'Allegretto',
+              coachingNote: 'Keep the bow hair flat and supple across string crossings.',
+              measures: [
+                {
+                  harmony: 'I',
+                  events: [
+                    { duration: 'h', pitches: [{ vexKey: 'd/4', string: 'D', finger: 0 }], bowing: 'down' },
+                    { duration: 'h', pitches: [{ vexKey: 'f#/4', string: 'D', finger: 2 }], bowing: 'up' },
+                  ],
+                },
+                {
+                  harmony: 'V7',
+                  events: [
+                    { duration: 'h', pitches: [{ vexKey: 'a/4', string: 'A', finger: 0 }], bowing: 'down' },
+                    { duration: 'h', pitches: [{ vexKey: 'd/4', string: 'D', finger: 0 }], bowing: 'up' },
+                  ],
+                },
+              ],
+              slurs: [],
+              hairpins: [],
+            },
+          }),
+          { status: 200 },
+        );
+      }
+      return new Response('Unexpected poll', { status: 500 });
+    }) as unknown as typeof fetch;
+
+    const plan = selectNextWorkoutPlan(profile, session, { skillId: 'bowing', seed: 42 });
+    const etude = await generateLlmEtude(
+      plan,
+      profile,
+      agyConfig,
+      undefined,
+      session,
+      '',
+      undefined,
+      steerKey,
+    );
+
+    expect(receivedSteerKey).toBe(steerKey);
+    expect(calledUrls).toEqual(['./__agy/request']);
+    expect(etude.title).toBe('Instant Prefetched Study in D Major');
+    expect(etude.source).toBe('llm');
+    expect(etude.measures).toHaveLength(2);
+  });
+
+  it('clearAgyPrefetch posts to ./__agy/prefetch/clear in agy_harness mode and is a no-op for Gemini BYOK', async () => {
+    const fetchSpy = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) =>
+      new Response(JSON.stringify({ ok: true, cleared: 3, kept: 0, target: 3 }), { status: 200 }),
+    );
+    globalThis.fetch = fetchSpy as unknown as typeof fetch;
+
+    // No-op in Gemini BYOK mode
+    await clearAgyPrefetch('studio_auto_12345678', {
+      ...createDefaultLlmConfig(),
+      provider: 'gemini',
+      enabled: true,
+      apiKey: 'AIza-test',
+    });
+    expect(fetchSpy).not.toHaveBeenCalled();
+
+    // Calls bridge in AGY Harness mode
+    await clearAgyPrefetch('studio_auto_12345678', {
+      ...createDefaultLlmConfig(),
+      provider: 'agy_harness',
+      enabled: true,
+      apiKey: '',
+    });
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    expect(String(fetchSpy.mock.calls[0][0])).toBe('./__agy/prefetch/clear');
+    expect(JSON.parse(String(fetchSpy.mock.calls[0][1]?.body))).toEqual({
+      keepSteerKey: 'studio_auto_12345678',
+    });
+  });
+
+  it('warmAgyPrefetch is a no-op outside agy_harness and posts to ./__agy/prefetch/warm in agy_harness mode', async () => {
+    const fetchSpy = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) =>
+      new Response(JSON.stringify({ ok: true, buffered: 0, target: 3, queued: true }), {
+        status: 200,
+      }),
+    );
+    globalThis.fetch = fetchSpy as unknown as typeof fetch;
+
+    // No-op in Gemini BYOK mode
+    const skippedGemini = await warmAgyPrefetch(
+      'compose_etude',
+      'studio_auto_12345678',
+      { plan: { skillId: 'bowing' } },
+      { ...createDefaultLlmConfig(), provider: 'gemini', enabled: true, apiKey: 'AIza-test' },
+    );
+    expect(skippedGemini).toBeNull();
+    expect(fetchSpy).not.toHaveBeenCalled();
+
+    // No-op when config is null
+    expect(await warmAgyPrefetch('pick_classic', 'classics_auto_12345678', {}, null)).toBeNull();
+    expect(fetchSpy).not.toHaveBeenCalled();
+
+    // Calls ./__agy/prefetch/warm in AGY Harness mode
+    const warmed = await warmAgyPrefetch(
+      'pick_classic',
+      'classics_auto_12345678',
+      { candidates: [{ id: 'kreutzer_02' }] },
+      { ...createDefaultLlmConfig(), provider: 'agy_harness', enabled: true, apiKey: '' },
+      3,
+    );
+    expect(warmed).toEqual({ ok: true, buffered: 0, target: 3, queued: true });
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    expect(String(fetchSpy.mock.calls[0][0])).toBe('./__agy/prefetch/warm');
+    expect(JSON.parse(String(fetchSpy.mock.calls[0][1]?.body))).toEqual({
+      kind: 'pick_classic',
+      steerKey: 'classics_auto_12345678',
+      target: 3,
+      payload: { candidates: [{ id: 'kreutzer_02' }] },
+    });
+  });
+
+  it('computeSteerKey isolates studio vs classics and keeps studio key stable when classic-only filters change', () => {
+    const studioAll = computeSteerKey({
+      repertoireSource: 'studio',
+      focusMode: 'auto_mix',
+      physicalState: 'fresh',
+      selectedClassicComposers: ['Rodolphe Kreutzer'],
+      classicsFavoritesOnly: false,
+    });
+    const studioFiltered = computeSteerKey({
+      repertoireSource: 'studio',
+      focusMode: 'auto_mix',
+      physicalState: 'fresh',
+      selectedClassicComposers: ['Enrico Polo'],
+      classicsFavoritesOnly: true,
+    });
+    const classicAll = computeSteerKey({
+      repertoireSource: 'classics',
+      focusMode: 'auto_mix',
+      physicalState: 'fresh',
+      selectedClassicComposers: ['Rodolphe Kreutzer'],
+      classicsFavoritesOnly: false,
+    });
+    const classicFavs = computeSteerKey({
+      repertoireSource: 'classics',
+      focusMode: 'auto_mix',
+      physicalState: 'fresh',
+      selectedClassicComposers: ['Rodolphe Kreutzer'],
+      classicsFavoritesOnly: true,
+    });
+
+    expect(studioAll).toBe(studioFiltered);
+    expect(studioAll).not.toBe(classicAll);
+    expect(classicAll).not.toBe(classicFavs);
+  });
+
+  it('clearAgyPrefetch supports keepSteerKeys array and preserves (kind, steerKey) isolation across studio & classics requests', async () => {
+    const profile = createDefaultProfile('solid_returning');
+    const session = createInitialSession();
+    const agyConfig: LlmProviderConfig = {
+      ...createDefaultLlmConfig(),
+      provider: 'agy_harness',
+      enabled: true,
+      apiKey: '',
+    };
+
+    const studioKey = computeSteerKey({ repertoireSource: 'studio', focusMode: session.focusMode });
+    const classicKey = computeSteerKey({ repertoireSource: 'classics', focusMode: session.focusMode });
+
+    const seenClearBodies: unknown[] = [];
+    const seenRequestPairs: Array<{ kind: string; steerKey?: string }> = [];
+
+    globalThis.fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      const body = init?.body ? (JSON.parse(String(init.body)) as Record<string, unknown>) : {};
+      if (url === './__agy/prefetch/clear') {
+        seenClearBodies.push(body);
+        return new Response(JSON.stringify({ ok: true, cleared: 1, kept: 4, target: 3 }), {
+          status: 200,
+        });
+      }
+      if (url === './__agy/request') {
+        const kind = String(body.kind);
+        const steerKey = typeof body.steerKey === 'string' ? body.steerKey : undefined;
+        seenRequestPairs.push({ kind, steerKey });
+        if (kind === 'pick_classic') {
+          return new Response(
+            JSON.stringify({
+              id: 'instant_classic_1',
+              status: 'ready',
+              buffered: 2,
+              target: 3,
+              response: {
+                excerptId: 'kreutzer_02',
+                bowingVariant: 'slur_2_2',
+                coachingReply: 'Instant prefetched Kreutzer #2.',
+              },
+            }),
+            { status: 200 },
+          );
+        }
+        return new Response(
+          JSON.stringify({
+            id: 'instant_studio_1',
+            status: 'ready',
+            buffered: 2,
+            target: 3,
+            response: {
+              title: 'Instant Prefetched Studio Study',
+              style: 'kreutzer',
+              skillId: 'bowing',
+              difficulty: 5.0,
+              keySignature: 'G',
+              timeSignature: { beats: 4, beatValue: 4 },
+              tempoBpm: 92,
+              tempoMarking: 'Moderato',
+              coachingNote: 'Smooth bow distribution.',
+              measures: [
+                {
+                  harmony: 'I',
+                  events: [
+                    { duration: 'h', pitches: [{ vexKey: 'g/4', string: 'D', finger: 3 }], bowing: 'down' },
+                    { duration: 'h', pitches: [{ vexKey: 'b/4', string: 'A', finger: 1 }], bowing: 'up' },
+                  ],
+                },
+                {
+                  harmony: 'V7',
+                  events: [
+                    { duration: 'h', pitches: [{ vexKey: 'a/4', string: 'A', finger: 0 }], bowing: 'down' },
+                    { duration: 'h', pitches: [{ vexKey: 'g/4', string: 'D', finger: 3 }], bowing: 'up' },
+                  ],
+                },
+              ],
+              slurs: [],
+              hairpins: [],
+            },
+          }),
+          { status: 200 },
+        );
+      }
+      return new Response('Not Found', { status: 404 });
+    }) as unknown as typeof fetch;
+
+    await clearAgyPrefetch([studioKey, classicKey], agyConfig);
+    expect(seenClearBodies).toEqual([{ keepSteerKeys: [studioKey, classicKey] }]);
+
+    const classicPick = await pickClassicWithGemini(
+      [
+        {
+          id: 'kreutzer_02',
+          composer: 'Rodolphe Kreutzer',
+          workTitle: 'Etude No. 2 in C Major',
+          sectionLabel: 'mm. 1-16',
+          keySignature: 'C',
+          skill: 'bowing',
+          difficulty: 5,
+          targetStrings: ['G', 'D', 'A', 'E'],
+          supportsBowingVariants: true,
+          barCount: 16,
+          filePath: 'books/kreutzer.json',
+        } as unknown as import('../referenceLibrary').ReferenceExcerptMeta,
+      ],
+      [],
+      '',
+      null,
+      agyConfig,
+      { steerKey: classicKey },
+    );
+    expect(classicPick.excerptId).toBe('kreutzer_02');
+
+    const plan = selectNextWorkoutPlan(profile, session, { skillId: 'bowing', seed: 7 });
+    const studioEtude = await generateLlmEtude(
+      plan,
+      profile,
+      agyConfig,
+      undefined,
+      session,
+      '',
+      undefined,
+      studioKey,
+    );
+    expect(studioEtude.title).toBe('Instant Prefetched Studio Study');
+    expect(seenRequestPairs).toEqual([
+      { kind: 'pick_classic', steerKey: classicKey },
+      { kind: 'compose_etude', steerKey: studioKey },
+    ]);
+  });
+});
+
+
+

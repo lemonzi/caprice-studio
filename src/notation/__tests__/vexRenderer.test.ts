@@ -739,10 +739,10 @@ describe('renderEtudeSvg VexFlow 4.2.5 SVG engraving', () => {
           harmony: 'i',
           events: [
             { index: 0, pitches: [makePitch('g/4', 67, 'D', 3)], duration: 'q', bowing: 'down' },
-            { index: 1, pitches: [makePitch('f/4', 65, 'D', 2)], duration: '8' },
+            { index: 1, pitches: [makePitch('f/4', 65, 'D', 2)], duration: '8', position: 3 },
             { index: 2, pitches: [makePitch('g/4', 67, 'D', 3)], duration: '8' },
             { index: 3, pitches: [makePitch('bb/4', 70, 'A', 1)], duration: 'q' },
-            { index: 4, pitches: [makePitch('a/4', 69, 'A', 0)], duration: '8' },
+            { index: 4, pitches: [makePitch('a/4', 69, 'A', 0)], duration: '8', position: 1 },
             { index: 5, pitches: [makePitch('f/4', 65, 'D', 2)], duration: '8' },
           ],
         },
@@ -1028,6 +1028,7 @@ describe('renderEtudeSvg VexFlow 4.2.5 SVG engraving', () => {
       duration: '16',
       articulation: 'spiccato',
       bowing: eIdx === 0 ? 'down' : undefined,
+      ...(eIdx % 4 === 0 ? { position: 3 } : eIdx % 4 === 1 ? { position: 1 } : {}),
     }));
 
     const etude = makeStandardEtude({

@@ -43,19 +43,29 @@ import {
   serializePracticeNotesMd,
 } from './engine/journal';
 import {
+  buildComposeEtudeAgyPayload,
+  buildPickClassicAgyPayload,
+  clearAgyPrefetch,
+  computeSteerKey,
   fetchAvailableModels,
   GEMINI_DEFAULT_MODEL,
   generateLlmEtude,
-  isLlmConfigured,
+  isLlmReady,
   pickClassicWithGemini,
+  PREFETCH_TARGET,
+  probeAgyHarness,
   testLlmConnection,
+  warmAgyPrefetch,
 } from './engine/llmClient';
 import {
-  REFERENCE_COMPOSERS,
-  REFERENCE_EXCERPTS,
-  getReferenceEtude,
+  getBookmarkedReferenceIds,
+  getReferenceComposers,
+  getReferenceExcerpts,
+  initReferenceLibrary,
   isReferenceEtude,
-  selectRandomReferenceEtude,
+  loadReferenceEtude,
+  resolveClassicCandidates,
+  selectRandomReferenceEtudeAsync,
 } from './engine/referenceLibrary';
 import { executeSemanticSteer } from './engine/steer';
 import {
@@ -68,6 +78,7 @@ import {
   saveProfile,
   toggleBookmark,
 } from './engine/storage';
+import { validateAndRepairEtude } from './engine/validator';
 import { useVoiceSteer } from './hooks/useVoiceSteer';
 import type {
   ComfortLevel,
@@ -106,6 +117,30 @@ interface SteerUndoSnapshot {
   sessionEtudes: Etude[];
 }
 
+type PrefetchBackendKind = 'offline' | 'gemini' | 'agy_harness';
+
+interface PrefetchedStudioEntry {
+  steerKey: string;
+  provider: PrefetchBackendKind;
+  etude: Etude;
+}
+
+interface PrefetchedClassicEntry {
+  steerKey: string;
+  provider: PrefetchBackendKind;
+  etude: Etude;
+  coachingReply?: string;
+  excerptId: string;
+  bowingVariant?: string;
+}
+
+const GEMINI_BYOK_PREFETCH_TARGET = 2;
+
+function getPrefetchBackendKind(config: LlmProviderConfig): PrefetchBackendKind {
+  if (!isLlmReady(config)) return 'offline';
+  return config.provider === 'agy_harness' ? 'agy_harness' : 'gemini';
+}
+
 function getRequestViewport(preferences: PlayerPreferences): GenerationRequest['viewport'] {
   if (typeof window === 'undefined') {
     return {
@@ -123,26 +158,20 @@ function getRequestViewport(preferences: PlayerPreferences): GenerationRequest['
   };
 }
 
-function buildOpeningEtude(initialProfile: PlayerProfile): Etude {
-  return selectRandomReferenceEtude(
-    [],
-    initialProfile.preferences.selectedClassicComposers,
-  );
-}
-
 export default function App() {
   const [profile, setProfile] = useState<PlayerProfile>(() => loadProfile());
   const [llmConfig, setLlmConfig] = useState<LlmProviderConfig>(() => loadLlmConfig());
   const [practiceNotes, setPracticeNotes] = useState<PracticeNotes>(() => loadPracticeNotes());
   const [session, setSession] = useState<SessionState>(() => createInitialSession());
 
-  const [sessionEtudes, setSessionEtudes] = useState<Etude[]>(() => [
-    buildOpeningEtude(profile),
-  ]);
+  const [sessionEtudes, setSessionEtudes] = useState<Etude[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [referenceBowingVariant, setReferenceBowingVariant] = useState('detache');
+  const [, setRepertoireCatalogTick] = useState(0);
+  const [repertoireError, setRepertoireError] = useState<string | null>(null);
   const recentReferenceIdsRef = useRef<string[]>([]);
   const connectReasonRef = useRef<'voice' | 'stage'>('stage');
+  const catalogReadyRef = useRef(false);
 
   // UI Overlays & Drawers
   const [standMode, setStandMode] = useState(false);
@@ -155,6 +184,7 @@ export default function App() {
   const [connectAiModalOpen, setConnectAiModalOpen] = useState(false);
 
   // Async AI & Steer States
+  const [agyHarnessAvailable, setAgyHarnessAvailable] = useState(false);
   const [isComposingAi, setIsComposingAi] = useState(false);
   const [composingStatusText, setComposingStatusText] = useState<string | undefined>(undefined);
   const [studioError, setStudioError] = useState<string | null>(null);
@@ -169,7 +199,19 @@ export default function App() {
   const sessionStartedMsRef = useRef<number>(Date.now());
   const [sessionElapsedMinutes, setSessionElapsedMinutes] = useState(0);
   const composeTokenRef = useRef(0);
+  const composeAbortRef = useRef<AbortController | null>(null);
   const steerUndoRef = useRef<SteerUndoSnapshot | null>(null);
+
+  // Dual independent prefetch queues: Next Studio + Next Classic (always pre-computed eagerly)
+  const studioPrefetchQueueRef = useRef<PrefetchedStudioEntry[]>([]);
+  const studioPrefetchInFlightRef = useRef(0);
+  const studioPrefetchAbortRef = useRef<AbortController | null>(null);
+  const studioSteerKeyRef = useRef('');
+
+  const classicPrefetchQueueRef = useRef<PrefetchedClassicEntry[]>([]);
+  const classicPrefetchInFlightRef = useRef(0);
+  const classicPrefetchAbortRef = useRef<AbortController | null>(null);
+  const classicSteerKeyRef = useRef('');
 
   // Latest state refs for async callbacks
   const profileRef = useRef(profile);
@@ -178,6 +220,7 @@ export default function App() {
   const practiceNotesRef = useRef(practiceNotes);
   const sessionEtudesRef = useRef(sessionEtudes);
   const currentIndexRef = useRef(currentIndex);
+  const referenceBowingVariantRef = useRef(referenceBowingVariant);
 
   useEffect(() => {
     profileRef.current = profile;
@@ -204,6 +247,10 @@ export default function App() {
   useEffect(() => {
     currentIndexRef.current = currentIndex;
   }, [currentIndex]);
+
+  useEffect(() => {
+    referenceBowingVariantRef.current = referenceBowingVariant;
+  }, [referenceBowingVariant]);
 
   // Sync reading theme on <html> and <meta name="theme-color">
   useEffect(() => {
@@ -243,13 +290,552 @@ export default function App() {
     return () => window.clearTimeout(timer);
   }, [statusToast]);
 
-  const currentEtude = sessionEtudes[currentIndex] ?? sessionEtudes[0];
+  const getModeSteerKey = useCallback(
+    (
+      mode: RepertoireSourceMode,
+      targetProfile: PlayerProfile = profileRef.current,
+      targetSession: SessionState = sessionRef.current,
+    ) =>
+      computeSteerKey({
+        repertoireSource: mode,
+        activeSteer: targetSession.activeSteer,
+        focusMode: targetSession.focusMode,
+        physicalState: targetSession.physicalState,
+        comfortLevel: targetProfile.preferences.comfortLevel,
+        selectedClassicComposers: targetProfile.preferences.selectedClassicComposers,
+        classicsFavoritesOnly: Boolean(targetProfile.preferences.classicsFavoritesOnly),
+      }),
+    [],
+  );
+
+  const topUpClassicPrefetch = useCallback(
+    (
+      targetProfile: PlayerProfile = profileRef.current,
+      targetSession: SessionState = sessionRef.current,
+      targetConfig: LlmProviderConfig = llmConfigRef.current,
+    ) => {
+      if (!catalogReadyRef.current) return;
+      const allExcerpts = getReferenceExcerpts();
+      if (allExcerpts.length === 0) return;
+
+      const classicSteerKey = getModeSteerKey('classics', targetProfile, targetSession);
+      const backend = getPrefetchBackendKind(targetConfig);
+      classicSteerKeyRef.current = classicSteerKey;
+      classicPrefetchQueueRef.current = classicPrefetchQueueRef.current.filter(
+        (e) => e.steerKey === classicSteerKey && e.provider === backend,
+      );
+
+      const allComposers = getReferenceComposers();
+      const favoriteIds = getBookmarkedReferenceIds(targetProfile.bookmarks);
+      const resolved = resolveClassicCandidates({
+        selectedComposers: targetProfile.preferences.selectedClassicComposers,
+        favoritesOnly: Boolean(targetProfile.preferences.classicsFavoritesOnly),
+        favoriteIds,
+        allExcerpts,
+        allComposers,
+      });
+      const activeCandidates = resolved.candidates;
+      if (activeCandidates.length === 0) return;
+
+      const allowedComposers = resolved.activeComposers;
+      const allowedFavoriteIds = resolved.usingFavoritesPool
+        ? activeCandidates.map((c) => c.id)
+        : undefined;
+      const currentEtudeId = sessionEtudesRef.current[currentIndexRef.current]?.id;
+      const queuedIds = classicPrefetchQueueRef.current.map((e) => e.excerptId);
+      const recentPlusQueued = [...recentReferenceIdsRef.current, ...queuedIds];
+      const lastQueuedOrCurrentId =
+        queuedIds[queuedIds.length - 1] ?? currentEtudeId;
+
+      if (backend === 'agy_harness') {
+        const { payload } = buildPickClassicAgyPayload(
+          activeCandidates,
+          recentPlusQueued,
+          practiceNotesRef.current,
+          targetSession.activeSteer,
+          {
+            favoritesOnly: resolved.usingFavoritesPool,
+            excludeId: lastQueuedOrCurrentId,
+          },
+        );
+        void warmAgyPrefetch('pick_classic', classicSteerKey, payload, targetConfig, PREFETCH_TARGET).then(
+          (warm) => {
+            if (!warm || warm.buffered <= 0) return;
+            if (classicSteerKeyRef.current !== classicSteerKey) return;
+            if (getPrefetchBackendKind(llmConfigRef.current) !== 'agy_harness') return;
+            if (classicPrefetchQueueRef.current.length > 0 || classicPrefetchInFlightRef.current > 0) {
+              return;
+            }
+            const controller = new AbortController();
+            classicPrefetchAbortRef.current = controller;
+            classicPrefetchInFlightRef.current += 1;
+            void pickClassicWithGemini(
+              activeCandidates,
+              recentPlusQueued,
+              practiceNotesRef.current,
+              targetSession.activeSteer,
+              targetConfig,
+              {
+                favoritesOnly: resolved.usingFavoritesPool,
+                excludeId: currentEtudeId,
+                signal: controller.signal,
+                steerKey: classicSteerKey,
+              },
+            )
+              .then(async (picked) => {
+                if (controller.signal.aborted) return;
+                if (classicSteerKeyRef.current !== classicSteerKey) return;
+                const variant = picked.bowingVariant ?? referenceBowingVariantRef.current;
+                const loaded = await loadReferenceEtude(picked.excerptId, variant);
+                if (controller.signal.aborted) return;
+                if (classicSteerKeyRef.current !== classicSteerKey) return;
+                if (classicPrefetchQueueRef.current.length < PREFETCH_TARGET) {
+                  classicPrefetchQueueRef.current = [
+                    ...classicPrefetchQueueRef.current,
+                    {
+                      steerKey: classicSteerKey,
+                      provider: 'agy_harness',
+                      etude: loaded,
+                      coachingReply: picked.coachingReply,
+                      excerptId: picked.excerptId,
+                      bowingVariant: picked.bowingVariant,
+                    },
+                  ];
+                }
+              })
+              .catch(() => {
+                // Silent background prefetch failure
+              })
+              .finally(() => {
+                classicPrefetchInFlightRef.current = Math.max(0, classicPrefetchInFlightRef.current - 1);
+                if (classicPrefetchAbortRef.current === controller) {
+                  classicPrefetchAbortRef.current = null;
+                }
+              });
+          },
+        );
+        return;
+      }
+
+      const maxTarget =
+        backend === 'gemini'
+          ? Math.min(PREFETCH_TARGET, GEMINI_BYOK_PREFETCH_TARGET)
+          : PREFETCH_TARGET;
+      const targetBuffer = Math.min(maxTarget, Math.max(1, activeCandidates.length));
+      if (classicPrefetchQueueRef.current.length + classicPrefetchInFlightRef.current >= targetBuffer) {
+        return;
+      }
+
+      const controller = new AbortController();
+      classicPrefetchAbortRef.current = controller;
+      classicPrefetchInFlightRef.current += 1;
+
+      if (backend === 'offline') {
+        void selectRandomReferenceEtudeAsync(
+          recentPlusQueued,
+          allowedComposers,
+          referenceBowingVariantRef.current,
+          lastQueuedOrCurrentId,
+          allowedFavoriteIds,
+        )
+          .then((etude) => {
+            if (controller.signal.aborted) return;
+            if (classicSteerKeyRef.current !== classicSteerKey) return;
+            if (getPrefetchBackendKind(llmConfigRef.current) !== 'offline') return;
+            const refSlug = etude.id.replace(/^ref_/, '').split('__')[0];
+            if (classicPrefetchQueueRef.current.length < targetBuffer) {
+              classicPrefetchQueueRef.current = [
+                ...classicPrefetchQueueRef.current,
+                {
+                  steerKey: classicSteerKey,
+                  provider: 'offline',
+                  etude,
+                  excerptId: refSlug,
+                },
+              ];
+            }
+          })
+          .catch(() => {
+            // Silent background prefetch failure
+          })
+          .finally(() => {
+            classicPrefetchInFlightRef.current = Math.max(0, classicPrefetchInFlightRef.current - 1);
+            if (classicPrefetchAbortRef.current === controller) {
+              classicPrefetchAbortRef.current = null;
+            }
+            if (
+              !controller.signal.aborted &&
+              classicSteerKeyRef.current === classicSteerKey &&
+              getPrefetchBackendKind(llmConfigRef.current) === 'offline' &&
+              classicPrefetchQueueRef.current.length < targetBuffer
+            ) {
+              topUpClassicPrefetch(profileRef.current, sessionRef.current, llmConfigRef.current);
+            }
+          });
+        return;
+      }
+
+      // Gemini BYOK mode: quietly prefetch AI-picked Classics avoiding duplicates/recentIds
+      void pickClassicWithGemini(
+        activeCandidates,
+        recentPlusQueued,
+        practiceNotesRef.current,
+        targetSession.activeSteer,
+        targetConfig,
+        {
+          favoritesOnly: resolved.usingFavoritesPool,
+          excludeId: lastQueuedOrCurrentId,
+          signal: controller.signal,
+          steerKey: classicSteerKey,
+        },
+      )
+        .then(async (picked) => {
+          if (controller.signal.aborted) return;
+          if (classicSteerKeyRef.current !== classicSteerKey) return;
+          const variant = picked.bowingVariant ?? referenceBowingVariantRef.current;
+          const loaded = await loadReferenceEtude(picked.excerptId, variant);
+          if (controller.signal.aborted) return;
+          if (classicSteerKeyRef.current !== classicSteerKey) return;
+          if (getPrefetchBackendKind(llmConfigRef.current) !== 'gemini') return;
+          if (classicPrefetchQueueRef.current.length < targetBuffer) {
+            classicPrefetchQueueRef.current = [
+              ...classicPrefetchQueueRef.current,
+              {
+                steerKey: classicSteerKey,
+                provider: 'gemini',
+                etude: loaded,
+                coachingReply: picked.coachingReply,
+                excerptId: picked.excerptId,
+                bowingVariant: picked.bowingVariant,
+              },
+            ];
+          }
+        })
+        .catch(() => {
+          // Silent background prefetch failure
+        })
+        .finally(() => {
+          classicPrefetchInFlightRef.current = Math.max(0, classicPrefetchInFlightRef.current - 1);
+          if (classicPrefetchAbortRef.current === controller) {
+            classicPrefetchAbortRef.current = null;
+          }
+          if (
+            !controller.signal.aborted &&
+            classicSteerKeyRef.current === classicSteerKey &&
+            getPrefetchBackendKind(llmConfigRef.current) === 'gemini' &&
+            classicPrefetchQueueRef.current.length < targetBuffer
+          ) {
+            topUpClassicPrefetch(profileRef.current, sessionRef.current, llmConfigRef.current);
+          }
+        });
+    },
+    [getModeSteerKey],
+  );
+
+  const topUpStudioPrefetch = useCallback(
+    (
+      targetProfile: PlayerProfile = profileRef.current,
+      targetSession: SessionState = sessionRef.current,
+      targetConfig: LlmProviderConfig = llmConfigRef.current,
+    ) => {
+      if (!isLlmReady(targetConfig)) return;
+
+      const studioSteerKey = getModeSteerKey('studio', targetProfile, targetSession);
+      const backend = getPrefetchBackendKind(targetConfig);
+      studioSteerKeyRef.current = studioSteerKey;
+      studioPrefetchQueueRef.current = studioPrefetchQueueRef.current.filter(
+        (e) => e.steerKey === studioSteerKey && e.provider === backend,
+      );
+
+      const bufferedCount = studioPrefetchQueueRef.current.length;
+      const seed =
+        Math.floor(Date.now() % 2_147_483_647) +
+        (bufferedCount + 1) * 97 +
+        targetSession.etudesCompleted * 13;
+      const plan = selectNextWorkoutPlan(targetProfile, targetSession, {
+        seed,
+        viewport: getRequestViewport(targetProfile.preferences),
+      });
+
+      if (backend === 'agy_harness') {
+        const warmPayload = buildComposeEtudeAgyPayload(
+          plan,
+          targetProfile,
+          undefined,
+          targetSession,
+          practiceNotesRef.current,
+        );
+        void warmAgyPrefetch('compose_etude', studioSteerKey, warmPayload, targetConfig, PREFETCH_TARGET).then(
+          (warm) => {
+            if (!warm || warm.buffered <= 0) return;
+            if (studioSteerKeyRef.current !== studioSteerKey) return;
+            if (getPrefetchBackendKind(llmConfigRef.current) !== 'agy_harness') return;
+            if (studioPrefetchQueueRef.current.length > 0 || studioPrefetchInFlightRef.current > 0) {
+              return;
+            }
+            const controller = new AbortController();
+            studioPrefetchAbortRef.current = controller;
+            studioPrefetchInFlightRef.current += 1;
+            void generateLlmEtude(
+              plan,
+              targetProfile,
+              targetConfig,
+              undefined,
+              targetSession,
+              practiceNotesRef.current,
+              controller.signal,
+              studioSteerKey,
+            )
+              .then((etude) => {
+                if (controller.signal.aborted) return;
+                if (studioSteerKeyRef.current !== studioSteerKey) return;
+                if (studioPrefetchQueueRef.current.length < PREFETCH_TARGET) {
+                  studioPrefetchQueueRef.current = [
+                    ...studioPrefetchQueueRef.current,
+                    { steerKey: studioSteerKey, provider: 'agy_harness', etude },
+                  ];
+                }
+              })
+              .catch(() => {
+                // Silent background prefetch failure
+              })
+              .finally(() => {
+                studioPrefetchInFlightRef.current = Math.max(0, studioPrefetchInFlightRef.current - 1);
+                if (studioPrefetchAbortRef.current === controller) {
+                  studioPrefetchAbortRef.current = null;
+                }
+              });
+          },
+        );
+        return;
+      }
+
+      // Gemini BYOK mode: quietly prefetch 1-2 Studio etudes in background
+      const targetBuffer = Math.min(PREFETCH_TARGET, GEMINI_BYOK_PREFETCH_TARGET);
+      if (bufferedCount + studioPrefetchInFlightRef.current >= targetBuffer) {
+        return;
+      }
+
+      const controller = new AbortController();
+      studioPrefetchAbortRef.current = controller;
+      studioPrefetchInFlightRef.current += 1;
+
+      void generateLlmEtude(
+        plan,
+        targetProfile,
+        targetConfig,
+        undefined,
+        targetSession,
+        practiceNotesRef.current,
+        controller.signal,
+        studioSteerKey,
+      )
+        .then((etude) => {
+          if (controller.signal.aborted) return;
+          if (studioSteerKeyRef.current !== studioSteerKey) return;
+          if (getPrefetchBackendKind(llmConfigRef.current) !== 'gemini') return;
+          if (studioPrefetchQueueRef.current.length < PREFETCH_TARGET) {
+            studioPrefetchQueueRef.current = [
+              ...studioPrefetchQueueRef.current,
+              { steerKey: studioSteerKey, provider: 'gemini', etude },
+            ];
+          }
+        })
+        .catch(() => {
+          // Background prefetch failures are silent and never interrupt the music stand
+        })
+        .finally(() => {
+          studioPrefetchInFlightRef.current = Math.max(0, studioPrefetchInFlightRef.current - 1);
+          if (studioPrefetchAbortRef.current === controller) {
+            studioPrefetchAbortRef.current = null;
+          }
+          if (
+            !controller.signal.aborted &&
+            studioSteerKeyRef.current === studioSteerKey &&
+            getPrefetchBackendKind(llmConfigRef.current) === 'gemini' &&
+            studioPrefetchQueueRef.current.length < targetBuffer
+          ) {
+            topUpStudioPrefetch(profileRef.current, sessionRef.current, llmConfigRef.current);
+          }
+        });
+    },
+    [getModeSteerKey],
+  );
+
+  const ensureDualPrefetch = useCallback(
+    (
+      targetProfile: PlayerProfile = profileRef.current,
+      targetSession: SessionState = sessionRef.current,
+      targetConfig: LlmProviderConfig = llmConfigRef.current,
+    ) => {
+      topUpClassicPrefetch(targetProfile, targetSession, targetConfig);
+      topUpStudioPrefetch(targetProfile, targetSession, targetConfig);
+    },
+    [topUpClassicPrefetch, topUpStudioPrefetch],
+  );
+
+  const invalidatePrefetch = useCallback(
+    (
+      nextProfile: PlayerProfile = profileRef.current,
+      nextSession: SessionState = sessionRef.current,
+      configOverride?: LlmProviderConfig,
+      options?: { forceClear?: boolean; warmAfter?: boolean },
+    ) => {
+      const activeConfig = configOverride ?? llmConfigRef.current;
+      const backend = getPrefetchBackendKind(activeConfig);
+      const nextStudioKey = getModeSteerKey('studio', nextProfile, nextSession);
+      const nextClassicKey = getModeSteerKey('classics', nextProfile, nextSession);
+
+      const studioChanged =
+        Boolean(options?.forceClear) || studioSteerKeyRef.current !== nextStudioKey;
+      const classicChanged =
+        Boolean(options?.forceClear) || classicSteerKeyRef.current !== nextClassicKey;
+
+      if (studioChanged) {
+        studioPrefetchAbortRef.current?.abort();
+        studioPrefetchAbortRef.current = null;
+        studioPrefetchInFlightRef.current = 0;
+        studioSteerKeyRef.current = nextStudioKey;
+      }
+      studioPrefetchQueueRef.current = options?.forceClear
+        ? []
+        : studioPrefetchQueueRef.current.filter(
+            (e) => e.steerKey === nextStudioKey && e.provider === backend,
+          );
+
+      if (classicChanged) {
+        classicPrefetchAbortRef.current?.abort();
+        classicPrefetchAbortRef.current = null;
+        classicPrefetchInFlightRef.current = 0;
+        classicSteerKeyRef.current = nextClassicKey;
+      }
+      classicPrefetchQueueRef.current = options?.forceClear
+        ? []
+        : classicPrefetchQueueRef.current.filter(
+            (e) => e.steerKey === nextClassicKey && e.provider === backend,
+          );
+
+      const shouldWarm = options?.warmAfter !== false;
+      if ((studioChanged || classicChanged) && activeConfig.provider === 'agy_harness') {
+        void clearAgyPrefetch([nextStudioKey, nextClassicKey], activeConfig).finally(() => {
+          if (shouldWarm) {
+            ensureDualPrefetch(nextProfile, nextSession, activeConfig);
+          }
+        });
+      } else if (shouldWarm) {
+        ensureDualPrefetch(nextProfile, nextSession, activeConfig);
+      }
+    },
+    [ensureDualPrefetch, getModeSteerKey],
+  );
+
+  // Clean up any in-flight background prefetches on unmount
+  useEffect(() => {
+    return () => {
+      studioPrefetchAbortRef.current?.abort();
+      studioPrefetchAbortRef.current = null;
+      classicPrefetchAbortRef.current?.abort();
+      classicPrefetchAbortRef.current = null;
+    };
+  }, []);
+
+  const loadOpeningClassicEtude = useCallback(
+    async (targetProfile: PlayerProfile) => {
+      setRepertoireError(null);
+      try {
+        await initReferenceLibrary();
+        catalogReadyRef.current = true;
+        setRepertoireCatalogTick((n) => n + 1);
+        const favoriteIds = getBookmarkedReferenceIds(targetProfile.bookmarks);
+        const resolved = resolveClassicCandidates({
+          selectedComposers: targetProfile.preferences.selectedClassicComposers,
+          favoritesOnly: Boolean(targetProfile.preferences.classicsFavoritesOnly),
+          favoriteIds,
+        });
+        const opening = await selectRandomReferenceEtudeAsync(
+          [],
+          resolved.activeComposers,
+          undefined,
+          undefined,
+          resolved.usingFavoritesPool ? resolved.candidates.map((c) => c.id) : undefined,
+        );
+        const refSlug = opening.id.replace(/^ref_/, '').split('__')[0];
+        recentReferenceIdsRef.current = [refSlug];
+        setSessionEtudes((prev) => (prev.length === 0 ? [opening] : prev));
+        ensureDualPrefetch(targetProfile, sessionRef.current, llmConfigRef.current);
+      } catch (err) {
+        setRepertoireError(
+          err instanceof Error ? err.message : 'Unable to load Classic repertoire library.',
+        );
+      }
+    },
+    [ensureDualPrefetch],
+  );
+
+  useEffect(() => {
+    let active = true;
+    void (async () => {
+      try {
+        await initReferenceLibrary();
+        if (!active) return;
+        catalogReadyRef.current = true;
+        setRepertoireCatalogTick((n) => n + 1);
+        const currentProfile = profileRef.current;
+        const favoriteIds = getBookmarkedReferenceIds(currentProfile.bookmarks);
+        const resolved = resolveClassicCandidates({
+          selectedComposers: currentProfile.preferences.selectedClassicComposers,
+          favoritesOnly: Boolean(currentProfile.preferences.classicsFavoritesOnly),
+          favoriteIds,
+        });
+        const opening = await selectRandomReferenceEtudeAsync(
+          [],
+          resolved.activeComposers,
+          undefined,
+          undefined,
+          resolved.usingFavoritesPool ? resolved.candidates.map((c) => c.id) : undefined,
+        );
+        if (!active) return;
+        const refSlug = opening.id.replace(/^ref_/, '').split('__')[0];
+        recentReferenceIdsRef.current = [refSlug];
+        setSessionEtudes((prev) => (prev.length === 0 ? [opening] : prev));
+        ensureDualPrefetch(currentProfile, sessionRef.current, llmConfigRef.current);
+      } catch (err) {
+        if (!active) return;
+        setRepertoireError(
+          err instanceof Error ? err.message : 'Unable to load Classic repertoire library.',
+        );
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [ensureDualPrefetch]);
+
+  // Probe local AGY Harness bridge once on mount (fast 1.5s timeout; false on GitHub Pages)
+  useEffect(() => {
+    let active = true;
+    void probeAgyHarness(1500).then((available) => {
+      if (active) {
+        setAgyHarnessAvailable(available);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Re-warm both Classic & Studio prefetch queues whenever AI readiness or AGY bridge availability changes
+  useEffect(() => {
+    ensureDualPrefetch(profileRef.current, sessionRef.current, llmConfig);
+  }, [agyHarnessAvailable, ensureDualPrefetch, llmConfig]);
+
+  const currentEtude: Etude | null = sessionEtudes[currentIndex] ?? sessionEtudes[0] ?? null;
   const canGoPrevious = currentIndex > 0;
-  const isAiConnected = isLlmConfigured(llmConfig);
+  const isAiConnected = isLlmReady(llmConfig);
 
   const isBookmarked = useMemo(
-    () => profile.bookmarks.some((b) => b.etude.id === currentEtude.id),
-    [profile.bookmarks, currentEtude.id],
+    () => (currentEtude ? profile.bookmarks.some((b) => b.etude.id === currentEtude.id) : false),
+    [profile.bookmarks, currentEtude],
   );
 
   const renderOptions = useMemo<RenderOptions>(
@@ -295,6 +881,11 @@ export default function App() {
       if (options?.etudeOverride) {
         setStudioError(null);
         appendAndSelectEtude(options.etudeOverride);
+        ensureDualPrefetch(
+          options.profileOverride ?? profileRef.current,
+          options.sessionOverride ?? sessionRef.current,
+          options.configOverride ?? llmConfigRef.current,
+        );
         return;
       }
 
@@ -349,22 +940,92 @@ export default function App() {
         setProfile(switchedProfile);
       }
 
-      if (effectiveSource === 'classics') {
-        const allowedComposers =
-          activeProfile.preferences.selectedClassicComposers &&
-          activeProfile.preferences.selectedClassicComposers.length > 0
-            ? activeProfile.preferences.selectedClassicComposers
-            : [...REFERENCE_COMPOSERS];
-        const candidates = REFERENCE_EXCERPTS.filter((e) =>
-          allowedComposers.includes(e.composer),
-        );
-        const activeCandidates = candidates.length > 0 ? candidates : REFERENCE_EXCERPTS;
-        const currentId = sessionEtudesRef.current[currentIndexRef.current]?.id;
+      const backend = getPrefetchBackendKind(activeConfig);
 
-        if (isLlmConfigured(activeConfig)) {
+      if (effectiveSource === 'classics') {
+        const classicSteerKey = getModeSteerKey('classics', activeProfile, activeSession);
+        classicSteerKeyRef.current = classicSteerKey;
+
+        try {
+          await initReferenceLibrary();
+          catalogReadyRef.current = true;
+          setRepertoireCatalogTick((n) => n + 1);
+          setRepertoireError(null);
+        } catch (err) {
+          setRepertoireError(
+            err instanceof Error ? err.message : 'Unable to load Classic repertoire library.',
+          );
+          return;
+        }
+
+        const allComposers = getReferenceComposers();
+        const allExcerpts = getReferenceExcerpts();
+        const favoriteIds = getBookmarkedReferenceIds(activeProfile.bookmarks);
+        const classicsFavoritesOnly = Boolean(activeProfile.preferences.classicsFavoritesOnly);
+        const resolved = resolveClassicCandidates({
+          selectedComposers: activeProfile.preferences.selectedClassicComposers,
+          favoritesOnly: classicsFavoritesOnly,
+          favoriteIds,
+          allExcerpts,
+          allComposers,
+        });
+        const allowedComposers = resolved.activeComposers;
+        const activeCandidates = resolved.candidates;
+        const allowedFavoriteIds = resolved.usingFavoritesPool
+          ? activeCandidates.map((c) => c.id)
+          : undefined;
+        const currentId = sessionEtudesRef.current[currentIndexRef.current]?.id;
+        const currentSlug = currentId ? currentId.replace(/^ref_/, '').split('__')[0] : null;
+
+        if (resolved.fallbackReason === 'no_favorites') {
+          setStatusToast('Bookmark a Classics etude with ★ in the top bar first');
+        } else if (resolved.fallbackReason === 'no_favorites_for_authors') {
+          setStatusToast('No favorites match selected authors — playing from all ★ Favorites');
+        }
+
+        // Instant 0ms hit from in-memory Classic prefetch queue
+        const classicHitIdx = classicPrefetchQueueRef.current.findIndex(
+          (entry) =>
+            entry.steerKey === classicSteerKey &&
+            entry.provider === backend &&
+            (activeCandidates.length < 2 || entry.excerptId !== currentSlug),
+        );
+        if (classicHitIdx !== -1) {
+          const [hit] = classicPrefetchQueueRef.current.splice(classicHitIdx, 1);
+          if (hit.bowingVariant) {
+            setReferenceBowingVariant(hit.bowingVariant);
+          }
+          setClassicsAiNotice(null);
+          recentReferenceIdsRef.current = [...recentReferenceIdsRef.current.slice(-10), hit.excerptId];
+          if (options?.replaceCurrent) {
+            setSessionEtudes((prev) => {
+              if (prev.length === 0) return [hit.etude];
+              const next = [...prev];
+              next[currentIndexRef.current] = hit.etude;
+              return next;
+            });
+          } else {
+            appendAndSelectEtude(hit.etude);
+          }
+          if (hit.coachingReply) {
+            setStatusToast(hit.coachingReply);
+          }
+          ensureDualPrefetch(activeProfile, activeSession, activeConfig);
+          return;
+        }
+
+        if (isLlmReady(activeConfig)) {
+          composeAbortRef.current?.abort();
+          const controller = new AbortController();
+          composeAbortRef.current = controller;
           const token = ++composeTokenRef.current;
+          const backendLabel = activeConfig.provider === 'agy_harness' ? 'AGY' : 'Gemini';
           setIsComposingAi(true);
-          setComposingStatusText('Selecting next Classic with Gemini…');
+          setComposingStatusText(
+            resolved.usingFavoritesPool
+              ? `Selecting next ★ Favorite Classic with ${backendLabel}…`
+              : `Selecting next Classic with ${backendLabel}…`,
+          );
           setClassicsAiNotice(null);
 
           try {
@@ -374,17 +1035,25 @@ export default function App() {
               practiceNotesRef.current,
               activeSession.activeSteer,
               activeConfig,
+              {
+                favoritesOnly: resolved.usingFavoritesPool,
+                excludeId: currentId,
+                signal: controller.signal,
+                steerKey: classicSteerKey,
+              },
             );
             if (composeTokenRef.current !== token) return;
-            const nextVariant = picked.bowingVariant ?? referenceBowingVariant;
+            const nextVariant = picked.bowingVariant ?? referenceBowingVariantRef.current;
             if (picked.bowingVariant) {
               setReferenceBowingVariant(picked.bowingVariant);
             }
-            const nextRef = getReferenceEtude(picked.excerptId, nextVariant);
+            const nextRef = await loadReferenceEtude(picked.excerptId, nextVariant);
+            if (composeTokenRef.current !== token) return;
             const refSlug = nextRef.id.replace(/^ref_/, '').split('__')[0];
             recentReferenceIdsRef.current = [...recentReferenceIdsRef.current.slice(-10), refSlug];
             if (options?.replaceCurrent) {
               setSessionEtudes((prev) => {
+                if (prev.length === 0) return [nextRef];
                 const next = [...prev];
                 next[currentIndexRef.current] = nextRef;
                 return next;
@@ -397,45 +1066,89 @@ export default function App() {
             }
             setIsComposingAi(false);
             setComposingStatusText(undefined);
+            ensureDualPrefetch(activeProfile, activeSession, activeConfig);
             return;
           } catch (err) {
             if (composeTokenRef.current !== token) return;
             setIsComposingAi(false);
             setComposingStatusText(undefined);
             const msg =
-              err instanceof Error ? err.message : 'Gemini request failed';
+              err instanceof Error ? err.message : `${backendLabel} request failed`;
             setClassicsAiNotice(
-              `AI steering unavailable (${msg}) — shuffling randomly within selected Classics`,
+              resolved.usingFavoritesPool
+                ? `AI steering unavailable (${msg}) — shuffling randomly within ★ Favorites`
+                : `AI steering unavailable (${msg}) — shuffling randomly within selected Classics`,
             );
           }
         } else {
           setClassicsAiNotice(null);
         }
 
-        const randomRef = selectRandomReferenceEtude(
-          recentReferenceIdsRef.current,
-          allowedComposers,
-          referenceBowingVariant,
-          currentId,
-        );
-        const refSlug = randomRef.id.replace(/^ref_/, '').split('__')[0];
-        recentReferenceIdsRef.current = [...recentReferenceIdsRef.current.slice(-10), refSlug];
-        if (options?.replaceCurrent) {
-          setSessionEtudes((prev) => {
-            const next = [...prev];
-            next[currentIndexRef.current] = randomRef;
-            return next;
-          });
-        } else {
-          appendAndSelectEtude(randomRef);
+        try {
+          const randomRef = await selectRandomReferenceEtudeAsync(
+            recentReferenceIdsRef.current,
+            allowedComposers,
+            referenceBowingVariantRef.current,
+            currentId,
+            allowedFavoriteIds,
+          );
+          const refSlug = randomRef.id.replace(/^ref_/, '').split('__')[0];
+          recentReferenceIdsRef.current = [...recentReferenceIdsRef.current.slice(-10), refSlug];
+          if (options?.replaceCurrent) {
+            setSessionEtudes((prev) => {
+              if (prev.length === 0) return [randomRef];
+              const next = [...prev];
+              next[currentIndexRef.current] = randomRef;
+              return next;
+            });
+          } else {
+            appendAndSelectEtude(randomRef);
+          }
+          ensureDualPrefetch(activeProfile, activeSession, activeConfig);
+        } catch (err) {
+          setRepertoireError(
+            err instanceof Error ? err.message : 'Unable to load Classic repertoire excerpt.',
+          );
         }
         return;
       }
 
       // Studio = Pure AI-Composed ONLY (never silently fall back to local algorithmic generation)
-      if (!isLlmConfigured(activeConfig)) {
+      if (!isLlmReady(activeConfig)) {
         setStudioError(null);
         return;
+      }
+
+      const studioSteerKey = getModeSteerKey('studio', activeProfile, activeSession);
+      studioSteerKeyRef.current = studioSteerKey;
+
+      // Instant 0ms hit from in-memory Studio prefetch queue when advancing normally in Studio mode
+      const canUsePrefetch =
+        !options?.freeformPrompt &&
+        !options?.request?.skillId &&
+        !options?.request?.archetypeId &&
+        !options?.replaceCurrent;
+
+      if (canUsePrefetch) {
+        const hitIdx = studioPrefetchQueueRef.current.findIndex(
+          (entry) => entry.steerKey === studioSteerKey && entry.provider === backend,
+        );
+        if (hitIdx !== -1) {
+          const [hit] = studioPrefetchQueueRef.current.splice(hitIdx, 1);
+          setStudioError(null);
+          const currentIsLlm = sessionEtudesRef.current[currentIndexRef.current]?.source === 'llm';
+          if (!currentIsLlm) {
+            setSessionEtudes((prev) => {
+              const next = [...prev];
+              next[currentIndexRef.current] = hit.etude;
+              return next;
+            });
+          } else {
+            appendAndSelectEtude(hit.etude);
+          }
+          ensureDualPrefetch(activeProfile, activeSession, activeConfig);
+          return;
+        }
       }
 
       const plan = selectNextWorkoutPlan(activeProfile, activeSession, {
@@ -443,13 +1156,17 @@ export default function App() {
         viewport: options?.request?.viewport ?? getRequestViewport(activeProfile.preferences),
       });
 
+      composeAbortRef.current?.abort();
+      const controller = new AbortController();
+      composeAbortRef.current = controller;
       const token = ++composeTokenRef.current;
+      const backendLabel = activeConfig.provider === 'agy_harness' ? 'AGY' : 'Gemini';
       setStudioError(null);
       setIsComposingAi(true);
       setComposingStatusText(
         options?.freeformPrompt
           ? `Composing ${plan.style === 'polo' ? 'Polo' : 'Violin'} study in ${plan.keySignature}…`
-          : `Composing Gemini ${plan.skillId.replace(/_/g, ' ')} study…`,
+          : `Composing ${backendLabel} ${plan.skillId.replace(/_/g, ' ')} study…`,
       );
 
       try {
@@ -460,6 +1177,8 @@ export default function App() {
           options?.freeformPrompt,
           activeSession,
           practiceNotesRef.current,
+          controller.signal,
+          canUsePrefetch ? studioSteerKey : undefined,
         );
         if (composeTokenRef.current !== token) return;
         const currentIsLlm = sessionEtudesRef.current[currentIndexRef.current]?.source === 'llm';
@@ -474,16 +1193,17 @@ export default function App() {
         }
         setIsComposingAi(false);
         setComposingStatusText(undefined);
+        ensureDualPrefetch(activeProfile, activeSession, activeConfig);
       } catch (err) {
         if (composeTokenRef.current !== token) return;
         setIsComposingAi(false);
         setComposingStatusText(undefined);
         const message =
-          err instanceof Error ? err.message : 'Gemini composition failed.';
+          err instanceof Error ? err.message : `${backendLabel} composition failed.`;
         setStudioError(message);
       }
     },
-    [appendAndSelectEtude, referenceBowingVariant],
+    [appendAndSelectEtude, ensureDualPrefetch, getModeSteerKey],
   );
 
   const handlePrevious = useCallback(() => {
@@ -513,6 +1233,8 @@ export default function App() {
 
   const handleCancelComposing = useCallback(() => {
     composeTokenRef.current += 1;
+    composeAbortRef.current?.abort();
+    composeAbortRef.current = null;
     setIsComposingAi(false);
     setComposingStatusText(undefined);
   }, []);
@@ -529,7 +1251,8 @@ export default function App() {
   }, []);
 
   const handleToggleBookmark = useCallback(
-    (targetEtude: Etude = currentEtude) => {
+    (targetEtude: Etude | null = currentEtude) => {
+      if (!targetEtude) return;
       setProfile((prev) => toggleBookmark(prev, targetEtude));
     },
     [currentEtude],
@@ -539,48 +1262,51 @@ export default function App() {
     (state: PhysicalState) => {
       const nextSession = applyManualPhysicalState(sessionRef.current, state);
       setSession(nextSession);
+      invalidatePrefetch(profileRef.current, nextSession);
       if (
         profileRef.current.preferences.repertoireSource === 'studio' &&
-        isLlmConfigured(llmConfigRef.current)
+        isLlmReady(llmConfigRef.current)
       ) {
         void serveNextEtude({
           sessionOverride: nextSession,
         });
       }
     },
-    [serveNextEtude],
+    [invalidatePrefetch, serveNextEtude],
   );
 
   const handleSelectFocusMode = useCallback(
     (mode: WorkoutFocusMode) => {
       const nextSession = applyManualFocusMode(sessionRef.current, mode);
       setSession(nextSession);
+      invalidatePrefetch(profileRef.current, nextSession);
       if (
         profileRef.current.preferences.repertoireSource === 'studio' &&
-        isLlmConfigured(llmConfigRef.current)
+        isLlmReady(llmConfigRef.current)
       ) {
         void serveNextEtude({
           sessionOverride: nextSession,
         });
       }
     },
-    [serveNextEtude],
+    [invalidatePrefetch, serveNextEtude],
   );
 
   const handleSelectComfortLevel = useCallback(
     (level: ComfortLevel) => {
       const nextProfile = applyComfortLevel(profileRef.current, level);
       setProfile(nextProfile);
+      invalidatePrefetch(nextProfile, sessionRef.current);
       if (
         nextProfile.preferences.repertoireSource === 'studio' &&
-        isLlmConfigured(llmConfigRef.current)
+        isLlmReady(llmConfigRef.current)
       ) {
         void serveNextEtude({
           profileOverride: nextProfile,
         });
       }
     },
-    [serveNextEtude],
+    [invalidatePrefetch, serveNextEtude],
   );
 
   const handleSelectRepertoireSource = useCallback(
@@ -595,6 +1321,7 @@ export default function App() {
         },
       };
       setProfile(nextProfile);
+      invalidatePrefetch(nextProfile, sessionRef.current);
       if (mode === 'classics') {
         const current = sessionEtudesRef.current[currentIndexRef.current];
         if (!current || !isReferenceEtude(current)) {
@@ -603,33 +1330,36 @@ export default function App() {
             replaceCurrent: Boolean(current && current.source !== 'llm'),
           });
         }
-      } else if (isLlmConfigured(llmConfigRef.current)) {
+      } else if (isLlmReady(llmConfigRef.current)) {
         const current = sessionEtudesRef.current[currentIndexRef.current];
         if (!current || current.source !== 'llm') {
           void serveNextEtude({
             profileOverride: nextProfile,
           });
+        } else {
+          ensureDualPrefetch(nextProfile, sessionRef.current, llmConfigRef.current);
         }
       }
     },
-    [serveNextEtude],
+    [ensureDualPrefetch, invalidatePrefetch, serveNextEtude],
   );
 
-  const handleToggleClassicComposer = useCallback((composer: string) => {
-    setProfile((prev) => {
-      const current =
-        prev.preferences.selectedClassicComposers &&
-        prev.preferences.selectedClassicComposers.length > 0
-          ? prev.preferences.selectedClassicComposers
-          : [...REFERENCE_COMPOSERS];
+  const handleToggleClassicComposer = useCallback(
+    (composer: string) => {
+      const prev = profileRef.current;
+      const allComposers = getReferenceComposers();
+      const validSaved = (prev.preferences.selectedClassicComposers ?? []).filter((c) =>
+        allComposers.includes(c),
+      );
+      const current = validSaved.length > 0 ? validSaved : [...allComposers];
       const exists = current.includes(composer);
       if (exists && current.length <= 1) {
-        return prev;
+        return;
       }
       const nextComposers = exists
         ? current.filter((c) => c !== composer)
         : [...current, composer];
-      return {
+      const nextProfile: PlayerProfile = {
         ...prev,
         updatedAt: new Date().toISOString(),
         preferences: {
@@ -637,8 +1367,44 @@ export default function App() {
           selectedClassicComposers: nextComposers,
         },
       };
-    });
-  }, []);
+      setProfile(nextProfile);
+      invalidatePrefetch(nextProfile, sessionRef.current);
+    },
+    [invalidatePrefetch],
+  );
+
+  const handleResetClassicComposers = useCallback(() => {
+    const nextProfile: PlayerProfile = {
+      ...profileRef.current,
+      updatedAt: new Date().toISOString(),
+      preferences: {
+        ...profileRef.current.preferences,
+        selectedClassicComposers: [],
+      },
+    };
+    setProfile(nextProfile);
+    invalidatePrefetch(nextProfile, sessionRef.current);
+  }, [invalidatePrefetch]);
+
+  const handleToggleClassicsFavoritesOnly = useCallback(() => {
+    const nextValue = !profileRef.current.preferences.classicsFavoritesOnly;
+    const nextProfile: PlayerProfile = {
+      ...profileRef.current,
+      updatedAt: new Date().toISOString(),
+      preferences: {
+        ...profileRef.current.preferences,
+        classicsFavoritesOnly: nextValue,
+      },
+    };
+    setProfile(nextProfile);
+    invalidatePrefetch(nextProfile, sessionRef.current);
+    if (nextValue) {
+      const favIds = getBookmarkedReferenceIds(profileRef.current.bookmarks);
+      if (favIds.length === 0) {
+        setStatusToast('Bookmark a Classics etude with ★ in the top bar first');
+      }
+    }
+  }, [invalidatePrefetch]);
 
   const handleSelectReferenceExcerpt = useCallback(
     (excerptId: string, bowingVariant?: string) => {
@@ -653,34 +1419,53 @@ export default function App() {
         },
       };
       setProfile(nextProfile);
-      const refEtude = getReferenceEtude(excerptId, variant);
-      recentReferenceIdsRef.current = [...recentReferenceIdsRef.current.slice(-10), excerptId];
-      appendAndSelectEtude(refEtude);
+      void (async () => {
+        try {
+          const refEtude = await loadReferenceEtude(excerptId, variant);
+          setRepertoireCatalogTick((n) => n + 1);
+          setRepertoireError(null);
+          recentReferenceIdsRef.current = [...recentReferenceIdsRef.current.slice(-10), excerptId];
+          appendAndSelectEtude(refEtude);
+        } catch (err) {
+          setRepertoireError(
+            err instanceof Error ? err.message : 'Unable to load Classic repertoire excerpt.',
+          );
+        }
+      })();
     },
     [appendAndSelectEtude, referenceBowingVariant],
   );
 
-  const handleSelectReferenceBowing = useCallback(
-    (bowingVariant: string) => {
-      setReferenceBowingVariant(bowingVariant);
-      const active = sessionEtudesRef.current[currentIndexRef.current];
-      if (active && isReferenceEtude(active)) {
-        const refSlug = active.id.replace(/^ref_/, '').split('__')[0];
-        const updated = getReferenceEtude(refSlug, bowingVariant);
-        setSessionEtudes((prev) => {
-          const next = [...prev];
-          next[currentIndexRef.current] = updated;
-          return next;
-        });
-      }
-    },
-    [],
-  );
+  const handleSelectReferenceBowing = useCallback((bowingVariant: string) => {
+    setReferenceBowingVariant(bowingVariant);
+    const active = sessionEtudesRef.current[currentIndexRef.current];
+    if (active && isReferenceEtude(active)) {
+      const refSlug = active.id.replace(/^ref_/, '').split('__')[0];
+      const targetIndex = currentIndexRef.current;
+      void (async () => {
+        try {
+          const updated = await loadReferenceEtude(refSlug, bowingVariant);
+          setSessionEtudes((prev) => {
+            if (!prev[targetIndex]) return prev;
+            const next = [...prev];
+            next[targetIndex] = updated;
+            return next;
+          });
+        } catch (err) {
+          setStatusToast(
+            err instanceof Error ? err.message : 'Could not apply bowing variant.',
+          );
+        }
+      })();
+    }
+  }, []);
 
   const handleClearSteer = useCallback(() => {
-    setSession((prev) => applySteerToSession(prev, null));
+    const nextSession = applySteerToSession(sessionRef.current, null);
+    setSession(nextSession);
     setSteerConfirmation(null);
-  }, []);
+    invalidatePrefetch(profileRef.current, nextSession);
+  }, [invalidatePrefetch]);
 
   // Holistic Coach Notes handlers
   const handleUpdatePracticeNotes = useCallback((patch: Partial<PracticeNotes>) => {
@@ -749,14 +1534,14 @@ export default function App() {
       const activeNotes = practiceNotesRef.current;
       const activeEtude = sessionEtudesRef.current[currentIndexRef.current] ?? null;
 
-      if (!isLlmConfigured(activeConfig)) {
+      if (!isLlmReady(activeConfig)) {
         setPendingSteer({
           input,
           source,
           previewText:
             input.kind === 'text'
               ? input.transcript
-              : 'Voice steer clip ready to send once Gemini is connected',
+              : 'Voice steer clip ready to send once AI is connected',
         });
         setConnectAiModalOpen(true);
         return;
@@ -872,6 +1657,7 @@ export default function App() {
 
         setProfile(nextProfile);
         setSession(nextSession);
+        invalidatePrefetch(nextProfile, nextSession, activeConfig);
         setSteerConfirmation({
           id: logEntry.id,
           transcript: result.transcript,
@@ -894,7 +1680,7 @@ export default function App() {
         setIsSteerBusy(false);
       }
     },
-    [handlePrevious, serveNextEtude],
+    [handlePrevious, invalidatePrefetch, serveNextEtude],
   );
 
   const handleUndoSteer = useCallback(() => {
@@ -907,7 +1693,8 @@ export default function App() {
     setCurrentIndex(snap.currentIndex);
     steerUndoRef.current = null;
     setSteerConfirmation(null);
-  }, []);
+    invalidatePrefetch(snap.profile, snap.session);
+  }, [invalidatePrefetch]);
 
   const voiceSteer = useVoiceSteer({
     mode: llmConfig.audioInputMode,
@@ -917,12 +1704,67 @@ export default function App() {
     },
   });
 
+  // Subscribe to live AGY push events (etude or classic pushed directly onto the ScoreStage)
+  useEffect(() => {
+    if (!agyHarnessAvailable || typeof EventSource === 'undefined') return;
+    const es = new EventSource('./__agy/events');
+    const handlePush = (ev: MessageEvent<string>) => {
+      try {
+        const data = JSON.parse(ev.data) as Record<string, unknown>;
+        if (data.type === 'etude' && data.etude && typeof data.etude === 'object') {
+          const report = validateAndRepairEtude(data.etude as Etude);
+          const pushedEtude: Etude = {
+            ...report.etude,
+            source: 'llm',
+            llmMeta: report.etude.llmMeta ?? {
+              provider: 'agy_harness',
+              model: 'agy-subagent',
+              repairedCount: report.issues.filter((i) => i.severity === 'repaired').length,
+            },
+          };
+          setStudioError(null);
+          setProfile((prev) =>
+            prev.preferences.repertoireSource === 'studio'
+              ? prev
+              : {
+                  ...prev,
+                  updatedAt: new Date().toISOString(),
+                  preferences: { ...prev.preferences, repertoireSource: 'studio' },
+                },
+          );
+          appendAndSelectEtude(pushedEtude);
+          const reply =
+            typeof data.coachingReply === 'string' && data.coachingReply.trim()
+              ? data.coachingReply.trim()
+              : `Loaded "${pushedEtude.title}" from AGY`;
+          setStatusToast(reply);
+        } else if (data.type === 'classic' && typeof data.excerptId === 'string') {
+          const variant =
+            typeof data.bowingVariant === 'string' && data.bowingVariant.trim()
+              ? data.bowingVariant.trim()
+              : undefined;
+          handleSelectReferenceExcerpt(data.excerptId, variant);
+          if (typeof data.coachingReply === 'string' && data.coachingReply.trim()) {
+            setStatusToast(data.coachingReply.trim());
+          }
+        }
+      } catch {
+        // Ignore malformed push payloads
+      }
+    };
+    es.addEventListener('push', handlePush as EventListener);
+    return () => {
+      es.removeEventListener('push', handlePush as EventListener);
+      es.close();
+    };
+  }, [agyHarnessAvailable, appendAndSelectEtude, handleSelectReferenceExcerpt]);
+
   const handleToggleVoiceSteer = useCallback(() => {
     if (voiceSteer.isListening) {
       voiceSteer.stopAndSubmit();
       return;
     }
-    if (!isLlmConfigured(llmConfigRef.current)) {
+    if (!isLlmReady(llmConfigRef.current)) {
       connectReasonRef.current = 'voice';
       setPendingSteer(null);
       setConnectAiModalOpen(true);
@@ -968,6 +1810,38 @@ export default function App() {
     [pendingSteer, runSemanticSteer, serveNextEtude, voiceSteer],
   );
 
+  const handleQuickConnectAgyHarness = useCallback(() => {
+    const nextConfig: LlmProviderConfig = {
+      ...llmConfigRef.current,
+      enabled: true,
+      provider: 'agy_harness',
+      apiKey: '',
+    };
+    llmConfigRef.current = nextConfig;
+    setLlmConfig(nextConfig);
+    saveLlmConfig(nextConfig);
+    setConnectAiModalOpen(false);
+    setClassicsAiNotice(null);
+    setStudioError(null);
+
+    const pending = pendingSteer;
+    setPendingSteer(null);
+    if (pending) {
+      void runSemanticSteer(pending.input, pending.source, nextConfig);
+    } else if (connectReasonRef.current === 'voice') {
+      connectReasonRef.current = 'stage';
+      voiceSteer.startListening();
+    } else if (
+      profileRef.current.preferences.repertoireSource === 'studio' &&
+      sessionEtudesRef.current[currentIndexRef.current]?.source !== 'llm'
+    ) {
+      void serveNextEtude({
+        configOverride: nextConfig,
+        profileOverride: profileRef.current,
+      });
+    }
+  }, [pendingSteer, runSemanticSteer, serveNextEtude, voiceSteer]);
+
   const handleComposeWithAi = useCallback(
     (freeformPrompt: string) => {
       setAiDrawerOpen(false);
@@ -1012,15 +1886,16 @@ export default function App() {
   const handleResetProfile = useCallback(() => {
     const fresh = resetProfile('solid_returning');
     const freshSession = createInitialSession();
-    const opening = buildOpeningEtude(fresh);
     setStudioError(null);
     setClassicsAiNotice(null);
     setProfile(fresh);
     setSession(freshSession);
-    setSessionEtudes([opening]);
+    setSessionEtudes([]);
     setCurrentIndex(0);
     setSteerConfirmation(null);
-  }, []);
+    invalidatePrefetch(fresh, freshSession);
+    void loadOpeningClassicEtude(fresh);
+  }, [invalidatePrefetch, loadOpeningClassicEtude]);
 
   // Input-safe Bluetooth foot-pedal & keyboard shortcuts (ZERO 1-4 rating keys!)
   useEffect(() => {
@@ -1126,14 +2001,21 @@ export default function App() {
 
   const combinedVoiceError = manualVoiceError || voiceSteer.error;
   const repertoireSource = profile.preferences.repertoireSource ?? 'classics';
+  const classicsFavoritesOnly = Boolean(profile.preferences.classicsFavoritesOnly);
+  const availableClassicComposers = getReferenceComposers();
+  const validSelectedComposers = (profile.preferences.selectedClassicComposers ?? []).filter((c) =>
+    availableClassicComposers.includes(c),
+  );
   const selectedClassicComposers =
-    profile.preferences.selectedClassicComposers &&
-    profile.preferences.selectedClassicComposers.length > 0
-      ? profile.preferences.selectedClassicComposers
-      : [...REFERENCE_COMPOSERS];
-  const activeReferenceId = isReferenceEtude(currentEtude)
-    ? currentEtude.id.replace(/^ref_/, '').split('__')[0]
-    : null;
+    validSelectedComposers.length > 0 ? validSelectedComposers : [...availableClassicComposers];
+  const hasCustomClassicsFilter =
+    availableClassicComposers.length > 0 &&
+    selectedClassicComposers.length < availableClassicComposers.length;
+  const favoriteClassicsCount = getBookmarkedReferenceIds(profile.bookmarks).length;
+  const activeReferenceId =
+    currentEtude && isReferenceEtude(currentEtude)
+      ? currentEtude.id.replace(/^ref_/, '').split('__')[0]
+      : null;
 
   return (
     <div className="stand-shell flex h-[100dvh] w-full flex-col overflow-hidden">
@@ -1141,6 +2023,9 @@ export default function App() {
         <TopBar
           etude={currentEtude}
           repertoireSource={repertoireSource}
+          classicsFavoritesOnly={classicsFavoritesOnly}
+          favoriteClassicsCount={favoriteClassicsCount}
+          hasCustomClassicsFilter={hasCustomClassicsFilter}
           activeSteer={session.activeSteer}
           physicalState={session.physicalState}
           focusMode={session.focusMode}
@@ -1175,6 +2060,7 @@ export default function App() {
         repertoireSource={repertoireSource}
         isAiConnected={isAiConnected}
         studioError={studioError}
+        repertoireError={repertoireError}
         classicsAiNotice={classicsAiNotice}
         standMode={standMode}
         isComposingAi={isComposingAi}
@@ -1191,6 +2077,7 @@ export default function App() {
         }}
         onSwitchToClassics={() => handleSelectRepertoireSource('classics')}
         onRetryStudio={() => void serveNextEtude({ replaceCurrent: true })}
+        onRetryRepertoire={() => void loadOpeningClassicEtude(profileRef.current)}
         onDismissClassicsNotice={() => setClassicsAiNotice(null)}
       />
 
@@ -1285,6 +2172,7 @@ export default function App() {
         mirrorDock={profile.preferences.mirrorDock}
         connectAiModalOpen={connectAiModalOpen}
         pendingSteerText={pendingSteer?.previewText ?? null}
+        agyHarnessAvailable={agyHarnessAvailable}
         onStopAndSubmitVoice={voiceSteer.stopAndSubmit}
         onCancelVoice={voiceSteer.cancelListening}
         onDismissVoiceError={() => {
@@ -1303,6 +2191,7 @@ export default function App() {
           setPendingSteer(null);
         }}
         onQuickConnectGemini={handleQuickConnectGemini}
+        onQuickConnectAgyHarness={handleQuickConnectAgyHarness}
         onOpenFullAiSettings={() => {
           setAiDrawerTab('gemini');
           setAiDrawerOpen(true);
@@ -1324,6 +2213,7 @@ export default function App() {
         profile={profile}
         repertoireSource={repertoireSource}
         selectedClassicComposers={selectedClassicComposers}
+        classicsFavoritesOnly={classicsFavoritesOnly}
         activeReferenceId={activeReferenceId}
         referenceBowingVariant={referenceBowingVariant}
         focusMode={session.focusMode}
@@ -1331,6 +2221,8 @@ export default function App() {
         activeSteer={session.activeSteer}
         onSelectRepertoireSource={handleSelectRepertoireSource}
         onToggleClassicComposer={handleToggleClassicComposer}
+        onResetClassicComposers={handleResetClassicComposers}
+        onToggleClassicsFavoritesOnly={handleToggleClassicsFavoritesOnly}
         onSelectReferenceExcerpt={handleSelectReferenceExcerpt}
         onSelectReferenceBowing={handleSelectReferenceBowing}
         onSelectFocusMode={handleSelectFocusMode}
@@ -1340,13 +2232,14 @@ export default function App() {
         onClose={() => setWorkoutMixOpen(false)}
       />
 
-      {/* Journal & Gemini AI Drawer (Coach Notes, Compose, Gemini RAM Auth) */}
+      {/* Journal & AI Drawer (Coach Notes, Compose, Gemini BYOK / AGY Harness) */}
       <AiComposerDrawer
         open={aiDrawerOpen}
         initialTab={aiDrawerTab}
         profile={profile}
         practiceNotes={practiceNotes}
         llmConfig={llmConfig}
+        agyHarnessAvailable={agyHarnessAvailable}
         isComposing={isComposingAi}
         onUpdatePracticeNotes={handleUpdatePracticeNotes}
         onClearShortTermNotes={handleClearShortTermNotes}
@@ -1360,7 +2253,7 @@ export default function App() {
           setClassicsAiNotice(null);
           setStudioError(null);
           if (
-            isLlmConfigured(nextCfg) &&
+            isLlmReady(nextCfg) &&
             profileRef.current.preferences.repertoireSource === 'studio' &&
             sessionEtudesRef.current[currentIndexRef.current]?.source !== 'llm'
           ) {
@@ -1383,7 +2276,7 @@ export default function App() {
       {/* Session History & Bookmarked Favorites Drawer */}
       <HistoryDrawer
         open={historyOpen}
-        currentEtudeId={currentEtude.id}
+        currentEtudeId={currentEtude?.id ?? ''}
         sessionEtudes={sessionEtudes}
         bookmarks={profile.bookmarks}
         onOpenEtude={(openedEtude) => {

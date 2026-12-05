@@ -12,64 +12,15 @@ import type {
   PhysicalState,
   RepertoireSourceMode,
   SessionSteer,
-  SkillId,
   WorkoutFocusMode,
 } from '../types/etude';
 
-const SKILL_SHORT_LABELS: Record<SkillId, string> = {
-  shifting: 'Shifting',
-  arpeggios: 'Arpeggios',
-  double_stops: 'Double Stops',
-  crossed_double_stops: 'Crossed-Finger DS',
-  bowing: 'Bowing & Crossings',
-  agility: 'Agility & Trills',
-};
-
-const SKILL_COMPACT_LABELS: Record<SkillId, string> = {
-  shifting: 'Shifting',
-  arpeggios: 'Arpeggios',
-  double_stops: 'Dbl Stops',
-  crossed_double_stops: 'Crossed DS',
-  bowing: 'Bowing',
-  agility: 'Agility',
-};
-
-const STYLE_LABELS: Record<Etude['style'], string> = {
-  kreutzer: 'Kreutzer Style',
-  polo: 'Polo Style',
-  kreutzer_polo: 'Kreutzer · Polo',
-  custom: 'Custom Study',
-};
-
-const PHYSICAL_STATE_LABELS: Record<PhysicalState, string> = {
-  fresh: 'Fresh',
-  warming_up: 'Warming Up',
-  left_hand_recovery: 'LH Recovery · Bow-Focused',
-  bow_arm_recovery: 'Bow Arm Recovery · Lyrical',
-  gentle_cooldown: 'Gentle Cooldown',
-};
-
-function formatKeySignature(keySig: string): string {
-  if (!keySig) return 'C Major';
-  if (keySig.endsWith('m')) {
-    const root = keySig.slice(0, -1).replace('b', '♭').replace('#', '♯');
-    return `${root} Minor`;
-  }
-  const root = keySig.replace('b', '♭').replace('#', '♯');
-  return `${root} Major`;
-}
-
-function formatCompactKey(keySig: string): string {
-  if (!keySig) return 'C';
-  if (keySig.endsWith('m')) {
-    return `${keySig.slice(0, -1).replace('b', '♭').replace('#', '♯')}m`;
-  }
-  return keySig.replace('b', '♭').replace('#', '♯');
-}
-
 export interface TopBarProps {
-  etude: Etude;
+  etude: Etude | null;
   repertoireSource: RepertoireSourceMode;
+  classicsFavoritesOnly?: boolean;
+  favoriteClassicsCount?: number;
+  hasCustomClassicsFilter?: boolean;
   activeSteer: SessionSteer | null;
   physicalState: PhysicalState;
   focusMode: WorkoutFocusMode;
@@ -88,8 +39,11 @@ export interface TopBarProps {
 }
 
 export const TopBar: React.FC<TopBarProps> = ({
-  etude,
+  etude: _etude,
   repertoireSource,
+  classicsFavoritesOnly = false,
+  favoriteClassicsCount = 0,
+  hasCustomClassicsFilter = false,
   activeSteer,
   physicalState,
   focusMode,
@@ -106,11 +60,12 @@ export const TopBar: React.FC<TopBarProps> = ({
   onOpenHistory,
   onToggleDisplayPopover,
 }) => {
-  const steerBadgeText =
-    activeSteer?.summaryLabel ||
-    (physicalState !== 'fresh' ? PHYSICAL_STATE_LABELS[physicalState] : null);
+  const steerBadgeText = activeSteer?.summaryLabel ?? null;
 
-  const hasCustomFocus = focusMode !== 'auto_mix' || physicalState !== 'fresh';
+  const hasCustomFocus =
+    repertoireSource === 'classics'
+      ? Boolean(classicsFavoritesOnly || hasCustomClassicsFilter)
+      : focusMode !== 'auto_mix' || physicalState !== 'fresh';
   const dotCount = Math.min(8, Math.max(6, sessionCompletedCount));
 
   return (
@@ -121,7 +76,7 @@ export const TopBar: React.FC<TopBarProps> = ({
         borderBottom: '1px solid var(--border-subtle)',
       }}
     >
-      {/* Left Cluster: Brand + 2-Way Studio/Classics Toggle + Musical Context + Steer */}
+      {/* Left Cluster: Brand + 2-Way Studio/Classics Toggle + Active Filters */}
       <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
         <span
           className="hidden shrink-0 select-none pl-0.5 pr-1 font-serif text-[21px] font-semibold italic leading-none tracking-[-0.02em] sm:inline-block"
@@ -144,8 +99,8 @@ export const TopBar: React.FC<TopBarProps> = ({
         >
           {(
             [
-              { id: 'studio', label: 'Studio', title: 'Generative & Gemini AI Etudes' },
-              { id: 'classics', label: 'Classics', title: 'Classic Violin Masterworks (Bach, Paganini, Sitt)' },
+              { id: 'studio', label: 'Studio', title: 'AI-Composed Violin Etudes' },
+              { id: 'classics', label: 'Classics', title: 'Classic Violin Etude Books' },
             ] as const
           ).map((item) => {
             const active = repertoireSource === item.id;
@@ -169,37 +124,30 @@ export const TopBar: React.FC<TopBarProps> = ({
           })}
         </div>
 
-        {(repertoireSource === 'classics' || (isAiConnected && etude.source === 'llm')) && (
+        {repertoireSource === 'classics' && classicsFavoritesOnly && (
           <button
             type="button"
             onClick={onOpenWorkoutMix}
-            className="flex min-h-[36px] min-w-0 items-center gap-1.5 rounded-full px-2 py-1 text-left transition-transform active:scale-[0.98] sm:min-h-[38px] sm:px-3"
+            className="flex min-h-[30px] shrink-0 items-center gap-1 rounded-full px-2.5 text-[11.5px] font-semibold transition-transform active:scale-95 sm:min-h-[32px] sm:text-[12px]"
             style={{
-              backgroundColor: 'var(--bg-elevated)',
-              border: '1px solid var(--border-subtle)',
-              color: 'var(--ink-primary)',
+              backgroundColor: 'var(--accent-soft)',
+              color: 'var(--accent-primary)',
+              border: '1px solid var(--accent-primary)',
             }}
-            title="Open Practice Focus & Comfort"
+            title={
+              favoriteClassicsCount > 0
+                ? `Practicing from ★ ${favoriteClassicsCount} bookmarked Classics — click to adjust`
+                : 'Favorites Only is active — bookmark a Classics etude with ★ first'
+            }
+            aria-label="Classics Favorites Only mode active"
           >
-            <span className="truncate text-[12px] font-medium sm:text-[13px]">
-              <span className="hidden md:inline">
-                {repertoireSource === 'classics' ? 'Classics · ' : `${STYLE_LABELS[etude.style]} · `}
+            <span aria-hidden="true">★</span>
+            <span className="hidden sm:inline">Favorites</span>
+            {favoriteClassicsCount > 0 && (
+              <span className="font-mono text-[11px] tabular-nums">
+                {favoriteClassicsCount}
               </span>
-              <span className="sm:hidden">
-                {SKILL_COMPACT_LABELS[etude.skillId]} · {formatCompactKey(etude.keySignature)}
-              </span>
-              <span className="hidden sm:inline">{SKILL_SHORT_LABELS[etude.skillId]}</span>
-            </span>
-            <span
-              className="hidden h-3 w-px shrink-0 sm:inline-block"
-              style={{ backgroundColor: 'var(--border-strong)' }}
-            />
-            <span
-              className="hidden shrink-0 text-[12px] sm:inline"
-              style={{ color: 'var(--ink-secondary)' }}
-            >
-              {formatKeySignature(etude.keySignature)}
-            </span>
+            )}
           </button>
         )}
 

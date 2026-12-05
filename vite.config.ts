@@ -1,6 +1,7 @@
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import { viteSingleFile } from 'vite-plugin-singlefile';
+import { agyBridgePlugin } from './src/server/agyBridgePlugin';
 
 const isSingleFile = process.env.SINGLE_FILE === 'true';
 
@@ -8,6 +9,7 @@ export default defineConfig({
   base: './',
   plugins: [
     react(),
+    agyBridgePlugin(),
     ...(isSingleFile ? [viteSingleFile()] : []),
   ],
   server: {

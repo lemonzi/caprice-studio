@@ -13,20 +13,24 @@
 
 import {
   ALL_SKILL_IDS,
+  type ComfortLevel,
   type Etude,
   type EtudeStyle,
   type LlmModelInfo,
   type LlmProviderConfig,
   type Measure,
   type PhysicalLoad,
+  type PhysicalState,
   type PitchSpec,
   type PlayerProfile,
+  type RepertoireSourceMode,
   type SessionState,
   type SessionSteer,
   type SkillId,
   type StrainLevel,
   type ViolinString,
   type VoiceEvent,
+  type WorkoutFocusMode,
   type WorkoutPlan,
 } from '../types/etude';
 import { buildPlayerMemoryBrief, SKILL_META } from './adaptive';
@@ -40,6 +44,7 @@ import { validateAndRepairEtude } from './validator';
 export const GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta';
 export const GEMINI_API_KEY_URL = 'https://aistudio.google.com/app/apikey';
 export const GEMINI_DEFAULT_MODEL = 'gemini-2.5-flash';
+export const PREFETCH_TARGET = 3;
 
 export const GEMINI_CURATED_MODELS: readonly LlmModelInfo[] = [
   { id: 'gemini-2.5-flash', label: 'Gemini 2.5 Flash', supportsAudio: true },
@@ -55,6 +60,26 @@ export interface LlmCallOptions {
   temperature?: number;
   maxTokens?: number;
   timeoutMs?: number;
+  signal?: AbortSignal;
+}
+
+export type AgyRequestKind = 'compose_etude' | 'pick_classic' | 'semantic_steer' | 'json';
+
+export interface AgyCallOptions {
+  timeoutMs?: number;
+  signal?: AbortSignal;
+  pollIntervalMs?: number;
+  steerKey?: string;
+}
+
+export interface SteerKeyContext {
+  repertoireSource: RepertoireSourceMode;
+  activeSteer?: SessionSteer | null;
+  focusMode?: WorkoutFocusMode;
+  physicalState?: PhysicalState;
+  comfortLevel?: ComfortLevel;
+  selectedClassicComposers?: readonly string[];
+  classicsFavoritesOnly?: boolean;
 }
 
 export interface LlmConnectionResult {
@@ -65,16 +90,310 @@ export interface LlmConnectionResult {
 }
 
 /* ============================================================================
- * 2. Helpers & JSON Extraction
+ * 2. Helpers, AGY Bridge Client & JSON Extraction
  * ========================================================================== */
 
 function getEffectiveModel(config: LlmProviderConfig): string {
+  if (config.provider === 'agy_harness') {
+    return 'agy-subagent';
+  }
   const trimmed = config.model?.trim();
   return trimmed || GEMINI_DEFAULT_MODEL;
 }
 
-export function isLlmConfigured(config: LlmProviderConfig | null | undefined): boolean {
-  return Boolean(config && config.apiKey?.trim());
+export function isLlmReady(config: LlmProviderConfig | null | undefined): boolean {
+  if (!config) return false;
+  if (config.provider === 'agy_harness') return true;
+  return Boolean(config.apiKey?.trim());
+}
+
+export const isLlmConfigured = isLlmReady;
+
+/**
+ * Probes `./__agy/health` with a fast timeout to detect whether Caprice Studio
+ * is running behind the local AGY Vite dev/preview bridge.
+ * Always resolves to `false` on GitHub Pages / standalone static hosts.
+ */
+export async function probeAgyHarness(timeoutMs = 1500): Promise<boolean> {
+  try {
+    const resp = await fetchWithTimeout(
+      './__agy/health',
+      {
+        method: 'GET',
+        headers: { Accept: 'application/json' },
+      },
+      timeoutMs,
+    );
+    if (!resp.ok) return false;
+    const data = (await resp.json()) as Record<string, unknown>;
+    return data?.ok === true && data?.mode === 'agy-harness';
+  } catch {
+    return false;
+  }
+}
+
+function sleepAbortable(ms: number, signal?: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(new DOMException('Aborted', 'AbortError'));
+      return;
+    }
+    const onAbort = () => {
+      clearTimeout(timer);
+      reject(new DOMException('Aborted', 'AbortError'));
+    };
+    const timer = setTimeout(() => {
+      signal?.removeEventListener('abort', onAbort);
+      resolve();
+    }, ms);
+    signal?.addEventListener('abort', onAbort, { once: true });
+  });
+}
+
+function hashFnv1a32(input: string): string {
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < input.length; i += 1) {
+    hash ^= input.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return (hash >>> 0).toString(16).padStart(8, '0');
+}
+
+export type AgyPrefetchKind = 'compose_etude' | 'pick_classic';
+
+export interface AgyPrefetchWarmResult {
+  ok: boolean;
+  buffered: number;
+  target: number;
+  queued: boolean;
+}
+
+/**
+ * Computes a deterministic, filename-safe `steerKey` from the active session context
+ * so prefetched etudes / classic picks stay valid until the violinist re-steers or
+ * switches mode/filters.
+ */
+export function computeSteerKey(ctx: SteerKeyContext): string {
+  const mode = ctx.repertoireSource ?? 'classics';
+  const steer = ctx.activeSteer;
+  const composers =
+    mode === 'classics'
+      ? [...(ctx.selectedClassicComposers ?? [])]
+          .map((c) => c.trim())
+          .filter(Boolean)
+          .sort()
+          .join(',')
+      : '';
+
+  const canonical = JSON.stringify({
+    mode,
+    focusMode: ctx.focusMode ?? 'auto',
+    physicalState: ctx.physicalState ?? 'fresh',
+    comfortLevel: ctx.comfortLevel ?? 'returning_flow',
+    composers,
+    favoritesOnly: mode === 'classics' ? Boolean(ctx.classicsFavoritesOnly) : false,
+    steer: steer
+      ? {
+          summary: steer.summaryLabel?.trim() ?? '',
+          note: steer.freeformNote?.trim() ?? '',
+          physicalState: steer.physicalState,
+          prefer: [...(steer.preferSkills ?? [])].sort(),
+          avoid: [...(steer.avoidSkills ?? [])].sort(),
+          hints: [...(steer.techniqueHints ?? [])].sort(),
+          difficultyDelta: steer.difficultyDelta ?? 0,
+        }
+      : null,
+  });
+
+  const focusSlug = (ctx.focusMode ?? 'auto').replace(/[^a-zA-Z0-9_-]/g, '');
+  return `${mode}_${focusSlug}_${hashFnv1a32(canonical)}`;
+}
+
+function unwrapAgyPayload<T>(data: unknown): T {
+  if (data && typeof data === 'object' && !Array.isArray(data)) {
+    const record = data as Record<string, unknown>;
+    if (typeof record.error === 'string' && record.error) {
+      throw new Error(record.error);
+    }
+    if ('result' in record) {
+      return record.result as T;
+    }
+  }
+  return data as T;
+}
+
+/**
+ * Clears stale prefetched items on the local AGY bridge (`POST ./__agy/prefetch/clear`).
+ * Safe no-op when not in `agy_harness` mode or when running on a static host.
+ */
+export async function clearAgyPrefetch(
+  keepSteerKey?: string | readonly string[],
+  config?: LlmProviderConfig | null,
+): Promise<void> {
+  if (config && config.provider !== 'agy_harness') {
+    return;
+  }
+  const body =
+    Array.isArray(keepSteerKey)
+      ? { keepSteerKeys: [...keepSteerKey] }
+      : typeof keepSteerKey === 'string' && keepSteerKey.trim()
+        ? { keepSteerKey }
+        : {};
+  try {
+    await fetchWithTimeout(
+      './__agy/prefetch/clear',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      },
+      2500,
+    );
+  } catch {
+    // Non-fatal on static hosts or transient bridge disconnects
+  }
+}
+
+/**
+ * Eagerly warms the local AGY bridge prefetch buffer (`POST ./__agy/prefetch/warm`)
+ * for a given `(kind, steerKey)` pair so the AGY harness pre-generates up to `target`
+ * items in the background without blocking the music stand.
+ * Safe no-op when not in `agy_harness` mode or when running on a static host.
+ */
+export async function warmAgyPrefetch(
+  kind: AgyPrefetchKind,
+  steerKey: string,
+  payload: Record<string, unknown>,
+  config?: LlmProviderConfig | null,
+  target = PREFETCH_TARGET,
+): Promise<AgyPrefetchWarmResult | null> {
+  if (!config || config.provider !== 'agy_harness') {
+    return null;
+  }
+  const trimmedKey = steerKey.trim();
+  if (!trimmedKey) {
+    return null;
+  }
+  try {
+    const resp = await fetchWithTimeout(
+      './__agy/prefetch/warm',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          kind,
+          steerKey: trimmedKey,
+          target,
+          payload,
+        }),
+      },
+      2500,
+    );
+    if (!resp.ok) return null;
+    const data = (await resp.json()) as Partial<AgyPrefetchWarmResult>;
+    if (typeof data.ok === 'boolean' && typeof data.buffered === 'number') {
+      return {
+        ok: data.ok,
+        buffered: data.buffered,
+        target: typeof data.target === 'number' ? data.target : target,
+        queued: Boolean(data.queued),
+      };
+    }
+    return null;
+  } catch {
+    // Non-fatal on static hosts or transient bridge disconnects
+    return null;
+  }
+}
+
+/**
+ * Sends a structured request to the Vite AGY Bridge (`POST ./__agy/request`)
+ * and polls `GET ./__agy/response/:id` until an AGY subagent responds.
+ *
+ * When a matching prefetched response is already buffered for `options.steerKey`,
+ * the bridge returns `{ id, status: "ready", response }` in a single round-trip
+ * and we return immediately without polling.
+ */
+export async function callAgyHarness<T = unknown>(
+  kind: AgyRequestKind,
+  payload: Record<string, unknown>,
+  options: AgyCallOptions = {},
+): Promise<T> {
+  const timeoutMs = options.timeoutMs ?? 60_000;
+  const pollIntervalMs = options.pollIntervalMs ?? 400;
+  const deadline = Date.now() + timeoutMs;
+
+  const enqueueResp = await fetchWithTimeout(
+    './__agy/request',
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        kind,
+        payload,
+        ...(options.steerKey ? { steerKey: options.steerKey } : {}),
+      }),
+    },
+    Math.min(10_000, timeoutMs),
+    options.signal,
+  );
+
+  if (!enqueueResp.ok) {
+    throw new Error(await readErrorBody(enqueueResp));
+  }
+
+  const enqueueData = (await enqueueResp.json()) as {
+    id?: string;
+    status?: string;
+    response?: unknown;
+    error?: string;
+  };
+
+  if (enqueueData?.status === 'ready' && 'response' in enqueueData) {
+    return unwrapAgyPayload<T>(enqueueData.response);
+  }
+
+  if (!enqueueData?.id) {
+    throw new Error(enqueueData?.error || 'AGY bridge did not return a request ID.');
+  }
+
+  const requestId = enqueueData.id;
+  const responseUrl = `./__agy/response/${encodeURIComponent(requestId)}`;
+
+  while (Date.now() < deadline) {
+    if (options.signal?.aborted) {
+      throw new DOMException('Aborted', 'AbortError');
+    }
+
+    const remaining = Math.max(1000, deadline - Date.now());
+    const pollResp = await fetchWithTimeout(
+      responseUrl,
+      {
+        method: 'GET',
+        headers: { Accept: 'application/json' },
+      },
+      Math.min(10_000, remaining),
+      options.signal,
+    );
+
+    if (pollResp.status === 200) {
+      const data = (await pollResp.json()) as unknown;
+      return unwrapAgyPayload<T>(data);
+    }
+
+    if (pollResp.status !== 202) {
+      throw new Error(await readErrorBody(pollResp));
+    }
+
+    const waitMs = Math.min(pollIntervalMs, Math.max(0, deadline - Date.now()));
+    if (waitMs > 0) {
+      await sleepAbortable(waitMs, options.signal);
+    }
+  }
+
+  throw new Error(
+    `AGY Harness timed out after ${Math.round(timeoutMs / 1000)}s waiting for subagent response.`,
+  );
 }
 
 function parseVersionScore(modelId: string): number {
@@ -94,18 +413,33 @@ async function fetchWithTimeout(
   url: string,
   init: RequestInit,
   timeoutMs: number,
+  externalSignal?: AbortSignal,
 ): Promise<Response> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
+  const onExternalAbort = () => controller.abort();
+
+  if (externalSignal) {
+    if (externalSignal.aborted) {
+      clearTimeout(timer);
+      throw new DOMException('Aborted', 'AbortError');
+    }
+    externalSignal.addEventListener('abort', onExternalAbort, { once: true });
+  }
+
   try {
     return await fetch(url, { ...init, signal: controller.signal });
   } catch (err) {
     if (err instanceof Error && err.name === 'AbortError') {
+      if (externalSignal?.aborted) {
+        throw err;
+      }
       throw new Error(`Request timed out after ${Math.round(timeoutMs / 1000)}s`);
     }
     throw err;
   } finally {
     clearTimeout(timer);
+    externalSignal?.removeEventListener('abort', onExternalAbort);
   }
 }
 
@@ -223,12 +557,28 @@ export async function callLlmJson<T = unknown>(
   userParts: LlmContentPart[] | string,
   options: LlmCallOptions = {},
 ): Promise<T> {
-  if (!isLlmConfigured(config)) {
+  if (!isLlmReady(config)) {
     throw new Error('Google AI Studio API key is not connected yet.');
   }
 
   const parts: LlmContentPart[] =
     typeof userParts === 'string' ? [{ type: 'text', text: userParts }] : userParts;
+
+  if (config.provider === 'agy_harness') {
+    return callAgyHarness<T>(
+      'json',
+      {
+        systemPrompt,
+        userParts: parts,
+        temperature: options.temperature ?? 0.35,
+        maxTokens: options.maxTokens ?? 4096,
+      },
+      {
+        timeoutMs: options.timeoutMs ?? 60_000,
+        signal: options.signal,
+      },
+    );
+  }
 
   const model = getEffectiveModel(config);
   const temperature = options.temperature ?? 0.35;
@@ -261,6 +611,7 @@ export async function callLlmJson<T = unknown>(
       }),
     },
     timeoutMs,
+    options.signal,
   );
 
   if (!resp.ok) {
@@ -284,7 +635,28 @@ export async function callLlmJson<T = unknown>(
 export async function testLlmConnection(
   config: LlmProviderConfig,
 ): Promise<LlmConnectionResult> {
-  if (!isLlmConfigured(config)) {
+  if (config.provider === 'agy_harness') {
+    const startMs = Date.now();
+    const ok = await probeAgyHarness(2000);
+    const latencyMs = Math.max(1, Date.now() - startMs);
+    if (ok) {
+      return {
+        ok: true,
+        latencyMs,
+        model: 'agy-subagent',
+        message: `Connected to AGY Harness bridge (${latencyMs} ms · no API key needed)`,
+      };
+    }
+    return {
+      ok: false,
+      latencyMs,
+      model: 'agy-subagent',
+      message:
+        'AGY Harness bridge not detected — switch to Gemini API Key (BYOK) when running standalone.',
+    };
+  }
+
+  if (!isLlmReady(config)) {
     return {
       ok: false,
       message: 'Enter your Google AI Studio API key before testing connection.',
@@ -502,7 +874,7 @@ function hydrateRawEtude(
       : plan.pedagogicalDirectives.slice(0, 3),
     source: 'llm',
     llmMeta: {
-      provider: 'gemini',
+      provider: config.provider,
       model: getEffectiveModel(config),
       repairedCount: 0,
     },
@@ -562,6 +934,24 @@ function buildEtudeComposerUserPrompt(
   return lines.join('\n');
 }
 
+export function buildComposeEtudeAgyPayload(
+  plan: WorkoutPlan,
+  profile: PlayerProfile,
+  freeformPrompt?: string,
+  session?: SessionState,
+  journalMd?: import('./journal').PracticeNotes | string,
+): Record<string, unknown> {
+  const systemPrompt = buildEtudeComposerSystemPrompt();
+  const userPrompt = buildEtudeComposerUserPrompt(plan, profile, freeformPrompt, session, journalMd);
+  return {
+    attempt: 1,
+    plan,
+    freeformPrompt: freeformPrompt?.trim() || undefined,
+    systemPrompt,
+    userPrompt,
+  };
+}
+
 export async function generateLlmEtude(
   plan: WorkoutPlan,
   profile: PlayerProfile,
@@ -569,16 +959,36 @@ export async function generateLlmEtude(
   freeformPrompt?: string,
   session?: SessionState,
   journalMd?: import('./journal').PracticeNotes | string,
+  signal?: AbortSignal,
+  steerKey?: string,
 ): Promise<Etude> {
   const systemPrompt = buildEtudeComposerSystemPrompt();
   const userPrompt = buildEtudeComposerUserPrompt(plan, profile, freeformPrompt, session, journalMd);
 
-  const attemptCompose = async (promptText: string) => {
-    const raw = await callLlmJson<Record<string, unknown>>(config, systemPrompt, promptText, {
-      temperature: 0.45,
-      maxTokens: 6144,
-      timeoutMs: 28_000,
-    });
+  const attemptCompose = async (promptText: string, attemptNumber: number) => {
+    const raw =
+      config.provider === 'agy_harness'
+        ? await callAgyHarness<Record<string, unknown>>(
+            'compose_etude',
+            {
+              attempt: attemptNumber,
+              plan,
+              freeformPrompt: freeformPrompt?.trim() || undefined,
+              systemPrompt,
+              userPrompt: promptText,
+            },
+            {
+              timeoutMs: 60_000,
+              signal,
+              steerKey: attemptNumber === 1 ? steerKey : undefined,
+            },
+          )
+        : await callLlmJson<Record<string, unknown>>(config, systemPrompt, promptText, {
+            temperature: 0.45,
+            maxTokens: 6144,
+            timeoutMs: 28_000,
+            signal,
+          });
     const hydrated = hydrateRawEtude(raw, plan, config);
     const report = validateAndRepairEtude(hydrated);
     const repairedCount = report.issues.filter((i) => i.severity === 'repaired').length;
@@ -586,7 +996,7 @@ export async function generateLlmEtude(
       ...report.etude,
       source: 'llm',
       llmMeta: {
-        provider: 'gemini',
+        provider: config.provider,
         model: getEffectiveModel(config),
         repairedCount,
       },
@@ -595,7 +1005,7 @@ export async function generateLlmEtude(
   };
 
   // Attempt 1
-  const first = await attemptCompose(userPrompt);
+  const first = await attemptCompose(userPrompt, 1);
   if (first.report.valid && first.etude.measures.length > 0) {
     return first.etude;
   }
@@ -615,15 +1025,18 @@ export async function generateLlmEtude(
     'Please regenerate a clean, valid, playable JSON etude fixing every error above.',
   ].join('\n');
 
-  const second = await attemptCompose(retryPrompt);
+  const second = await attemptCompose(retryPrompt, 2);
   if (second.report.valid && second.etude.measures.length > 0) {
     return second.etude;
   }
 
+  const providerLabel = config.provider === 'agy_harness' ? 'AGY Harness' : 'Gemini';
   throw new Error(
-    `Gemini composition could not pass biomechanical validation after retry (${second.report.issues.filter((i) => i.severity === 'error').length} errors).`,
+    `${providerLabel} composition could not pass biomechanical validation after retry (${second.report.issues.filter((i) => i.severity === 'error').length} errors).`,
   );
 }
+
+export const generateEtudeWithLlm = generateLlmEtude;
 
 const VALID_BOWING_VARIANT_IDS = new Set([
   'detache',
@@ -634,22 +1047,30 @@ const VALID_BOWING_VARIANT_IDS = new Set([
   'martele',
 ]);
 
-export async function pickClassicWithGemini(
+export function buildPickClassicAgyPayload(
   candidates: readonly import('./referenceLibrary').ReferenceExcerptMeta[],
   recentIds: string[],
   journalMd: import('./journal').PracticeNotes | string,
   activeSteer: SessionSteer | null,
-  config: LlmProviderConfig,
-): Promise<{ excerptId: string; bowingVariant?: string; coachingReply?: string }> {
-  if (!isLlmConfigured(config)) {
-    throw new Error('Gemini API key is not configured.');
-  }
-  if (candidates.length === 0) {
-    throw new Error('No classic repertoire candidates available.');
-  }
+  options?: { favoritesOnly?: boolean; excludeId?: string },
+): {
+  effectiveCandidates: readonly import('./referenceLibrary').ReferenceExcerptMeta[];
+  systemPrompt: string;
+  userPrompt: string;
+  payload: Record<string, unknown>;
+} {
+  const cleanExclude = options?.excludeId
+    ? options.excludeId.replace(/^ref_/, '').split('__')[0]
+    : null;
+  const nonCurrentCandidates =
+    cleanExclude && candidates.length >= 2
+      ? candidates.filter((c) => c.id !== cleanExclude)
+      : candidates;
+  const effectiveCandidates =
+    nonCurrentCandidates.length > 0 ? nonCurrentCandidates : candidates;
 
   const journalContext = buildJournalContextForLlm(journalMd);
-  const candidateLines = candidates.map(
+  const candidateLines = effectiveCandidates.map(
     (c) =>
       `- id="${c.id}" | composer="${c.composer}" | title="${c.workTitle}" | section="${c.sectionLabel}" | key=${c.keySignature} | skill=${c.skill} | difficulty=${c.difficulty}/10 | strings=${c.targetStrings.join(',')} | supportsBowingVariants=${c.supportsBowingVariants}`,
   );
@@ -669,22 +1090,73 @@ export async function pickClassicWithGemini(
     journalContext,
     '',
     steerLine,
+    ...(options?.favoritesOnly
+      ? ['Selection Mode: Favorites Only (strictly choose from the violinist’s bookmarked Classics listed below).']
+      : []),
     `Recently played excerpt IDs (avoid if alternatives exist): ${recentIds.join(', ') || 'none'}`,
     '',
     'CANDIDATES:',
     ...candidateLines,
   ].join('\n');
 
-  const raw = await callLlmJson<Record<string, unknown>>(config, systemPrompt, userPrompt, {
-    temperature: 0.3,
-    maxTokens: 512,
-    timeoutMs: 14_000,
-  });
+  return {
+    effectiveCandidates,
+    systemPrompt,
+    userPrompt,
+    payload: {
+      candidates: effectiveCandidates,
+      recentIds,
+      activeSteer,
+      favoritesOnly: Boolean(options?.favoritesOnly),
+      excludeId: cleanExclude ?? undefined,
+      systemPrompt,
+      userPrompt,
+    },
+  };
+}
+
+export async function pickClassicWithGemini(
+  candidates: readonly import('./referenceLibrary').ReferenceExcerptMeta[],
+  recentIds: string[],
+  journalMd: import('./journal').PracticeNotes | string,
+  activeSteer: SessionSteer | null,
+  config: LlmProviderConfig,
+  options?: { favoritesOnly?: boolean; excludeId?: string; signal?: AbortSignal; steerKey?: string },
+): Promise<{ excerptId: string; bowingVariant?: string; coachingReply?: string }> {
+  if (!isLlmReady(config)) {
+    throw new Error('AI backend is not configured.');
+  }
+  if (candidates.length === 0) {
+    throw new Error('No classic repertoire candidates available.');
+  }
+
+  const { effectiveCandidates, systemPrompt, userPrompt, payload } = buildPickClassicAgyPayload(
+    candidates,
+    recentIds,
+    journalMd,
+    activeSteer,
+    options,
+  );
+
+  const raw =
+    config.provider === 'agy_harness'
+      ? await callAgyHarness<Record<string, unknown>>(
+          'pick_classic',
+          payload,
+          { timeoutMs: 60_000, signal: options?.signal, steerKey: options?.steerKey },
+        )
+      : await callLlmJson<Record<string, unknown>>(config, systemPrompt, userPrompt, {
+          temperature: 0.3,
+          maxTokens: 512,
+          timeoutMs: 14_000,
+          signal: options?.signal,
+        });
 
   const rawId = typeof raw.excerptId === 'string' ? raw.excerptId.replace(/^ref_/, '').trim() : '';
-  const matched = candidates.find((c) => c.id === rawId);
+  const matched = effectiveCandidates.find((c) => c.id === rawId);
   if (!matched) {
-    throw new Error(`Gemini returned an invalid classic excerptId ("${rawId || 'empty'}").`);
+    const providerLabel = config.provider === 'agy_harness' ? 'AGY Harness' : 'Gemini';
+    throw new Error(`${providerLabel} returned an invalid classic excerptId ("${rawId || 'empty'}").`);
   }
 
   const rawVariant =
@@ -705,3 +1177,5 @@ export async function pickClassicWithGemini(
     ...(coachingReply ? { coachingReply } : {}),
   };
 }
+
+export const selectReferenceEtudeWithLlm = pickClassicWithGemini;

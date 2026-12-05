@@ -2,18 +2,19 @@
  * Public-Domain Verbatim Violin Etude & Solo Repertoire Reference Library.
  *
  * STRICT PUBLIC-DOMAIN & VERBATIM ACCURACY POLICY:
- * - Every composer included here is strictly pre-1900 / >100 years public domain:
- *   J.S. Bach (1685–1750), Niccolò Paganini (1782–1840), Hans Sitt (1850–1922, Op. 32 pub. 1888).
- * - Every single pitch and rhythm in `VERBATIM_BARS` was extracted programmatically from verified
- *   public-domain symbolic scores (Bach Violin Dataset MusicXML & Mutopia Project LilyPond `.ly`)
- *   and checked for exact measure tick sums and violin range before embedding.
- * - Long works are split into musical, full 13" conservatory page chunks (16–24 bars) organized
- *   by target string / technical focus.
+ * - Every composer included here is strictly pre-1900 / >100 years public domain
+ *   (e.g., J.S. Bach, Niccolò Paganini, Hans Sitt, Rodolphe Kreutzer, Enrico Polo).
+ * - Repertoire data lives outside the JS bundle in `public/repertoire/catalog.json`
+ *   and per-book JSON files under `public/repertoire/books/<bookId>.json`, loaded
+ *   lazily on demand via `fetch` in browsers and via `node:fs/promises` in Node/Vitest.
+ * - Long works are split into musical, full 13" conservatory page chunks (11–16 bars)
+ *   organized by target string / technical focus.
  */
 
 import type {
   ArticulationType,
   BaseDuration,
+  BookmarkedEtude,
   Etude,
   FingerNumber,
   Measure,
@@ -34,7 +35,13 @@ import {
 } from './violinTheory';
 import { validateAndRepairEtude } from './validator';
 
+export interface FermataTarget {
+  measure: number;
+  event: number;
+}
+
 export interface ReferenceExcerptMeta {
+  bookId: string;
   id: string;
   composer: string;
   workTitle: string;
@@ -48,10 +55,33 @@ export interface ReferenceExcerptMeta {
   tempoBpm: number;
   tempoMarking: string;
   difficulty: number;
+  lhStrain: StrainLevel;
+  rhStrain: StrainLevel;
+  physicalLoad: PhysicalLoad;
   supportsBowingVariants: boolean;
   sourceAttribution: string;
   publicDomainNote: string;
   coachingCue: string;
+  fermataAt?: FermataTarget[];
+  bariolage?: boolean;
+}
+
+export interface BookExcerpt extends Omit<ReferenceExcerptMeta, 'bookId'> {
+  bookId?: string;
+  bars: string[];
+}
+
+export interface RepertoireBook {
+  bookId: string;
+  composer: string;
+  collectionTitle: string;
+  excerpts: BookExcerpt[];
+}
+
+export interface RepertoireCatalog {
+  version: number;
+  composers: string[];
+  excerpts: ReferenceExcerptMeta[];
 }
 
 export interface ReferenceBowingVariant {
@@ -100,690 +130,6 @@ export const REFERENCE_BOWING_VARIANTS: readonly ReferenceBowingVariant[] = [
   },
 ] as const;
 
-interface InternalMeta extends ReferenceExcerptMeta {
-  lhStrain: StrainLevel;
-  rhStrain: StrainLevel;
-  physicalLoad: PhysicalLoad;
-}
-
-const INTERNAL_EXCERPTS: readonly InternalMeta[] = [
-  {
-    "id": "sitt_32_5_detache",
-    "composer": "Hans Sitt",
-    "workTitle": "100 Etudes, Op. 32 — No. 5 in C Major",
-    "sectionLabel": "Détaché & Bowing Variants (Bars 1–16)",
-    "barRange": "Bars 1–16",
-    "barCount": 16,
-    "targetStrings": [
-      "D",
-      "A",
-      "E"
-    ],
-    "skill": "bowing",
-    "keySignature": "C",
-    "timeSignature": {
-      "beats": 4,
-      "beatValue": 4
-    },
-    "tempoBpm": 108,
-    "tempoMarking": "Allegro moderato",
-    "difficulty": 4,
-    "lhStrain": 2,
-    "rhStrain": 3,
-    "physicalLoad": "medium",
-    "supportsBowingVariants": true,
-    "sourceAttribution": "Hans Sitt, 100 Etudes Op. 32, Book 1 (1888) — Mutopia Project LilyPond (Mutopia #929)",
-    "publicDomainNote": "Public Domain worldwide (published 1888; composer died 1922).",
-    "coachingCue": "Keep right elbow level across D–A–E crossings; try Kreutzer-style 2+2, 3+1, or martelé bowing variants."
-  },
-  {
-    "id": "sitt_32_18_broken_thirds",
-    "composer": "Hans Sitt",
-    "workTitle": "100 Etudes, Op. 32 — No. 18 in D Major",
-    "sectionLabel": "Broken Thirds & String Agility (Bars 1–12)",
-    "barRange": "Bars 1–12",
-    "barCount": 12,
-    "targetStrings": [
-      "G",
-      "D",
-      "A",
-      "E"
-    ],
-    "skill": "agility",
-    "keySignature": "D",
-    "timeSignature": {
-      "beats": 4,
-      "beatValue": 4
-    },
-    "tempoBpm": 88,
-    "tempoMarking": "Moderato",
-    "difficulty": 5,
-    "lhStrain": 3,
-    "rhStrain": 3,
-    "physicalLoad": "medium",
-    "supportsBowingVariants": true,
-    "sourceAttribution": "Hans Sitt, 100 Etudes Op. 32, Book 1 (1888) — Mutopia Project LilyPond (Mutopia #929)",
-    "publicDomainNote": "Public Domain worldwide (published 1888; composer died 1922).",
-    "coachingCue": "Keep fingers hovering close to the string in broken-third frames; prepare 4th finger cleanly on string crossings."
-  },
-  {
-    "id": "sitt_32_20_arpeggios",
-    "composer": "Hans Sitt",
-    "workTitle": "100 Etudes, Op. 32 — No. 20 in D Major",
-    "sectionLabel": "6/8 Sweeping Arpeggios (Bars 1–16)",
-    "barRange": "Bars 1–16",
-    "barCount": 16,
-    "targetStrings": [
-      "D",
-      "A",
-      "E"
-    ],
-    "skill": "arpeggios",
-    "keySignature": "D",
-    "timeSignature": {
-      "beats": 6,
-      "beatValue": 8
-    },
-    "tempoBpm": 84,
-    "tempoMarking": "Moderato",
-    "difficulty": 5,
-    "lhStrain": 2,
-    "rhStrain": 3,
-    "physicalLoad": "medium",
-    "supportsBowingVariants": true,
-    "sourceAttribution": "Hans Sitt, 100 Etudes Op. 32, Book 1 (1888) — Mutopia Project LilyPond (Mutopia #929)",
-    "publicDomainNote": "Public Domain worldwide (published 1888; composer died 1922).",
-    "coachingCue": "Sculpt 6-note arpeggio waves with a fluid circular right-arm plane across D, A, and E strings."
-  },
-  {
-    "id": "bach_1006_opening",
-    "composer": "J.S. Bach",
-    "workTitle": "Partita No. 3 in E Major, BWV 1006 — Preludio",
-    "sectionLabel": "Opening Exposition & First Bariolage (Bars 1–16)",
-    "barRange": "Bars 1–16",
-    "barCount": 16,
-    "targetStrings": [
-      "D",
-      "A",
-      "E"
-    ],
-    "skill": "bowing",
-    "keySignature": "E",
-    "timeSignature": {
-      "beats": 3,
-      "beatValue": 4
-    },
-    "tempoBpm": 112,
-    "tempoMarking": "Allegro",
-    "difficulty": 7,
-    "lhStrain": 3,
-    "rhStrain": 4,
-    "physicalLoad": "medium",
-    "supportsBowingVariants": true,
-    "sourceAttribution": "J.S. Bach, Sei Solo BWV 1006 (1720) — Bach Violin Dataset MusicXML (Public Domain)",
-    "publicDomainNote": "Public Domain worldwide (composed 1720; composer died 1750).",
-    "coachingCue": "Match open E with 4th-finger E on the A string starting in bar 13; keep wrist supple in upper-middle détaché."
-  },
-  {
-    "id": "bach_1006_bariolage_ae",
-    "composer": "J.S. Bach",
-    "workTitle": "Partita No. 3 in E Major, BWV 1006 — Preludio",
-    "sectionLabel": "Open-E & A-String Bariolage Descent (Bars 13–28)",
-    "barRange": "Bars 13–28",
-    "barCount": 16,
-    "targetStrings": [
-      "A",
-      "E"
-    ],
-    "skill": "bowing",
-    "keySignature": "E",
-    "timeSignature": {
-      "beats": 3,
-      "beatValue": 4
-    },
-    "tempoBpm": 112,
-    "tempoMarking": "Allegro",
-    "difficulty": 7,
-    "lhStrain": 3,
-    "rhStrain": 4,
-    "physicalLoad": "medium",
-    "supportsBowingVariants": false,
-    "sourceAttribution": "J.S. Bach, Sei Solo BWV 1006 (1720) — Bach Violin Dataset MusicXML (Public Domain)",
-    "publicDomainNote": "Public Domain worldwide (composed 1720; composer died 1750).",
-    "coachingCue": "Iconic A/E-string bariolage: keep the bow hair close to both strings so the shimmering E5 pedal rings effortlessly."
-  },
-  {
-    "id": "bach_1006_low_strings",
-    "composer": "J.S. Bach",
-    "workTitle": "Partita No. 3 in E Major, BWV 1006 — Preludio",
-    "sectionLabel": "Low-String Compound Sequence (Bars 29–44)",
-    "barRange": "Bars 29–44",
-    "barCount": 16,
-    "targetStrings": [
-      "G",
-      "D",
-      "A"
-    ],
-    "skill": "arpeggios",
-    "keySignature": "E",
-    "timeSignature": {
-      "beats": 3,
-      "beatValue": 4
-    },
-    "tempoBpm": 108,
-    "tempoMarking": "Allegro",
-    "difficulty": 7,
-    "lhStrain": 3,
-    "rhStrain": 3,
-    "physicalLoad": "medium",
-    "supportsBowingVariants": true,
-    "sourceAttribution": "J.S. Bach, Sei Solo BWV 1006 (1720) — Bach Violin Dataset MusicXML (Public Domain)",
-    "publicDomainNote": "Public Domain worldwide (composed 1720; composer died 1750).",
-    "coachingCue": "Bring out the rising bass line on G and D strings as the harmony sequences into C# minor."
-  },
-  {
-    "id": "bach_1006_mid_sequence",
-    "composer": "J.S. Bach",
-    "workTitle": "Partita No. 3 in E Major, BWV 1006 — Preludio",
-    "sectionLabel": "Mid-Movement Dominant Sequence (Bars 67–82)",
-    "barRange": "Bars 67–82",
-    "barCount": 16,
-    "targetStrings": [
-      "G",
-      "D",
-      "A",
-      "E"
-    ],
-    "skill": "arpeggios",
-    "keySignature": "E",
-    "timeSignature": {
-      "beats": 3,
-      "beatValue": 4
-    },
-    "tempoBpm": 110,
-    "tempoMarking": "Allegro",
-    "difficulty": 8,
-    "lhStrain": 4,
-    "rhStrain": 4,
-    "physicalLoad": "high",
-    "supportsBowingVariants": false,
-    "sourceAttribution": "J.S. Bach, Sei Solo BWV 1006 (1720) — Bach Violin Dataset MusicXML (Public Domain)",
-    "publicDomainNote": "Public Domain worldwide (composed 1720; composer died 1750).",
-    "coachingCue": "Voice the implied 2-part counterpoint across all four strings with steady middle-bow articulation."
-  },
-  {
-    "id": "bach_1001_presto_cascade",
-    "composer": "J.S. Bach",
-    "workTitle": "Sonata No. 1 in G Minor, BWV 1001 — Presto",
-    "sectionLabel": "Opening 4-String Arpeggio Cascade (Bars 1–16)",
-    "barRange": "Bars 1–16",
-    "barCount": 16,
-    "targetStrings": [
-      "G",
-      "D",
-      "A",
-      "E"
-    ],
-    "skill": "arpeggios",
-    "keySignature": "Gm",
-    "timeSignature": {
-      "beats": 3,
-      "beatValue": 8
-    },
-    "tempoBpm": 76,
-    "tempoMarking": "Presto",
-    "difficulty": 7,
-    "lhStrain": 3,
-    "rhStrain": 4,
-    "physicalLoad": "medium",
-    "supportsBowingVariants": true,
-    "sourceAttribution": "J.S. Bach, Sei Solo BWV 1001 (1720) — Bach Violin Dataset MusicXML (Public Domain)",
-    "publicDomainNote": "Public Domain worldwide (composed 1720; composer died 1750).",
-    "coachingCue": "Feel each 3/8 bar in one buoyant pulse; block left-hand triad frames ahead of string crossings."
-  },
-  {
-    "id": "bach_1001_presto_crossings",
-    "composer": "J.S. Bach",
-    "workTitle": "Sonata No. 1 in G Minor, BWV 1001 — Presto",
-    "sectionLabel": "Sequential String-Crossing Waves (Bars 25–40)",
-    "barRange": "Bars 25–40",
-    "barCount": 16,
-    "targetStrings": [
-      "G",
-      "D",
-      "A",
-      "E"
-    ],
-    "skill": "bowing",
-    "keySignature": "Gm",
-    "timeSignature": {
-      "beats": 3,
-      "beatValue": 8
-    },
-    "tempoBpm": 76,
-    "tempoMarking": "Presto",
-    "difficulty": 7,
-    "lhStrain": 3,
-    "rhStrain": 4,
-    "physicalLoad": "medium",
-    "supportsBowingVariants": true,
-    "sourceAttribution": "J.S. Bach, Sei Solo BWV 1001 (1720) — Bach Violin Dataset MusicXML (Public Domain)",
-    "publicDomainNote": "Public Domain worldwide (composed 1720; composer died 1750).",
-    "coachingCue": "Keep bow strokes compact at the balance point; lean gently into each harmonic sequence downbeat."
-  },
-  {
-    "id": "bach_1002_corrente_double",
-    "composer": "J.S. Bach",
-    "workTitle": "Partita No. 1 in B Minor, BWV 1002 — Corrente Double",
-    "sectionLabel": "Continuous Scalar & Crossing Agility (Bars 1–16)",
-    "barRange": "Bars 1–16",
-    "barCount": 16,
-    "targetStrings": [
-      "G",
-      "D",
-      "A",
-      "E"
-    ],
-    "skill": "agility",
-    "keySignature": "Bm",
-    "timeSignature": {
-      "beats": 3,
-      "beatValue": 4
-    },
-    "tempoBpm": 96,
-    "tempoMarking": "Presto (Double)",
-    "difficulty": 7,
-    "lhStrain": 4,
-    "rhStrain": 3,
-    "physicalLoad": "medium",
-    "supportsBowingVariants": true,
-    "sourceAttribution": "J.S. Bach, Sei Solo BWV 1002 (1720) — Bach Violin Dataset MusicXML (Public Domain)",
-    "publicDomainNote": "Public Domain worldwide (composed 1720; composer died 1750).",
-    "coachingCue": "Crisp left-hand articulation through B-minor melodic scales; keep 1st-finger anchor relaxed across 3-string sweeps."
-  },
-  {
-    "id": "paganini_2_opening",
-    "composer": "Niccolò Paganini",
-    "workTitle": "24 Caprices, Op. 1 — No. 2 in B Minor",
-    "sectionLabel": "String-Crossing Exposition (Bars 1–12)",
-    "barRange": "Bars 1–12",
-    "barCount": 12,
-    "targetStrings": [
-      "G",
-      "D",
-      "A",
-      "E"
-    ],
-    "skill": "shifting",
-    "keySignature": "Bm",
-    "timeSignature": {
-      "beats": 6,
-      "beatValue": 8
-    },
-    "tempoBpm": 72,
-    "tempoMarking": "Moderato",
-    "difficulty": 9,
-    "lhStrain": 4,
-    "rhStrain": 5,
-    "physicalLoad": "high",
-    "supportsBowingVariants": false,
-    "sourceAttribution": "Niccolò Paganini, 24 Caprices Op. 1 (1820, Ricordi 1836) — Mutopia Project LilyPond (Mutopia #996)",
-    "publicDomainNote": "Public Domain worldwide (published 1820; composer died 1840).",
-    "coachingCue": "Keep the upper pivot note resonant while leaping across non-adjacent strings; relax the bow wrist on wide crossings."
-  },
-  {
-    "id": "paganini_2_development",
-    "composer": "Niccolò Paganini",
-    "workTitle": "24 Caprices, Op. 1 — No. 2 in B Minor",
-    "sectionLabel": "F# Cadence & D-Major Episode (Bars 13–23)",
-    "barRange": "Bars 13–23",
-    "barCount": 11,
-    "targetStrings": [
-      "G",
-      "D",
-      "A",
-      "E"
-    ],
-    "skill": "shifting",
-    "keySignature": "Bm",
-    "timeSignature": {
-      "beats": 6,
-      "beatValue": 8
-    },
-    "tempoBpm": 72,
-    "tempoMarking": "Moderato",
-    "difficulty": 9,
-    "lhStrain": 4,
-    "rhStrain": 5,
-    "physicalLoad": "high",
-    "supportsBowingVariants": false,
-    "sourceAttribution": "Niccolò Paganini, 24 Caprices Op. 1 (1820, Ricordi 1836) — Mutopia Project LilyPond (Mutopia #996)",
-    "publicDomainNote": "Public Domain worldwide (published 1820; composer died 1840).",
-    "coachingCue": "Project the D-major pedal A5 cleanly over descending G and D string crossings."
-  },
-  {
-    "id": "paganini_24_theme",
-    "composer": "Niccolò Paganini",
-    "workTitle": "24 Caprices, Op. 1 — No. 24 in A Minor",
-    "sectionLabel": "Tema (16 Bars, Repeat Written Out)",
-    "barRange": "Tema (16 bars)",
-    "barCount": 16,
-    "targetStrings": [
-      "D",
-      "A",
-      "E"
-    ],
-    "skill": "bowing",
-    "keySignature": "Am",
-    "timeSignature": {
-      "beats": 2,
-      "beatValue": 4
-    },
-    "tempoBpm": 108,
-    "tempoMarking": "Tema: Quasi Presto",
-    "difficulty": 6,
-    "lhStrain": 2,
-    "rhStrain": 4,
-    "physicalLoad": "medium",
-    "supportsBowingVariants": false,
-    "sourceAttribution": "Niccolò Paganini, 24 Caprices Op. 1 (1820, Ricordi 1836) — Mutopia Project LilyPond (Mutopia #2000)",
-    "publicDomainNote": "Public Domain worldwide (published 1820; composer died 1840).",
-    "coachingCue": "Crisp off-the-string pickup into each slurred 16th turn; keep the 2/4 dance pulse light and taut."
-  },
-  {
-    "id": "paganini_24_var2",
-    "composer": "Niccolò Paganini",
-    "workTitle": "24 Caprices, Op. 1 — No. 24 in A Minor",
-    "sectionLabel": "Variation II: Chromatic Agility (16 Bars)",
-    "barRange": "Var. II (16 bars)",
-    "barCount": 16,
-    "targetStrings": [
-      "D",
-      "A",
-      "E"
-    ],
-    "skill": "agility",
-    "keySignature": "Am",
-    "timeSignature": {
-      "beats": 2,
-      "beatValue": 4
-    },
-    "tempoBpm": 96,
-    "tempoMarking": "Var. II: Quasi Presto",
-    "difficulty": 8,
-    "lhStrain": 4,
-    "rhStrain": 3,
-    "physicalLoad": "high",
-    "supportsBowingVariants": true,
-    "sourceAttribution": "Niccolò Paganini, 24 Caprices Op. 1 (1820, Ricordi 1836) — Mutopia Project LilyPond (Mutopia #2000)",
-    "publicDomainNote": "Public Domain worldwide (published 1820; composer died 1840).",
-    "coachingCue": "Keep half-step chromatic lower-neighbor oscillations light and even; avoid pressing the left thumb."
-  }
-] as const;
-
-export const REFERENCE_EXCERPTS: readonly ReferenceExcerptMeta[] = INTERNAL_EXCERPTS.map(
-  ({ lhStrain: _lh, rhStrain: _rh, physicalLoad: _pl, ...meta }) => meta,
-);
-
-const COMPOSER_DISPLAY_ORDER = ['J.S. Bach', 'Niccolò Paganini', 'Hans Sitt'];
-
-export const REFERENCE_COMPOSERS: readonly string[] = Array.from(
-  new Set(REFERENCE_EXCERPTS.map((e) => e.composer)),
-).sort((a, b) => {
-  const idxA = COMPOSER_DISPLAY_ORDER.indexOf(a);
-  const idxB = COMPOSER_DISPLAY_ORDER.indexOf(b);
-  if (idxA !== -1 && idxB !== -1) return idxA - idxB;
-  if (idxA !== -1) return -1;
-  if (idxB !== -1) return 1;
-  return a.localeCompare(b);
-});
-
-/**
- * Compact verbatim bar notation extracted directly from verified public-domain symbolic scores.
- * Token format: `<vexKey>[+<vexKey>]:<ticks16>` or `R:<ticks16>` (1 tick = 1 sixteenth note).
- */
-const VERBATIM_BARS: Readonly<Record<string, readonly string[]>> = {
-  "bach_1006_opening": [
-    "R:2 e/6:1 d#/6:1 e/6:2 b/5:2 g#/5:2 b/5:2",
-    "e/5:1 f#/5:1 e/5:1 d#/5:1 e/5:2 b/4:2 g#/4:2 b/4:2",
-    "e/4:1 b/4:1 f#/4:1 b/4:1 g#/4:1 b/4:1 a/4:1 b/4:1 g#/4:1 b/4:1 f#/4:1 b/4:1",
-    "e/4:1 e/5:1 d#/5:1 c#/5:1 b/4:1 e/5:1 d#/5:1 c#/5:1 b/4:1 a/4:1 g#/4:1 f#/4:1",
-    "e/4:1 b/4:1 f#/4:1 b/4:1 g#/4:1 b/4:1 a/4:1 b/4:1 g#/4:1 b/4:1 f#/4:1 b/4:1",
-    "e/4:1 e/5:1 d#/5:1 c#/5:1 b/4:1 e/5:1 d#/5:1 c#/5:1 b/4:1 a/4:1 g#/4:1 f#/4:1",
-    "e/4:1 f#/4:1 g#/4:1 a/4:1 b/4:1 c#/5:1 d#/5:1 e/5:1 f#/5:1 g#/5:1 a/5:1 f#/5:1",
-    "g#/5:1 b/5:1 e/5:1 f#/5:1 g#/5:1 a/5:1 b/5:1 c#/6:1 d#/6:1 e/6:1 c#/6:1 d#/6:1",
-    "e/6:1 b/5:1 a/5:1 b/5:1 g#/5:1 b/5:1 a/5:1 b/5:1 g#/5:1 b/5:1 f#/5:1 b/5:1",
-    "e/5:1 e/6:1 d#/6:1 c#/6:1 b/5:1 e/5:1 c#/6:1 e/5:1 b/5:1 e/5:1 a/5:1 e/5:1",
-    "g#/5:1 b/5:1 f#/5:1 b/5:1 g#/5:1 b/5:1 a/5:1 b/5:1 g#/5:1 b/5:1 f#/5:1 b/5:1",
-    "e/5:1 e/6:1 d#/6:1 c#/6:1 b/5:1 e/5:1 c#/6:1 e/5:1 b/5:1 e/5:1 a/5:1 e/5:1",
-    "g#/5:1 e/5:1 e/5:1 e/5:1 d#/5:1 e/5:1 e/5:1 e/5:1 f#/5:1 e/5:1 d#/5:1 e/5:1",
-    "e/5:1 e/5:1 g#/5:1 e/5:1 f#/5:1 e/5:1 g#/5:1 e/5:1 a/5:1 e/5:1 f#/5:1 e/5:1",
-    "g#/5:1 e/5:1 e/5:1 e/5:1 d#/5:1 e/5:1 e/5:1 e/5:1 f#/5:1 e/5:1 d#/5:1 e/5:1",
-    "e/5:1 e/5:1 g#/5:1 e/5:1 f#/5:1 e/5:1 g#/5:1 e/5:1 a/5:1 e/5:1 f#/5:1 e/5:1"
-  ],
-  "bach_1006_bariolage_ae": [
-    "g#/5:1 e/5:1 e/5:1 e/5:1 d#/5:1 e/5:1 e/5:1 e/5:1 f#/5:1 e/5:1 d#/5:1 e/5:1",
-    "e/5:1 e/5:1 g#/5:1 e/5:1 f#/5:1 e/5:1 g#/5:1 e/5:1 a/5:1 e/5:1 f#/5:1 e/5:1",
-    "g#/5:1 e/5:1 e/5:1 e/5:1 d#/5:1 e/5:1 e/5:1 e/5:1 f#/5:1 e/5:1 d#/5:1 e/5:1",
-    "e/5:1 e/5:1 g#/5:1 e/5:1 f#/5:1 e/5:1 g#/5:1 e/5:1 a/5:1 e/5:1 f#/5:1 e/5:1",
-    "g#/5:1 e/5:1 g#/5:1 e/5:1 g#/5:1 e/5:1 g#/5:1 e/5:1 g#/5:1 e/5:1 g#/5:1 e/5:1",
-    "g#/5:1 e/5:1 g#/5:1 d#/5:1 g#/5:1 e/5:1 g#/5:1 d#/5:1 g#/5:1 e/5:1 g#/5:1 d#/5:1",
-    "g#/5:1 e/5:1 g#/5:1 d/5:1 g#/5:1 e/5:1 g#/5:1 d/5:1 g#/5:1 e/5:1 g#/5:1 d/5:1",
-    "a/5:1 e/5:1 a/5:1 c#/5:1 a/5:1 e/5:1 a/5:1 c#/5:1 a/5:1 e/5:1 a/5:1 c#/5:1",
-    "a/5:1 e/5:1 a/5:1 b/4:1 a/5:1 e/5:1 a/5:1 b/4:1 a/5:1 e/5:1 a/5:1 b/4:1",
-    "g#/5:1 e/5:1 g#/5:1 b/4:1 g#/5:1 e/5:1 g#/5:1 b/4:1 g#/5:1 e/5:1 g#/5:1 b/4:1",
-    "g#/5:1 e/5:1 g#/5:1 a/4:1 g#/5:1 e/5:1 g#/5:1 a/4:1 g#/5:1 e/5:1 g#/5:1 a/4:1",
-    "f#/5:1 e/5:1 f#/5:1 a/4:1 f#/5:1 e/5:1 f#/5:1 a/4:1 f#/5:1 e/5:1 f#/5:1 a/4:1",
-    "f#/5:1 e/5:1 f#/5:1 g#/4:1 f#/5:1 e/5:1 f#/5:1 g#/4:1 f#/5:1 e/5:1 f#/5:1 g#/4:1",
-    "e/5:1 e/5:1 e/5:1 g#/4:1 e/5:1 e/5:1 e/5:1 g#/4:1 e/5:1 e/5:1 e/5:1 g#/4:1",
-    "e/5:1 e/5:1 e/5:1 f#/4:1 e/5:1 e/5:1 e/5:1 f#/4:1 e/5:1 e/5:1 e/5:1 f#/4:1",
-    "d#/5:1 e/5:1 d#/5:1 f#/4:1 d#/5:1 e/5:1 d#/5:1 f#/4:1 d#/5:1 e/5:1 d#/5:1 f#/4:1"
-  ],
-  "bach_1006_low_strings": [
-    "e/4:1 f#/4:1 e/4:1 f#/4:1 g#/4:1 b/4:1 e/4:1 f#/4:1 g#/4:1 b/4:1 e/4:1 f#/4:1",
-    "g#/4:1 a/4:1 g#/4:1 a/4:1 b/4:1 e/5:1 g#/4:1 a/4:1 b/4:1 e/5:1 g#/4:1 a/4:1",
-    "b/4:1 c#/5:1 b/4:1 c#/5:1 d/5:1 g#/5:1 b/4:1 c#/5:1 d/5:1 g#/5:1 b/4:1 c#/5:1",
-    "d/5:1 b/5:1 g#/5:1 e/5:1 d/5:1 b/4:1 g#/4:1 e/4:1 d/4:1 c#/4:1 d/4:1 b/3:1",
-    "c#/4:1 d#/4:1 c#/4:1 d#/4:1 e#/4:1 g#/4:1 c#/4:1 d#/4:1 e#/4:1 g#/4:1 c#/4:1 d#/4:1",
-    "e#/4:1 f#/4:1 e#/4:1 f#/4:1 g#/4:1 c#/5:1 e#/4:1 f#/4:1 g#/4:1 c#/5:1 e#/4:1 f#/4:1",
-    "g#/4:1 a/4:1 g#/4:1 a/4:1 b/4:1 e#/5:1 g#/4:1 a/4:1 b/4:1 e#/5:1 g#/4:1 a/4:1",
-    "b/4:1 g#/5:1 e#/5:1 c#/5:1 b/5:1 g#/5:1 a/5:1 f#/5:1 e#/5:1 g#/5:1 c#/5:1 b/4:1",
-    "a/4:1 c#/5:1 a/4:1 f#/4:1 f#/5:1 d#/5:1 e/5:1 c#/5:1 b#/4:1 d#/5:1 g#/4:1 f#/4:1",
-    "e/4:1 g#/4:1 e/4:1 c#/4:1 e/4:1 g#/4:1 c#/5:1 g#/4:1 e/5:1 c#/5:1 g#/5:1 c#/5:1",
-    "b#/4:1 d#/5:1 b#/4:1 g#/4:1 g#/5:1 f/5:1 g#/5:1 f/5:1 g#/5:1 d#/5:1 e/5:1 c#/5:1",
-    "b#/4:1 d#/5:1 b#/4:1 g#/4:1 f#/5:1 e#/5:1 f#/5:1 e#/5:1 f#/5:1 d#/5:1 e/5:1 c#/5:1",
-    "b#/4:1 d#/5:1 b#/4:1 g#/4:1 a/4:1 g#/4:1 a/4:1 g#/4:1 a/4:1 d#/4:1 e/4:1 c#/4:1",
-    "b#/3:1 f#/4:1 c#/4:1 f#/4:1 d#/4:1 f#/4:1 c#/4:1 f#/4:1 b#/3:1 f#/4:1 d#/4:1 f#/4:1",
-    "g#/3:1 f#/4:1 d#/5:1 f#/4:1 b#/4:1 f#/4:1 d#/5:1 f#/4:1 b#/4:1 f#/4:1 d#/5:1 f#/4:1",
-    "g#/3:1 e/4:1 c#/5:1 e/4:1 e/5:1 e/4:1 c#/5:1 e/4:1 e/5:1 e/4:1 c#/5:1 e/4:1"
-  ],
-  "bach_1006_mid_sequence": [
-    "c#/5:1 a/4:1 c#/5:1 a/4:1 c#/5:1 a/4:1 c#/5:1 a/4:1 c#/5:1 a/4:1 c#/5:1 a/4:1",
-    "c#/5:1 a/4:1 c#/5:1 g#/4:1 c#/5:1 a/4:1 c#/5:1 g#/4:1 c#/5:1 a/4:1 c#/5:1 g#/4:1",
-    "c#/5:1 a/4:1 c#/5:1 g/4:1 c#/5:1 a/4:1 c#/5:1 g/4:1 c#/5:1 a/4:1 c#/5:1 g/4:1",
-    "d/5:1 a/4:1 d/5:1 f#/4:1 d/5:1 a/4:1 d/5:1 f#/4:1 d/5:1 a/4:1 d/5:1 f#/4:1",
-    "d/5:1 a/4:1 d/5:1 e/4:1 d/5:1 a/4:1 d/5:1 e/4:1 d/5:1 a/4:1 d/5:1 e/4:1",
-    "c#/5:1 a/4:1 c#/5:1 e/4:1 c#/5:1 a/4:1 c#/5:1 e/4:1 c#/5:1 a/4:1 c#/5:1 e/4:1",
-    "c#/5:1 a/4:1 c#/5:1 d/4:1 c#/5:1 a/4:1 c#/5:1 d/4:1 c#/5:1 a/4:1 c#/5:1 d/4:1",
-    "b/4:1 a/4:1 b/4:1 d/4:1 b/4:1 a/4:1 b/4:1 d/4:1 b/4:1 a/4:1 b/4:1 d/4:1",
-    "b/4:1 a/4:1 b/4:1 c#/4:1 b/4:1 a/4:1 b/4:1 c#/4:1 b/4:1 a/4:1 b/4:1 c#/4:1",
-    "a/4:1 a/4:1 a/4:1 c#/4:1 a/4:1 a/4:1 a/4:1 c#/4:1 a/4:1 a/4:1 a/4:1 c#/4:1",
-    "a/4:1 a/4:1 a/4:1 b/3:1 a/4:1 a/4:1 a/4:1 b/3:1 a/4:1 a/4:1 a/4:1 b/3:1",
-    "g#/4:1 a/4:1 g#/4:1 b/3:1 g#/4:1 a/4:1 g#/4:1 b/3:1 g#/4:1 a/4:1 g#/4:1 b/3:1",
-    "a/3:1 b/3:1 a/3:1 b/3:1 c#/4:1 e/4:1 a/3:1 b/3:1 c#/4:1 e/4:1 a/3:1 b/3:1",
-    "c#/4:1 d/4:1 c#/4:1 d/4:1 e/4:1 a/4:1 c#/4:1 d/4:1 e/4:1 a/4:1 c#/4:1 d/4:1",
-    "e/4:1 f#/4:1 e/4:1 f#/4:1 g/4:1 c#/5:1 e/4:1 f#/4:1 g/4:1 c#/5:1 e/4:1 f#/4:1",
-    "g/4:1 e/5:1 c#/5:1 d/5:1 e/5:1 c#/5:1 a#/4:1 b/4:1 c#/5:1 a#/4:1 f#/4:1 e/4:1"
-  ],
-  "bach_1001_presto_cascade": [
-    "g/5:1 bb/5:1 g/5:1 d/5:1 g/5:1 d/5:1",
-    "bb/4:1 d/5:1 bb/4:1 g/4:1 bb/4:1 g/4:1",
-    "d/4:1 g/4:1 d/4:1 bb/3:1 d/4:1 bb/3:1",
-    "g/3:1 bb/3:1 d/4:1 g/4:1 bb/4:1 d/5:1",
-    "g/5:1 d/5:1 c/5:1 bb/4:1 a/4:1 g/4:1",
-    "f#/4:1 d/4:1 f#/4:1 a/4:1 d/5:1 f#/5:1",
-    "a/5:1 eb/5:1 d/5:1 c/5:1 bb/4:1 a/4:1",
-    "g/4:1 d/4:1 g/4:1 bb/4:1 d/5:1 g/5:1",
-    "bb/5:1 g/5:1 eb/5:1 c/5:1 eb/5:1 g/5:1",
-    "a/5:1 f/5:1 d/5:1 bb/4:1 d/5:1 f/5:1",
-    "g/5:1 eb/5:1 c/5:1 a/4:1 c/5:1 eb/5:1",
-    "d/4:1 g/5:1 f#/5:1 g/5:1 a/5:1 c/5:1",
-    "g/4:1 c/5:1 bb/4:1 c/5:1 d/5:1 f/4:1",
-    "c/4:1 f/5:1 e/5:1 f/5:1 g/5:1 bb/4:1",
-    "f/4:1 bb/4:1 a/4:1 bb/4:1 c/5:1 eb/4:1",
-    "bb/3:1 eb/5:1 d/5:1 eb/5:1 f/5:1 ab/4:1"
-  ],
-  "bach_1001_presto_crossings": [
-    "bb/4:1 c/5:1 d/5:1 bb/5:1 a/5:1 bb/5:1",
-    "c/5:1 d/5:1 eb/5:1 bb/5:1 a/5:1 bb/5:1",
-    "d/5:1 eb/5:1 f/5:1 bb/5:1 a/5:1 bb/5:1",
-    "eb/5:1 f/5:1 g/5:1 bb/5:1 a/5:1 bb/5:1",
-    "a/4:1 c/5:1 eb/5:1 g/5:1 f/5:1 eb/5:1",
-    "d/5:1 bb/4:1 eb/5:1 bb/4:1 f/5:1 ab/4:1",
-    "g/4:1 a/4:1 bb/4:1 d/4:1 c/4:1 a/4:1",
-    "bb/3:1 d/4:1 c/4:1 bb/3:1 a/3:1 g/3:1",
-    "a/3:1 g/4:1 f#/4:1 e/4:1 d/4:1 c/5:1",
-    "bb/4:1 a/4:1 g/4:1 f/5:1 e/5:1 d/5:1",
-    "c#/5:1 bb/5:1 a/5:1 g/5:1 f/5:1 e/5:1",
-    "f/5:1 d/5:1 g/5:1 d/5:1 a/5:1 c/5:1",
-    "bb/4:1 a/5:1 g/5:1 f/5:1 e/5:1 d/5:1",
-    "e/5:1 c/5:1 f/5:1 c/5:1 g/5:1 bb/4:1",
-    "a/4:1 g/5:1 f/5:1 e/5:1 d/5:1 c#/5:1",
-    "d/5:1 bb/4:1 e/5:1 bb/4:1 f/5:1 a/4:1"
-  ],
-  "bach_1002_corrente_double": [
-    "b/4:2 a/4:1 g/4:1 f#/4:1 e/4:1 d/4:1 c#/4:1 b/3:1 d/4:1 c#/4:1 b/3:1",
-    "a#/3:1 c#/4:1 d/4:1 e/4:1 f#/4:1 g#/4:1 a#/4:1 b/4:1 c#/5:1 d/5:1 e/5:1 c#/5:1",
-    "d/5:1 b/4:1 a/4:1 g/4:1 f#/4:1 e/4:1 d/4:1 c#/4:1 b/3:1 d/4:1 c#/4:1 b/3:1",
-    "c#/4:1 e/4:1 f#/4:1 g/4:1 a/4:1 b/4:1 c#/5:1 d/5:1 e/5:1 f#/5:1 g/5:1 e/5:1",
-    "f#/5:1 d/5:1 c#/5:1 b/4:1 a/4:1 g/4:1 f#/4:1 e/4:1 d/4:1 f#/4:1 e/4:1 d/4:1",
-    "e/4:1 g/4:1 a/4:1 b/4:1 c/5:1 d/5:1 e/5:1 f#/5:1 g/5:1 e/5:1 f#/5:1 g/5:1",
-    "a#/4:1 c#/5:1 d/5:1 e/5:1 f#/5:1 g/4:1 f#/4:1 e/4:1 d#/4:1 c/5:1 b/4:1 a/4:1",
-    "g#/4:1 b/4:1 c#/5:1 d/5:1 e/5:1 f#/4:1 e/4:1 d/4:1 c#/4:1 d/5:1 c#/5:1 b/4:1",
-    "a#/4:1 g/5:1 f#/5:1 e/5:1 d/5:1 f#/5:1 g#/5:1 a#/5:1 b/5:1 d/5:1 c#/5:1 b/4:1",
-    "f#/4:1 c#/5:1 d/5:1 e/5:1 f#/5:1 g#/5:1 a#/5:1 b/5:1 c#/6:1 d/6:1 e/6:1 c#/6:1",
-    "d/6:1 b/5:1 a/5:1 g/5:1 f#/5:1 e/5:1 d/5:1 c#/5:1 b/4:1 a/4:1 g#/4:1 f#/4:1",
-    "e/4:1 b/4:1 c#/5:1 d/5:1 e/5:1 f#/5:1 g#/5:1 a/5:1 b/5:1 c#/6:1 d/6:1 b/5:1",
-    "c#/6:1 a/5:1 g#/5:1 f#/5:1 e/5:1 d/5:1 c#/5:1 b/4:1 a/4:1 g/4:1 f#/4:1 e/4:1",
-    "d/4:1 a/4:1 b/4:1 c#/5:1 d/5:1 e/5:1 f#/5:1 g/5:1 a/5:1 b/5:1 c/6:1 a/5:1",
-    "b/5:1 g/5:1 f#/5:1 e/5:1 d/5:1 c/5:1 b/4:1 a/4:1 g/4:1 f#/4:1 e/4:1 d/4:1",
-    "c#/4:1 e/4:1 f#/4:1 g/4:1 a/4:1 b/4:1 c#/5:1 d/5:1 e/5:1 f#/5:1 g/5:1 e/5:1"
-  ],
-  "paganini_2_opening": [
-    "b/4:1 b/5:1 a#/5:1 b/5:1 a/5:1 b/5:1 g/5:1 b/5:1 f#/5:1 b/5:1 e/5:1 b/5:1",
-    "d/5:1 b/5:1 c#/5:1 b/5:1 b/4:1 b/5:1 a#/4:1 b/5:1 b/4:1 b/5:1 d/5:1 b/5:1",
-    "c#/5:1 a#/5:1 g/5:1 a#/5:1 f#/5:1 a#/5:1 e/5:1 a#/5:1 d/5:1 a#/5:1 c#/5:1 a#/5:1",
-    "b/4:1 a#/5:1 a#/4:1 a#/5:1 b/4:1 a#/5:1 c#/5:1 a#/5:1 d/5:1 a#/5:1 e/5:1 a#/5:1",
-    "d/5:1 b/5:1 f#/4:1 b/5:1 e/4:1 b/5:1 d/4:1 b/5:1 c#/4:1 b/5:1 b/3:1 b/5:1",
-    "g/4:1 d/6:1 b/4:1 d/6:1 a/4:1 d/6:1 g/4:1 d/6:1 f#/4:1 d/6:1 g/4:1 d/6:1",
-    "f#/4:1 d/6:1 b/4:1 d/6:1 g/4:1 d/6:1 f#/4:1 d/6:1 e#/4:1 d/6:1 f#/4:1 d/6:1",
-    "e#/4:1 d/6:1 d/5:1 d/6:1 c#/5:1 d/6:1 b/4:1 d/6:1 g/4:1 d/6:1 e#/4:1 d/6:1",
-    "f#/4:1 c#/6:1 a#/4:1 c#/6:1 g/4:1 c#/6:1 f#/4:1 c#/6:1 f#/4:1 c#/6:1 f#/4:1 c#/6:1",
-    "g/4:1 b/5:1 b/4:1 d/6:1 a/4:1 c#/6:1 g/4:1 b/5:1 f#/4:1 b/5:1 e#/4:1 b/5:1",
-    "f#/4:1 a#/5:1 f#/5:1 f#/5:1 e#/5:1 g#/5:1 e/5:1 a#/5:1 d/5:1 b/5:1 a#/4:1 c#/6:1",
-    "b/4:1 d/6:1 g/4:1 b/5:1 g/4:1 a/5:1 g/4:1 g/5:1 g/4:1 f#/5:1 g/4:1 e#/5:1"
-  ],
-  "paganini_2_development": [
-    "f#/4:1 f#/5:1 f#/4:1 a#/5:1 g/4:1 e#/5:1 f#/4:1 f#/5:1 f#/4:1 a#/5:1 g/4:1 e#/5:1",
-    "f#/4:1 f#/5:1 f#/4:1 a#/5:1 f#/4:1 c#/6:1 f#/4:1 f#/6:1 f#/4:1 c#/6:1 f#/4:1 a#/5:1",
-    "f#/4+f#/5:6 R:4 R:2",
-    "d/5:1 a/5:1 g#/5:1 a/5:1 g/5:1 a/5:1 e#/5:1 a/5:1 f#/5:1 a/5:1 e/5:1 a/5:1",
-    "d/5:1 a/5:1 a/4:1 a/5:1 g/4:1 a/5:1 f#/4:1 a/5:1 e/4:1 a/5:1 d/4:1 a/5:1",
-    "c#/4:1 a/5:1 g#/5:1 a/5:1 g/5:1 a/5:1 d#/5:1 a/5:1 e/5:1 a/5:1 d/5:1 a/5:1",
-    "c#/5:1 a/5:1 g/4:1 a/5:1 f#/4:1 a/5:1 e/4:1 a/5:1 a/4:1 a/5:1 g/4:1 a/5:1",
-    "f#/4:1 d/6:1 a/5:1 d/6:1 g#/5:1 d/6:1 a/5:1 d/6:1 f#/5:1 d/6:1 d/5:1 c#/6:1",
-    "g/5:1 c#/6:1 g/5:1 b/5:1 g/4:1 b/5:1 e/4:1 b/5:1 c/4:1 b/5:1 d/5:1 b/5:1",
-    "f#/5:1 b/5:1 f#/5:1 a/5:1 f#/4:1 a/5:1 d/4:1 a/5:1 b/3:1 a/5:1 b/4:1 a/5:1",
-    "e/5:1 a/5:1 e/5:1 g/5:1 e/4:1 g/5:1 c#/4:1 g/5:1 a/3:1 g/5:1 a/4:1 g/5:1"
-  ],
-  "paganini_24_theme": [
-    "a/4:2 R:1 a/4:1 a/4:1 c/5:1 b/4:1 a/4:1",
-    "e/5:2 R:1 e/4:1 e/4:1 g#/4:1 f#/4:1 e/4:1",
-    "a/4:2 R:1 a/4:1 a/4:1 c/5:1 b/4:1 a/4:1",
-    "e/5:4 e/4:2 R:2",
-    "a/4:2 R:1 a/4:1 a/4:1 c/5:1 b/4:1 a/4:1",
-    "e/5:2 R:1 e/4:1 e/4:1 g#/4:1 f#/4:1 e/4:1",
-    "a/4:2 R:1 a/4:1 a/4:1 c/5:1 b/4:1 a/4:1",
-    "e/5:4 e/4:2 R:2",
-    "a/5:2 R:1 a/5:1 a/5:1 bb/5:1 a/5:1 g/5:1",
-    "f/5:2 R:1 d/5:1 d/5:1 f/5:1 e/5:1 d/5:1",
-    "g/5:2 R:1 g/5:1 g/5:1 a/5:1 g/5:1 f/5:1",
-    "e/5:2 R:1 c/5:1 c/5:1 e/5:1 d/5:1 c/5:1",
-    "f/5:2 R:1 b/4:1 b/4:1 d/5:1 c/5:1 b/4:1",
-    "e/5:2 R:1 a/4:1 a/4:1 c/5:1 b/4:1 a/4:1",
-    "f/4:2 R:1 d#/5:1 e/4:1 e/5:1 d/5:1 b/4:1",
-    "a/4:4 a/3:2 R:2"
-  ],
-  "paganini_24_var2": [
-    "a/4:1 g#/4:1 a/4:1 g#/4:1 a/4:1 b/4:1 c/5:1 d/5:1",
-    "e/5:1 d#/5:1 e/5:1 d#/5:1 e/5:1 d/5:1 c/5:1 b/4:1",
-    "a/4:1 g#/4:1 a/4:1 g#/4:1 a/4:1 b/4:1 c/5:1 d/5:1",
-    "e/5:1 d#/5:1 e/5:1 d#/5:1 e/5:2 e/4:2",
-    "a/4:1 g#/4:1 a/4:1 g#/4:1 a/4:1 b/4:1 c/5:1 d/5:1",
-    "e/5:1 d#/5:1 e/5:1 d#/5:1 e/5:1 d/5:1 c/5:1 b/4:1",
-    "a/4:1 g#/4:1 a/4:1 g#/4:1 a/4:1 b/4:1 c/5:1 d/5:1",
-    "e/5:1 d#/5:1 e/5:1 d#/5:1 e/5:2 e/4:2",
-    "a/5:1 g#/5:1 a/5:1 g#/5:1 a/5:1 g/5:1 f/5:1 e/5:1",
-    "d/5:1 c#/5:1 d/5:1 c#/5:1 d/5:1 e/5:1 f/5:1 d/5:1",
-    "g/5:1 f#/5:1 g/5:1 f#/5:1 g/5:1 f/5:1 e/5:1 d/5:1",
-    "c/5:1 b/4:1 c/5:1 b/4:1 c/5:1 d/5:1 e/5:1 c/5:1",
-    "f/5:1 e/5:1 f/5:1 e/5:1 f/5:1 d/5:1 c/5:1 b/4:1",
-    "e/5:1 d#/5:1 e/5:1 d#/5:1 e/5:1 c/5:1 b/4:1 a/4:1",
-    "b/4:1 a#/4:1 b/4:1 a#/4:1 b/4:1 f/5:1 e/5:1 g#/4:1",
-    "a/4:1 g#/4:1 a/4:1 g#/4:1 a/4:2 R:2"
-  ],
-  "sitt_32_5_detache": [
-    "c/5:2 d/5:2 c/5:2 b/4:2 c/5:2 g/4:2 a/4:2 f/4:2",
-    "e/4:2 f/4:2 g/4:2 a/4:2 b/4:2 c/5:2 d/5:2 c/5:2",
-    "a/4:2 b/4:2 c/5:2 d/5:2 e/5:2 f/5:2 g/5:2 a/5:2",
-    "g/5:2 a/5:2 g/5:2 f/5:2 g/5:2 e/5:2 f/5:2 g/5:2",
-    "f/5:2 e/5:2 d/5:2 c/5:2 b/4:2 d/5:2 g/5:2 f/5:2",
-    "e/5:2 d/5:2 c/5:2 b/4:2 a/4:2 c/5:2 e/5:2 d/5:2",
-    "c/5:2 d/5:2 b/4:2 c/5:2 a/4:2 b/4:2 c/5:2 d/5:2",
-    "b/4:2 c/5:2 a/4:2 b/4:2 g/4:2 a/4:2 b/4:2 d/5:2",
-    "c/5:2 d/5:2 c/5:2 b/4:2 c/5:2 g/4:2 a/4:2 f/4:2",
-    "e/4:2 f/4:2 g/4:2 a/4:2 b/4:2 c/5:2 d/5:2 c/5:2",
-    "a/4:2 b/4:2 c/5:2 d/5:2 e/5:2 f/5:2 g/5:2 a/5:2",
-    "g/5:2 a/5:2 g/5:2 f/5:2 g/5:2 e/5:2 f/5:2 g/5:2",
-    "f#/5:2 g/5:2 e/5:2 f#/5:2 d/5:2 e/5:2 c/5:2 d/5:2",
-    "b/4:2 d/5:2 g/5:2 f#/5:2 e/5:2 d/5:2 c/5:2 b/4:2",
-    "a/4:2 e/5:2 d/5:2 c/5:2 b/4:2 a/4:2 g/4:2 f#/4:2",
-    "g/4:2 d/4:2 e/4:2 f#/4:2 g/4:2 a/4:2 b/4:2 d/5:2"
-  ],
-  "sitt_32_18_broken_thirds": [
-    "d/4:1 f#/4:1 e/4:1 g/4:1 f#/4:1 a/4:1 g/4:1 b/4:1 a/4:1 c#/5:1 b/4:1 d/5:1 c#/5:1 e/5:1 d/5:1 f#/5:1",
-    "e/5:1 g/5:1 f#/5:1 a/5:1 g/5:1 b/5:1 a/5:1 g/5:1 f#/5:1 g/5:1 a/5:1 b/5:1 a/5:3 f#/5:1",
-    "b/5:1 g/5:1 a/5:1 f#/5:1 g/5:1 e/5:1 f#/5:1 d/5:1 e/5:1 c#/5:1 d/5:1 b/4:1 c#/5:1 a/4:1 b/4:1 g/4:1",
-    "a/4:1 f#/4:1 g/4:1 e/4:1 f#/4:1 d/4:1 e/4:1 c#/4:1 d/4:1 b/3:1 c#/4:1 d/4:1 c#/4:3 a/3:1",
-    "a/3:1 c#/4:1 b/3:1 d/4:1 c#/4:1 e/4:1 d/4:1 f#/4:1 e/4:1 g#/4:1 f#/4:1 a/4:1 g#/4:1 b/4:1 a/4:1 c#/5:1",
-    "b/4:1 d/5:1 c#/5:1 e/5:1 d/5:1 f#/5:1 e/5:1 g#/5:1 f#/5:1 a/5:1 g#/5:1 b/5:1 a/5:3 a/4:1",
-    "g/5:1 b/5:1 a/5:1 f#/5:1 e/5:1 g/5:1 f#/5:1 d/5:1 c#/5:1 e/5:1 d/5:1 b/4:1 a/4:1 c#/5:1 b/4:1 g/4:1",
-    "f#/4:1 a/4:1 g/4:1 e/4:1 d/4:1 f#/4:1 e/4:1 c#/4:1 d/4:1 a/3:1 b/3:1 c#/4:1 d/4:4",
-    "d/4:1 f#/4:1 a/4:1 f#/4:1 a/4:1 f#/4:1 a/4:1 f#/4:1 d/4:1 f#/4:1 a/4:1 f#/4:1 d/4:1 f#/4:1 a/4:1 f#/4:1",
-    "a/4:1 c#/5:1 e/5:1 c#/5:1 e/5:1 c#/5:1 e/5:1 c#/5:1 a/4:1 c#/5:1 e/5:1 c#/5:1 a/4:1 c#/5:1 e/5:1 c#/5:1",
-    "d/4:1 f#/4:1 a/4:1 f#/4:1 a/4:1 f#/4:1 a/4:1 f#/4:1 e/4:1 f#/4:1 g#/4:1 a/4:1 b/4:1 c#/5:1 e/5:1 d/5:1",
-    "c#/5:1 a/4:1 b/4:1 c#/5:1 d/5:1 e/5:1 f#/5:1 g#/5:1 a/5:1 e/5:1 c#/5:1 b/4:1 a/4:4"
-  ],
-  "sitt_32_20_arpeggios": [
-    "d/4:1 f#/4:1 a/4:1 b/4:1 a/4:1 f#/4:1 d/4:1 g/4:1 b/4:1 c#/5:1 b/4:1 g/4:1",
-    "d/4:1 f#/4:1 a/4:1 b/4:1 a/4:1 f#/4:1 a/4:1 b/4:1 c#/5:1 d/5:1 e/5:1 f#/5:1",
-    "a/4:1 c#/5:1 e/5:1 f#/5:1 e/5:1 c#/5:1 a/4:1 d/5:1 f#/5:1 g/5:1 f#/5:1 d/5:1",
-    "a/4:1 c#/5:1 e/5:1 g/5:1 b/5:1 a/5:1 g/5:1 f#/5:1 e/5:1 d/5:1 c#/5:1 b/4:1",
-    "a/4:1 a/5:1 b/5:1 a/5:1 g/5:1 f#/5:1 e/5:1 f#/5:1 g/5:1 f#/5:1 e/5:1 d/5:1",
-    "b/4:1 d/5:1 e/5:1 d/5:1 c#/5:1 b/4:1 a/4:1 b/4:1 c#/5:1 b/4:1 a/4:1 g/4:1",
-    "f#/4:1 e/4:1 d/4:1 e/4:1 f#/4:1 g/4:1 a/4:1 b/4:1 c#/5:1 d/5:1 e/5:1 f#/5:1",
-    "g/5:1 a/5:1 g/5:1 e/5:1 c#/5:1 e/5:1 c#/5:1 e/5:1 c#/5:1 a/4:1 g/4:1 e/4:1",
-    "d/4:1 f#/4:1 a/4:1 b/4:1 a/4:1 f#/4:1 d/4:1 g/4:1 b/4:1 c#/5:1 b/4:1 g/4:1",
-    "d/4:1 f#/4:1 a/4:1 b/4:1 a/4:1 f#/4:1 a/4:1 b/4:1 c#/5:1 d/5:1 e/5:1 f#/5:1",
-    "a/4:1 c#/5:1 e/5:1 f#/5:1 e/5:1 c#/5:1 a/4:1 d/5:1 f#/5:1 g/5:1 f#/5:1 d/5:1",
-    "a/4:1 c#/5:1 e/5:1 g/5:1 b/5:1 a/5:1 g/5:1 f#/5:1 e/5:1 d/5:1 c#/5:1 b/4:1",
-    "a/4:1 a/5:1 bb/5:1 a/5:1 g/5:1 f/5:1 e/5:1 f/5:1 g/5:1 f/5:1 e/5:1 d/5:1",
-    "bb/4:1 d/5:1 e/5:1 d/5:1 c/5:1 bb/4:1 a/4:1 bb/4:1 c/5:1 bb/4:1 a/4:1 g/4:1",
-    "a/4:1 g/4:1 f/4:1 g/4:1 a/4:1 bb/4:1 c/5:1 d/5:1 e/5:1 f/5:1 g/5:1 a/5:1",
-    "g/5:1 a/5:1 bb/5:1 g/5:1 e/5:1 g/5:1 e/5:1 g/5:1 e/5:1 c/5:1 bb/4:1 g/4:1"
-  ]
-};
-
 const TICKS_TO_DURATION: Readonly<Record<number, { duration: BaseDuration; dotted?: boolean }>> = {
   1: { duration: '16' },
   2: { duration: '8' },
@@ -795,8 +141,86 @@ const TICKS_TO_DURATION: Readonly<Record<number, { duration: BaseDuration; dotte
   16: { duration: 'w' },
 };
 
+const EMPTY_EXCERPTS: readonly ReferenceExcerptMeta[] = [];
+const EMPTY_COMPOSERS: readonly string[] = [];
+
+let catalogCache: RepertoireCatalog | null = null;
+let catalogPromise: Promise<RepertoireCatalog> | null = null;
+const bookCache = new Map<string, RepertoireBook>();
+const bookPromises = new Map<string, Promise<RepertoireBook>>();
+
+function isNodeRuntime(): boolean {
+  if (typeof window === 'undefined') return true;
+  const g = globalThis as { process?: { versions?: { node?: string } } };
+  return Boolean(g.process?.versions?.node);
+}
+
+async function loadRepertoireJson<T>(relativePath: string): Promise<T> {
+  if (isNodeRuntime()) {
+    const fsSpec = 'node:fs/promises';
+    const pathSpec = 'node:path';
+    const urlSpec = 'node:url';
+    const [fs, path, url] = await Promise.all([
+      import(/* @vite-ignore */ fsSpec),
+      import(/* @vite-ignore */ pathSpec),
+      import(/* @vite-ignore */ urlSpec),
+    ]);
+    const currentDir = path.dirname(url.fileURLToPath(import.meta.url));
+    const fullPath = path.resolve(currentDir, '../../public/repertoire', relativePath);
+    const raw = await fs.readFile(fullPath, 'utf-8');
+    return JSON.parse(raw) as T;
+  }
+
+  const response = await fetch(`./repertoire/${relativePath}`);
+  if (!response.ok) {
+    throw new Error(
+      `Failed to load repertoire asset "./repertoire/${relativePath}" (HTTP ${response.status}).`,
+    );
+  }
+  return (await response.json()) as T;
+}
+
+export function normalizeReferenceId(rawId: string): string {
+  const stripped = rawId.startsWith('ref_') ? rawId.slice(4) : rawId;
+  return stripped.split('__')[0];
+}
+
 function normalizeRefId(rawId: string): string {
-  return rawId.startsWith('ref_') ? rawId.slice(4) : rawId;
+  return normalizeReferenceId(rawId);
+}
+
+/**
+ * Loads and caches `public/repertoire/catalog.json` as a singleton promise.
+ * Safe to call multiple times concurrently; retries automatically if a previous load failed.
+ */
+export function initReferenceLibrary(): Promise<RepertoireCatalog> {
+  if (catalogCache) {
+    return Promise.resolve(catalogCache);
+  }
+  if (!catalogPromise) {
+    catalogPromise = loadRepertoireJson<RepertoireCatalog>('catalog.json')
+      .then((catalog) => {
+        catalogCache = catalog;
+        return catalog;
+      })
+      .catch((err) => {
+        catalogPromise = null;
+        throw err;
+      });
+  }
+  return catalogPromise;
+}
+
+export function isReferenceLibraryLoaded(): boolean {
+  return catalogCache !== null;
+}
+
+export function getReferenceExcerpts(): readonly ReferenceExcerptMeta[] {
+  return catalogCache ? catalogCache.excerpts : EMPTY_EXCERPTS;
+}
+
+export function getReferenceComposers(): readonly string[] {
+  return catalogCache ? catalogCache.composers : EMPTY_COMPOSERS;
 }
 
 export function isReferenceEtude(etude: Pick<Etude, 'id'> | null | undefined): boolean {
@@ -804,28 +228,176 @@ export function isReferenceEtude(etude: Pick<Etude, 'id'> | null | undefined): b
 }
 
 export function getReferenceExcerptMeta(id: string): ReferenceExcerptMeta | undefined {
+  if (!catalogCache) return undefined;
   const clean = normalizeRefId(id);
-  return REFERENCE_EXCERPTS.find((e) => e.id === clean);
+  return catalogCache.excerpts.find((e) => e.id === clean);
+}
+
+/**
+ * Extracts unique normalized Classics excerpt IDs from the player's bookmarks,
+ * keeping only entries that correspond to valid excerpts in the loaded catalog.
+ */
+export function getBookmarkedReferenceIds(
+  bookmarks: readonly Pick<BookmarkedEtude, 'etude'>[],
+): string[] {
+  const seen = new Set<string>();
+  const ids: string[] = [];
+  for (const bm of bookmarks) {
+    if (!isReferenceEtude(bm.etude)) continue;
+    const meta = getReferenceExcerptMeta(bm.etude.id);
+    if (meta && !seen.has(meta.id)) {
+      seen.add(meta.id);
+      ids.push(meta.id);
+    }
+  }
+  return ids;
+}
+
+export interface ClassicCandidateResolution {
+  /** Effective candidates for both AI-steered and Random Shuffle Classics. */
+  candidates: ReferenceExcerptMeta[];
+  /** All bookmarked Classics excerpts present in the catalog. */
+  favoriteExcerpts: ReferenceExcerptMeta[];
+  /** Bookmarked Classics excerpts matching the active author filter. */
+  matchingFavorites: ReferenceExcerptMeta[];
+  /** Active composers after sanitizing against the catalog (defaults to all composers). */
+  activeComposers: string[];
+  /** True when `candidates` is actively restricted to bookmarked Classics. */
+  usingFavoritesPool: boolean;
+  /** Set when `favoritesOnly` was requested but could not be satisfied strictly within active authors. */
+  fallbackReason: 'no_favorites' | 'no_favorites_for_authors' | null;
+}
+
+/**
+ * Resolves the effective Classics candidate pool for both AI-steered and Random Shuffle modes,
+ * strictly honoring active author toggles and optional Favorites-only filtering.
+ */
+export function resolveClassicCandidates(options: {
+  selectedComposers?: readonly string[];
+  favoritesOnly?: boolean;
+  favoriteIds?: readonly string[];
+  allExcerpts?: readonly ReferenceExcerptMeta[];
+  allComposers?: readonly string[];
+}): ClassicCandidateResolution {
+  const allExcerpts = options.allExcerpts ?? getReferenceExcerpts();
+  const allComposers = options.allComposers ?? getReferenceComposers();
+
+  const validSelected = (options.selectedComposers ?? []).filter((c) => allComposers.includes(c));
+  const activeComposers = validSelected.length > 0 ? validSelected : [...allComposers];
+  const activeComposerSet = new Set(activeComposers);
+
+  const authorFiltered = allExcerpts.filter((e) => activeComposerSet.has(e.composer));
+  const baseAuthorPool = authorFiltered.length > 0 ? authorFiltered : [...allExcerpts];
+
+  const favIdSet = new Set((options.favoriteIds ?? []).map(normalizeReferenceId));
+  const favoriteExcerpts =
+    favIdSet.size > 0 ? allExcerpts.filter((e) => favIdSet.has(e.id)) : [];
+  const matchingFavorites = favoriteExcerpts.filter((e) => activeComposerSet.has(e.composer));
+
+  if (!options.favoritesOnly) {
+    return {
+      candidates: baseAuthorPool,
+      favoriteExcerpts,
+      matchingFavorites,
+      activeComposers,
+      usingFavoritesPool: false,
+      fallbackReason: null,
+    };
+  }
+
+  if (favoriteExcerpts.length === 0) {
+    return {
+      candidates: baseAuthorPool,
+      favoriteExcerpts,
+      matchingFavorites,
+      activeComposers,
+      usingFavoritesPool: false,
+      fallbackReason: 'no_favorites',
+    };
+  }
+
+  if (matchingFavorites.length > 0) {
+    return {
+      candidates: matchingFavorites,
+      favoriteExcerpts,
+      matchingFavorites,
+      activeComposers,
+      usingFavoritesPool: true,
+      fallbackReason: null,
+    };
+  }
+
+  return {
+    candidates: favoriteExcerpts,
+    favoriteExcerpts,
+    matchingFavorites,
+    activeComposers,
+    usingFavoritesPool: true,
+    fallbackReason: 'no_favorites_for_authors',
+  };
+}
+
+/**
+ * Lazily loads and caches an individual repertoire book JSON (`public/repertoire/books/<bookId>.json`).
+ */
+export function loadReferenceBook(bookId: string): Promise<RepertoireBook> {
+  const cached = bookCache.get(bookId);
+  if (cached) {
+    return Promise.resolve(cached);
+  }
+  const pending = bookPromises.get(bookId);
+  if (pending) {
+    return pending;
+  }
+  const promise = loadRepertoireJson<RepertoireBook>(`books/${bookId}.json`)
+    .then((book) => {
+      bookCache.set(bookId, book);
+      bookPromises.delete(bookId);
+      return book;
+    })
+    .catch((err) => {
+      bookPromises.delete(bookId);
+      throw err;
+    });
+  bookPromises.set(bookId, promise);
+  return promise;
 }
 
 function assignDoubleStopPitches(vexKeys: string[]): PitchSpec[] {
-  const midis = vexKeys.map((k) => ({ vexKey: k, midi: vexKeyToMidi(k) })).sort((a, b) => a.midi - b.midi);
+  const midis = vexKeys
+    .map((k) => ({ vexKey: k, midi: vexKeyToMidi(k) }))
+    .sort((a, b) => a.midi - b.midi);
   const pairs: readonly [ViolinString, ViolinString][] = [
     ['G', 'D'],
     ['D', 'A'],
     ['A', 'E'],
   ];
+  let best: { lowStr: ViolinString; highStr: ViolinString; lowOff: number; highOff: number; score: number } | null = null;
   for (const [lowStr, highStr] of pairs) {
     const lowOff = midis[0].midi - OPEN_MIDI_BY_STRING[lowStr];
     const highOff = midis[1].midi - OPEN_MIDI_BY_STRING[highStr];
-    if (lowOff >= 0 && lowOff <= 14 && highOff >= 0 && highOff <= 16) {
-      const lowFinger: FingerNumber = lowOff === 0 ? 0 : (Math.min(4, Math.max(1, lowOff <= 4 ? Math.ceil(lowOff / 2) : 1)) as FingerNumber);
-      const highFinger: FingerNumber = highOff === 0 ? 0 : (Math.min(4, Math.max(1, highOff <= 4 ? Math.ceil(highOff / 2) : 4)) as FingerNumber);
-      return [
-        { vexKey: midis[0].vexKey, midi: midis[0].midi, string: lowStr, finger: lowFinger },
-        { vexKey: midis[1].vexKey, midi: midis[1].midi, string: highStr, finger: highFinger },
-      ];
+    const maxHighOff = highStr === 'E' ? 19 : 15;
+    if (lowOff >= 0 && lowOff <= 14 && highOff >= 0 && highOff <= maxHighOff) {
+      const score = Math.max(lowOff, highOff) * 2 + Math.abs(lowOff - highOff);
+      if (!best || score < best.score) {
+        best = { lowStr, highStr, lowOff, highOff, score };
+      }
     }
+  }
+  if (best) {
+    const { lowStr, highStr, lowOff, highOff } = best;
+    const lowFinger: FingerNumber =
+      lowOff === 0
+        ? 0
+        : (Math.min(4, Math.max(1, lowOff <= 4 ? Math.ceil(lowOff / 2) : 1)) as FingerNumber);
+    const highFinger: FingerNumber =
+      highOff === 0
+        ? 0
+        : (Math.min(4, Math.max(1, highOff <= 4 ? Math.ceil(highOff / 2) : 4)) as FingerNumber);
+    return [
+      { vexKey: midis[0].vexKey, midi: midis[0].midi, string: lowStr, finger: lowFinger },
+      { vexKey: midis[1].vexKey, midi: midis[1].midi, string: highStr, finger: highFinger },
+    ];
   }
   return midis.map((m) => {
     const fit = findBestStringAndFinger(m.midi, 1);
@@ -843,7 +415,7 @@ function areAdjacentStrings(a: VoiceEvent, b: VoiceEvent): boolean {
 function buildBowingSlursAndArticulations(
   measures: Measure[],
   variantId: string | undefined,
-  meta: InternalMeta,
+  meta: ReferenceExcerptMeta,
 ): SlurSpan[] {
   const slurs: SlurSpan[] = [];
   const variant = variantId && meta.supportsBowingVariants ? variantId : 'detache';
@@ -927,20 +499,135 @@ function buildBowingSlursAndArticulations(
   return slurs;
 }
 
-/**
- * Compiles a verified verbatim public-domain reference excerpt into a validated `Etude` IR object.
- * Runs `validateAndRepairEtude()` and preserves all verbatim pitches & rhythms.
- */
-export function getReferenceEtude(id: string, bowingVariant?: string): Etude {
-  const cleanId = normalizeRefId(id);
-  const meta = INTERNAL_EXCERPTS.find((e) => e.id === cleanId) ?? INTERNAL_EXCERPTS[0];
-  const barStrings = VERBATIM_BARS[meta.id];
+const KEY_TONIC_VEX: Readonly<Record<string, { letter: string; pc: number }>> = {
+  C: { letter: 'c', pc: 0 },
+  Am: { letter: 'a', pc: 9 },
+  G: { letter: 'g', pc: 7 },
+  Em: { letter: 'e', pc: 4 },
+  D: { letter: 'd', pc: 2 },
+  Bm: { letter: 'b', pc: 11 },
+  A: { letter: 'a', pc: 9 },
+  'F#m': { letter: 'f#', pc: 6 },
+  E: { letter: 'e', pc: 4 },
+  'C#m': { letter: 'c#', pc: 1 },
+  B: { letter: 'b', pc: 11 },
+  'G#m': { letter: 'g#', pc: 8 },
+  F: { letter: 'f', pc: 5 },
+  Dm: { letter: 'd', pc: 2 },
+  Bb: { letter: 'bb', pc: 10 },
+  Gm: { letter: 'g', pc: 7 },
+  Eb: { letter: 'eb', pc: 3 },
+  Cm: { letter: 'c', pc: 0 },
+  Ab: { letter: 'ab', pc: 8 },
+  Fm: { letter: 'f', pc: 5 },
+  Db: { letter: 'db', pc: 1 },
+  Bbm: { letter: 'bb', pc: 10 },
+};
+
+function splitTicksIntoRests(remainingTicks: number, startIndex: number): VoiceEvent[] {
+  const allowed = [16, 12, 8, 6, 4, 3, 2, 1];
+  const rests: VoiceEvent[] = [];
+  let rem = remainingTicks;
+  let idx = startIndex;
+  while (rem > 0) {
+    const pick = allowed.find((t) => t <= rem) ?? 1;
+    const spec = TICKS_TO_DURATION[pick] ?? { duration: '16' as BaseDuration };
+    rests.push({
+      index: idx++,
+      isRest: true,
+      pitches: [],
+      duration: spec.duration,
+      ...(spec.dotted ? { dotted: true } : {}),
+    });
+    rem -= pick;
+  }
+  return rests;
+}
+
+function buildNaturalEndingMeasure(
+  meta: ReferenceExcerptMeta,
+  measureIndex: number,
+  lastMidi: number | null,
+  prevString: ViolinString | undefined,
+  prevPos: number,
+  maxPos: number,
+  nextDownbeatPitchPart?: string,
+): Measure {
+  const totalTicks = Math.round((meta.timeSignature.beats * 16) / meta.timeSignature.beatValue);
+  const arrivalTicks =
+    totalTicks === 4
+      ? 2
+      : totalTicks === 6
+        ? 4
+        : meta.timeSignature.beatValue === 8 && totalTicks >= 12
+          ? 6
+          : Math.min(4, totalTicks);
+
+  const arrivalSpec = TICKS_TO_DURATION[arrivalTicks] ?? { duration: 'q' as BaseDuration };
+
+  let pitches: PitchSpec[];
+  if (nextDownbeatPitchPart && nextDownbeatPitchPart !== 'R') {
+    const rawKeys = nextDownbeatPitchPart.split('+');
+    if (rawKeys.length === 2) {
+      pitches = assignDoubleStopPitches(rawKeys);
+    } else {
+      const vexKey = rawKeys[0];
+      const midi = vexKeyToMidi(vexKey);
+      const fit = findBestStringAndFinger(midi, Math.max(1, Math.min(maxPos, prevPos)), prevString);
+      pitches = [{ vexKey, midi, string: fit.string, finger: fit.finger }];
+    }
+  } else {
+    const tonic = KEY_TONIC_VEX[meta.keySignature] ?? { letter: 'g', pc: 7 };
+    const refMidi = lastMidi ?? 69;
+    let bestOctave = 4;
+    let bestDist = Infinity;
+    for (const oct of [3, 4, 5, 6]) {
+      const m = (oct + 1) * 12 + tonic.pc;
+      if (m < 55 || m > 96) continue;
+      const d = Math.abs(m - refMidi);
+      if (d < bestDist) {
+        bestDist = d;
+        bestOctave = oct;
+      }
+    }
+    const vexKey = `${tonic.letter}/${bestOctave}`;
+    const midi = vexKeyToMidi(vexKey);
+    const fit = findBestStringAndFinger(midi, Math.max(1, Math.min(maxPos, prevPos)), prevString);
+    pitches = [{ vexKey, midi, string: fit.string, finger: fit.finger }];
+  }
+
+  const events: VoiceEvent[] = [
+    {
+      index: 0,
+      pitches,
+      duration: arrivalSpec.duration,
+      ...(arrivalSpec.dotted ? { dotted: true } : {}),
+    },
+    ...splitTicksIntoRests(totalTicks - arrivalTicks, 1),
+  ];
+
+  return { index: measureIndex, events };
+}
+
+function compileReferenceEtude(
+  meta: ReferenceExcerptMeta,
+  barStrings: readonly string[],
+  bowingVariant?: string,
+  nextDownbeatPitchPart?: string,
+): Etude {
   if (!barStrings || barStrings.length === 0) {
     throw new Error(`Reference excerpt "${meta.id}" has no verbatim bar data.`);
   }
 
   const maxPos = meta.difficulty >= 8 ? 8 : meta.difficulty >= 6 ? 6 : 3;
-  const isBariolage = meta.id === 'bach_1006_bariolage_ae' || meta.id === 'bach_1006_opening';
+  const isBariolage =
+    Boolean(meta.bariolage) ||
+    meta.id === 'bach_1006_bariolage_ae' ||
+    meta.id === 'bach_1006_opening';
+  const fermataSet = new Set(
+    (meta.fermataAt ?? []).map((f) => `${f.measure}:${f.event}`),
+  );
+
   let prevString: ViolinString | undefined;
   let prevPos = 1;
   let prevMidi: number | null = null;
@@ -1002,11 +689,12 @@ export function getReferenceEtude(id: string, bowingVariant?: string): Etude {
         duration: durSpec.duration,
         ...(durSpec.dotted ? { dotted: true } : {}),
         ...(mIdx === 0 && eIdx === 0 ? { bowing: 'down' } : {}),
-        ...(mIdx === 0 && eIdx === 0 ? { dynamic: meta.id.startsWith('paganini') ? 'mf' : 'f' } : {}),
+        ...(mIdx === 0 && eIdx === 0
+          ? { dynamic: meta.id.startsWith('paganini') ? 'mf' : 'f' }
+          : {}),
       };
 
-      // Mark expressive fermata on Paganini Caprice 2 bar 15 cadence
-      if (meta.id === 'paganini_2_development' && mIdx === 2 && eIdx === 0) {
+      if (fermataSet.has(`${mIdx}:${eIdx}`)) {
         ev.articulation = 'fermata' as ArticulationType;
       }
 
@@ -1016,19 +704,70 @@ export function getReferenceEtude(id: string, bowingVariant?: string): Etude {
     return { index: mIdx, events };
   });
 
+  // Avoid abrupt mid-stream endings on chunked Classics: if the final event is a running 8th/16th note,
+  // end on a clean downbeat arrival bar (quarter/dotted-quarter on beat 1 + rests).
+  // For 11- or 15-bar chunks, append the arrival bar (completing 12 or 16 bars symmetrically);
+  // for 12-, 13-, 14-, or 16-bar chunks, resolve cleanly on the final bar's own authentic downbeat
+  // so we never create a 1-bar orphan system or shrink staff height below 32px.
+  const lastMeasure = measures[measures.length - 1];
+  const lastEvent = lastMeasure?.events[lastMeasure.events.length - 1];
+  const endsAbruptly =
+    Boolean(lastEvent) &&
+    !lastEvent.isRest &&
+    (lastEvent.duration === '16' || lastEvent.duration === '8');
+  if (endsAbruptly) {
+    const canAppendCleanly = measures.length === 11 || measures.length === 15;
+    if (canAppendCleanly) {
+      measures.push(
+        buildNaturalEndingMeasure(
+          meta,
+          measures.length,
+          prevMidi,
+          prevString,
+          prevPos,
+          maxPos,
+          nextDownbeatPitchPart,
+        ),
+      );
+    } else {
+      const lastBarFirstNonRest = barStrings[barStrings.length - 1]
+        .trim()
+        .split(/\s+/)
+        .find((t) => !t.startsWith('R:'));
+      const finalDownbeatPitch = lastBarFirstNonRest
+        ? lastBarFirstNonRest.split(':')[0]
+        : nextDownbeatPitchPart;
+      measures[measures.length - 1] = buildNaturalEndingMeasure(
+        meta,
+        measures.length - 1,
+        prevMidi,
+        prevString,
+        prevPos,
+        maxPos,
+        finalDownbeatPitch,
+      );
+    }
+  }
+
   const slurs = buildBowingSlursAndArticulations(measures, bowingVariant, meta);
   const variantObj =
     bowingVariant && meta.supportsBowingVariants
       ? REFERENCE_BOWING_VARIANTS.find((v) => v.id === bowingVariant)
       : undefined;
 
-  const variantSuffix = variantObj && variantObj.id !== 'detache' ? ` · ${variantObj.shortLabel}` : '';
+  const variantSuffix =
+    variantObj && variantObj.id !== 'detache' ? ` · ${variantObj.shortLabel}` : '';
 
   const rawEtude: Etude = {
     id: `ref_${meta.id}`,
     title: `${meta.workTitle}`,
     subtitle: `${meta.composer} · ${meta.barRange}${variantSuffix}`,
-    style: meta.composer.includes('Bach') || meta.composer.includes('Paganini') ? 'custom' : 'kreutzer',
+    style:
+      meta.composer.includes('Bach') || meta.composer.includes('Paganini')
+        ? 'custom'
+        : meta.composer.includes('Polo')
+          ? 'polo'
+          : 'kreutzer',
     skillId: meta.skill,
     archetypeId: `ref_${meta.id}`,
     ...(variantObj ? { bowingPatternId: variantObj.id } : {}),
@@ -1058,21 +797,62 @@ export function getReferenceEtude(id: string, bowingVariant?: string): Etude {
 }
 
 /**
+ * Loads the catalog & required book on demand and compiles a verified verbatim
+ * public-domain reference excerpt into a validated `Etude` IR object.
+ */
+export async function loadReferenceEtude(id: string, bowingVariant?: string): Promise<Etude> {
+  const catalog = await initReferenceLibrary();
+  if (catalog.excerpts.length === 0) {
+    throw new Error('Reference repertoire catalog is empty.');
+  }
+  const cleanId = normalizeRefId(id);
+  const meta = catalog.excerpts.find((e) => e.id === cleanId) ?? catalog.excerpts[0];
+  const book = await loadReferenceBook(meta.bookId);
+  const bookIndex = book.excerpts.findIndex((e) => e.id === meta.id);
+  const bookExcerpt = bookIndex >= 0 ? book.excerpts[bookIndex] : undefined;
+  if (!bookExcerpt || !Array.isArray(bookExcerpt.bars) || bookExcerpt.bars.length === 0) {
+    throw new Error(
+      `Reference excerpt "${meta.id}" is missing verbatim bar data in book "${meta.bookId}".`,
+    );
+  }
+  const nextExcerpt = bookIndex >= 0 ? book.excerpts[bookIndex + 1] : undefined;
+  let nextDownbeatPitchPart: string | undefined;
+  if (
+    nextExcerpt &&
+    nextExcerpt.workTitle === meta.workTitle &&
+    Array.isArray(nextExcerpt.bars) &&
+    nextExcerpt.bars.length > 0
+  ) {
+    const firstTok = nextExcerpt.bars[0]
+      .trim()
+      .split(/\s+/)
+      .find((t) => !t.startsWith('R:'));
+    if (firstTok) {
+      nextDownbeatPitchPart = firstTok.split(':')[0];
+    }
+  }
+  return compileReferenceEtude(meta, bookExcerpt.bars, bowingVariant, nextDownbeatPitchPart);
+}
+
+/**
  * Cycles cleanly through the verbatim Public-Domain Reference Library without repeating
  * recently played excerpts, optionally filtered by `SkillId` and `allowedComposers`.
  */
-export function selectNextReferenceEtude(
+export async function selectNextReferenceEtudeAsync(
   recentIds: string[],
   skillFilter?: SkillId,
   bowingVariant?: string,
   allowedComposers?: readonly string[],
-): Etude {
+): Promise<Etude> {
+  const catalog = await initReferenceLibrary();
+  const allExcerpts = catalog.excerpts;
+
   const composerSet =
     allowedComposers && allowedComposers.length > 0 ? new Set(allowedComposers) : null;
   const composerPool = composerSet
-    ? REFERENCE_EXCERPTS.filter((e) => composerSet.has(e.composer))
-    : REFERENCE_EXCERPTS;
-  const basePool = composerPool.length > 0 ? composerPool : REFERENCE_EXCERPTS;
+    ? allExcerpts.filter((e) => composerSet.has(e.composer))
+    : allExcerpts;
+  const basePool = composerPool.length > 0 ? composerPool : allExcerpts;
 
   const skillPool = skillFilter ? basePool.filter((e) => e.skill === skillFilter) : basePool;
   const activePool = skillPool.length > 0 ? skillPool : basePool;
@@ -1083,7 +863,7 @@ export function selectNextReferenceEtude(
   // First pick an unseen excerpt in catalog order
   const unseen = activePool.find((e) => !recentSet.has(e.id));
   if (unseen) {
-    return getReferenceEtude(unseen.id, bowingVariant);
+    return loadReferenceEtude(unseen.id, bowingVariant);
   }
 
   // All excerpts in the pool have been played: pick the least-recently-played one
@@ -1097,36 +877,38 @@ export function selectNextReferenceEtude(
     }
   }
 
-  return getReferenceEtude(chosen.id, bowingVariant);
+  return loadReferenceEtude(chosen.id, bowingVariant);
 }
 
 /**
- * Randomly selects an excerpt within `allowedComposers` (avoiding `excludeId` and
- * recently played IDs when alternatives exist) for fallback when Gemini steering is unavailable.
+ * Randomly selects an excerpt within `allowedComposers` and optional `allowedIds` (e.g., bookmarked
+ * Classics favorites), avoiding `excludeId` and recently played IDs when alternatives exist.
  */
-export function selectRandomReferenceEtude(
+export async function selectRandomReferenceEtudeAsync(
   recentIds: string[],
   allowedComposers?: readonly string[],
   bowingVariant?: string,
   excludeId?: string,
-): Etude {
-  const composerSet =
-    allowedComposers && allowedComposers.length > 0 ? new Set(allowedComposers) : null;
-  const composerPool = composerSet
-    ? REFERENCE_EXCERPTS.filter((e) => composerSet.has(e.composer))
-    : REFERENCE_EXCERPTS;
-  const basePool = composerPool.length > 0 ? composerPool : REFERENCE_EXCERPTS;
+  allowedIds?: readonly string[],
+): Promise<Etude> {
+  const catalog = await initReferenceLibrary();
+  const hasExplicitIds = Boolean(allowedIds && allowedIds.length > 0);
+  const { candidates: basePool } = resolveClassicCandidates({
+    selectedComposers: allowedComposers,
+    favoritesOnly: hasExplicitIds,
+    favoriteIds: allowedIds,
+    allExcerpts: catalog.excerpts,
+    allComposers: catalog.composers,
+  });
 
-  const cleanExclude = excludeId ? normalizeRefId(excludeId.split('__')[0]) : null;
-  const recentSet = new Set(recentIds.map(normalizeRefId));
+  const cleanExclude = excludeId ? normalizeReferenceId(excludeId) : null;
+  const recentSet = new Set(recentIds.map(normalizeReferenceId));
 
-  const nonRecent = basePool.filter(
-    (e) => e.id !== cleanExclude && !recentSet.has(e.id),
-  );
+  const nonRecent = basePool.filter((e) => e.id !== cleanExclude && !recentSet.has(e.id));
   const nonCurrent = basePool.filter((e) => e.id !== cleanExclude);
   const pool =
     nonRecent.length > 0 ? nonRecent : nonCurrent.length > 0 ? nonCurrent : basePool;
 
   const picked = pool[Math.floor(Math.random() * pool.length)] ?? basePool[0];
-  return getReferenceEtude(picked.id, bowingVariant);
+  return loadReferenceEtude(picked.id, bowingVariant);
 }

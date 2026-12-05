@@ -471,6 +471,7 @@ export interface PlayerPreferences {
   comfortLevel: ComfortLevel;
   repertoireSource: RepertoireSourceMode;
   selectedClassicComposers?: string[];
+  classicsFavoritesOnly?: boolean;
   mirrorDock: boolean;
   preferredBarCount: 8 | 12 | 16;
 }
@@ -509,7 +510,7 @@ export interface PlayerProfile {
  * 6. Generation Request, Adaptive Plan & Gemini AI Configuration Types
  * ========================================================================== */
 
-export type LlmProviderId = 'gemini';
+export type LlmProviderId = 'gemini' | 'agy_harness';
 
 export type AiGenerationMode = 'steer_local' | 'full_ai';
 

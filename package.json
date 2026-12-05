@@ -9,6 +9,7 @@
     "build:single": "SINGLE_FILE=true vite build",
     "preview": "vite preview --host 0.0.0.0 --port 4173",
     "typecheck": "tsc --noEmit",
+    "repertoire:build": "node scripts/build_repertoire_catalog.mjs",
     "test": "vitest run",
     "test:watch": "vitest"
   },

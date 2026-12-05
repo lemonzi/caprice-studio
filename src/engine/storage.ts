@@ -20,6 +20,7 @@ import {
   type FeedbackRating,
   type FrictionTag,
   type LlmProviderConfig,
+  type LlmProviderId,
   type NotationScale,
   type OnboardingPreset,
   type PlayerPreferences,
@@ -31,7 +32,6 @@ import {
   type SteerLogEntry,
   type ViewportDensityPreset,
 } from '../types/etude';
-import { REFERENCE_COMPOSERS } from './referenceLibrary';
 
 export const PROFILE_STORAGE_KEY = 'generative_etudes_profile_v1';
 export const LLM_CONFIG_STORAGE_KEY = 'generative_etudes_llm_config_v1';
@@ -59,6 +59,7 @@ const VALID_REPERTOIRE_SOURCES = new Set<RepertoireSourceMode>([
   'studio',
   'classics',
 ]);
+const VALID_PROVIDERS = new Set<LlmProviderId>(['gemini', 'agy_harness']);
 const VALID_GEN_MODES = new Set<AiGenerationMode>(['steer_local', 'full_ai']);
 const VALID_AUDIO_MODES = new Set<AudioInputMode>(['gemini_native_audio', 'web_speech']);
 const VALID_RATINGS = new Set<FeedbackRating>(['too_easy', 'just_right', 'stretch', 'too_hard']);
@@ -100,7 +101,8 @@ export function createDefaultPreferences(): PlayerPreferences {
     notationScale: 100,
     comfortLevel: 'returning_flow',
     repertoireSource: 'classics',
-    selectedClassicComposers: [...REFERENCE_COMPOSERS],
+    selectedClassicComposers: [],
+    classicsFavoritesOnly: false,
     mirrorDock: false,
     preferredBarCount: 12,
   };
@@ -459,18 +461,15 @@ function sanitizePreferences(raw: unknown): PlayerPreferences {
   const preferredBarCount: 8 | 12 | 16 =
     barCount === 8 || barCount === 12 || barCount === 16 ? barCount : defaults.preferredBarCount;
 
-  const validComposerSet = new Set<string>(REFERENCE_COMPOSERS);
-  const rawComposers = Array.isArray(obj.selectedClassicComposers)
+  const selectedClassicComposers = Array.isArray(obj.selectedClassicComposers)
     ? Array.from(
         new Set(
-          obj.selectedClassicComposers.filter(
-            (c): c is string => typeof c === 'string' && validComposerSet.has(c),
-          ),
+          obj.selectedClassicComposers
+            .filter((c): c is string => typeof c === 'string' && c.trim().length > 0)
+            .map((c) => c.trim()),
         ),
       )
     : [];
-  const selectedClassicComposers =
-    rawComposers.length > 0 ? rawComposers : [...REFERENCE_COMPOSERS];
 
   return {
     showFingerings: typeof obj.showFingerings === 'boolean' ? obj.showFingerings : defaults.showFingerings,
@@ -499,6 +498,10 @@ function sanitizePreferences(raw: unknown): PlayerPreferences {
         ? (obj.repertoireSource as RepertoireSourceMode)
         : defaults.repertoireSource,
     selectedClassicComposers,
+    classicsFavoritesOnly:
+      typeof obj.classicsFavoritesOnly === 'boolean'
+        ? obj.classicsFavoritesOnly
+        : defaults.classicsFavoritesOnly,
     mirrorDock: typeof obj.mirrorDock === 'boolean' ? obj.mirrorDock : defaults.mirrorDock,
     preferredBarCount,
   };
@@ -606,6 +609,7 @@ export function loadProfile(): PlayerProfile {
       typeof (parsed as Record<string, unknown>).preferences !== 'object' ||
       !('repertoireSource' in ((parsed as Record<string, unknown>).preferences as Record<string, unknown>)) ||
       !('comfortLevel' in ((parsed as Record<string, unknown>).preferences as Record<string, unknown>)) ||
+      !('classicsFavoritesOnly' in ((parsed as Record<string, unknown>).preferences as Record<string, unknown>)) ||
       'autoAdvanceOnRate' in ((parsed as Record<string, unknown>).preferences as Record<string, unknown>)
     ) {
       saveProfile(sanitized);
@@ -661,11 +665,16 @@ export function loadLlmConfig(): LlmProviderConfig {
     }
     const parsed = parsedUnknown as Record<string, unknown>;
 
+    const resolvedProvider: LlmProviderId =
+      typeof parsed.provider === 'string' && VALID_PROVIDERS.has(parsed.provider as LlmProviderId)
+        ? (parsed.provider as LlmProviderId)
+        : 'gemini';
+
     const hasLegacyFields =
       Object.prototype.hasOwnProperty.call(parsed, 'apiKey') ||
       Object.prototype.hasOwnProperty.call(parsed, 'baseUrl') ||
-      parsed.enabled === true ||
-      (typeof parsed.provider === 'string' && parsed.provider !== 'gemini');
+      (resolvedProvider === 'gemini' && parsed.enabled === true) ||
+      (typeof parsed.provider === 'string' && !VALID_PROVIDERS.has(parsed.provider as LlmProviderId));
 
     const rawModel = typeof parsed.model === 'string' ? parsed.model.trim() : '';
     const isGeminiModel =
@@ -676,8 +685,8 @@ export function loadLlmConfig(): LlmProviderConfig {
       !rawModel.startsWith('llama');
 
     const loaded: LlmProviderConfig = {
-      enabled: false,
-      provider: 'gemini',
+      enabled: resolvedProvider === 'agy_harness',
+      provider: resolvedProvider,
       apiKey: '',
       model: isGeminiModel ? rawModel : defaults.model,
       generationMode:
@@ -715,10 +724,14 @@ export function saveLlmConfig(config: LlmProviderConfig): void {
   const storage = getStorage();
   if (!storage) return;
 
-  // Strict RAM-only security invariant: strip apiKey before persisting non-secret Gemini preferences.
+  const provider: LlmProviderId = VALID_PROVIDERS.has(config.provider)
+    ? config.provider
+    : 'gemini';
+
+  // Strict RAM-only security invariant: strip apiKey before persisting non-secret AI preferences.
   const nonSecretPrefs: Omit<LlmProviderConfig, 'apiKey'> = {
-    enabled: false,
-    provider: 'gemini',
+    enabled: provider === 'agy_harness',
+    provider,
     model: typeof config.model === 'string' && config.model.trim() ? config.model.trim() : 'gemini-2.5-flash',
     generationMode: VALID_GEN_MODES.has(config.generationMode) ? config.generationMode : 'steer_local',
     audioInputMode: VALID_AUDIO_MODES.has(config.audioInputMode)
