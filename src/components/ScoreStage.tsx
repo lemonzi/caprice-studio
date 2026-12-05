@@ -53,6 +53,13 @@ export const ScoreStage: React.FC<ScoreStageProps> = ({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [sizeTick, setSizeTick] = useState(0);
   const [renderError, setRenderError] = useState<string | null>(null);
+  const [noKeyNoticeDismissed, setNoKeyNoticeDismissed] = useState(false);
+
+  useEffect(() => {
+    if (isAiConnected) {
+      setNoKeyNoticeDismissed(false);
+    }
+  }, [isAiConnected]);
 
   const showStudioGate = repertoireSource === 'studio' && !isAiConnected;
   const isStudioWaitingForFirstAiScore =
@@ -176,13 +183,18 @@ export const ScoreStage: React.FC<ScoreStageProps> = ({
     (renderOptions.densityPreset === 'desktop-wide' ||
       renderOptions.densityPreset === 'auto');
 
-  const resolvedClassicsNotice =
-    repertoireSource === 'classics' && !standMode
-      ? classicsAiNotice ||
-        (!isAiConnected
-          ? 'AI steering unavailable (connect Gemini key) — shuffling randomly within selected Classics'
-          : null)
-      : null;
+  const showClassicsApiError =
+    repertoireSource === 'classics' &&
+    !standMode &&
+    isAiConnected &&
+    Boolean(classicsAiNotice);
+
+  const showClassicsNoKeyCaption =
+    shouldRenderScore &&
+    repertoireSource === 'classics' &&
+    !standMode &&
+    !isAiConnected &&
+    !noKeyNoticeDismissed;
 
   return (
     <main
@@ -322,8 +334,8 @@ export const ScoreStage: React.FC<ScoreStageProps> = ({
               </div>
             )}
 
-            {/* Non-blocking Classics AI-steering status notice */}
-            {resolvedClassicsNotice && (
+            {/* Dismissible inline warning when Gemini is connected but Classics steering API fails */}
+            {showClassicsApiError && (
               <div className="no-print shrink-0 px-3 pb-1 sm:px-6">
                 <div
                   role="status"
@@ -334,18 +346,12 @@ export const ScoreStage: React.FC<ScoreStageProps> = ({
                     border: '1px solid var(--border-subtle)',
                   }}
                 >
-                  <span className="truncate">{resolvedClassicsNotice}</span>
-                  {!isAiConnected && onConnectGemini && (
-                    <button
-                      type="button"
-                      onClick={onConnectGemini}
-                      className="shrink-0 font-semibold underline"
-                      style={{ color: 'var(--accent-primary)' }}
-                    >
-                      Connect
-                    </button>
-                  )}
-                  {classicsAiNotice && onDismissClassicsNotice && (
+                  <AlertCircle
+                    className="h-3.5 w-3.5 shrink-0"
+                    style={{ color: 'var(--rate-rough)' }}
+                  />
+                  <span className="truncate">{classicsAiNotice}</span>
+                  {onDismissClassicsNotice && (
                     <button
                       type="button"
                       onClick={onDismissClassicsNotice}
@@ -505,6 +511,37 @@ export const ScoreStage: React.FC<ScoreStageProps> = ({
                 </button>
               )}
             </div>
+          </div>
+        )}
+
+        {/* Whisper-quiet no-key Classics caption (steals zero vertical space from sheet music) */}
+        {showClassicsNoKeyCaption && (
+          <div
+            role="status"
+            className="no-print absolute bottom-1.5 right-3 z-10 flex items-center gap-1.5 text-[11px] leading-none text-[var(--ink-faint)] sm:bottom-2 sm:right-5"
+          >
+            <span>Random shuffle</span>
+            {onConnectGemini && (
+              <>
+                <span aria-hidden="true">·</span>
+                <button
+                  type="button"
+                  onClick={onConnectGemini}
+                  className="underline decoration-current/40 underline-offset-2 transition-colors hover:text-[var(--ink-secondary)]"
+                >
+                  Connect AI
+                </button>
+              </>
+            )}
+            <button
+              type="button"
+              onClick={() => setNoKeyNoticeDismissed(true)}
+              className="ml-0.5 rounded p-0.5 transition-colors hover:text-[var(--ink-secondary)]"
+              aria-label="Dismiss notice"
+              title="Dismiss"
+            >
+              <X className="h-3 w-3" />
+            </button>
           </div>
         )}
 

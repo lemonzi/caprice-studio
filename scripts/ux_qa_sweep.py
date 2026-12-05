@@ -132,9 +132,9 @@ def main() -> int:
             if forbidden in body_text:
                 issues.append(f"Forbidden text found on Classics cold launch: {forbidden!r}")
 
-        # Verify subtle Classics AI-steering unavailable notice
-        if "AI steering unavailable" not in body_text:
-            issues.append("Missing Classics AI-steering unavailable notice on cold launch")
+        # Verify whisper-quiet Classics no-key caption
+        if "Random shuffle" not in body_text or "Connect AI" not in body_text:
+            issues.append("Missing whisper-quiet Classics 'Random shuffle · Connect AI' caption on cold launch")
 
         # ------------------------------------------------------------------
         # 02_classics_stand.png (1024x1366) — cold launch is Classics!
