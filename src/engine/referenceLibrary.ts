@@ -938,7 +938,6 @@ function compileReferenceEtude(
         duration: durSpec.duration,
         position,
         ...(durSpec.dotted ? { dotted: true } : {}),
-        ...(mIdx === 0 && eIdx === 0 ? { bowing: 'down' } : {}),
         ...(mIdx === 0 && eIdx === 0
           ? { dynamic: meta.id.startsWith('paganini') ? 'mf' : 'f' }
           : {}),

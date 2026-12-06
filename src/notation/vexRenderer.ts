@@ -2269,7 +2269,9 @@ function renderPostLayoutAboveStaffLayers(
         }
 
         // --- Layer A4: Bowing Marks (⊓ Down-bow 'am', ∨ Up-bow 'a|' — ALWAYS ABOVE Fingerings!) ---
-        if (options.showBowings && event.bowing) {
+        // Starting down-bow on the first note is the default; only show an opening mark if starting up-bow.
+        const isDefaultOpeningDownBow = !tracker.hasSeenFirstNote && event.bowing === 'down';
+        if (options.showBowings && event.bowing && !isDefaultOpeningDownBow) {
           const glyphCode = BOWING_SMUFL_GLYPH_MAP[event.bowing];
           const bowY = cursorY - 2;
           context.save();

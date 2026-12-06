@@ -677,7 +677,7 @@ describe('renderEtudeSvg VexFlow 4.2.5 SVG engraving', () => {
                 makePitch('a/5', 81, 'E', 3),
               ],
               duration: 'w',
-              bowing: 'down',
+              bowing: 'up',
               articulation: 'fermata',
               position: 3,
               dynamic: 'p',
