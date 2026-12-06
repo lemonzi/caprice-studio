@@ -3948,10 +3948,10 @@
       "workTitle": "42 Études — No. 1 in C Major",
       "sectionLabel": "Cantabile Opening & D-String Resonance (112 bars)",
       "barRange": "Bars 1–112",
-      "barCount": 112,
-      "totalBars": 112,
+      "barCount": 111,
+      "totalBars": 111,
       "startBarNumber": 1,
-      "avgEventsPerBar": 2.5,
+      "avgEventsPerBar": 3.1,
       "cutPoints": [
         0,
         4,
@@ -3979,8 +3979,7 @@
         92,
         96,
         100,
-        104,
-        108
+        104
       ],
       "legacySections": [
         {
@@ -4016,7 +4015,7 @@
         {
           "id": "kreutzer_1_part7",
           "startBar": 96,
-          "barCount": 16
+          "barCount": 15
         }
       ],
       "targetStrings": [
@@ -4604,7 +4603,7 @@
       "barCount": 42,
       "totalBars": 42,
       "startBarNumber": 1,
-      "avgEventsPerBar": 13.4,
+      "avgEventsPerBar": 13.5,
       "cutPoints": [
         0,
         4,
@@ -4735,7 +4734,7 @@
       "barCount": 32,
       "totalBars": 32,
       "startBarNumber": 1,
-      "avgEventsPerBar": 12.3,
+      "avgEventsPerBar": 12.2,
       "cutPoints": [
         0,
         4,
@@ -4896,7 +4895,7 @@
       "barCount": 48,
       "totalBars": 48,
       "startBarNumber": 1,
-      "avgEventsPerBar": 14.7,
+      "avgEventsPerBar": 14.8,
       "cutPoints": [
         0,
         4,
@@ -5022,7 +5021,7 @@
       "barCount": 51,
       "totalBars": 51,
       "startBarNumber": 1,
-      "avgEventsPerBar": 11.7,
+      "avgEventsPerBar": 15,
       "cutPoints": [
         0,
         4,
@@ -5074,8 +5073,8 @@
       "skill": "agility",
       "keySignature": "D",
       "timeSignature": {
-        "beats": 4,
-        "beatValue": 4
+        "beats": 12,
+        "beatValue": 8
       },
       "tempoBpm": 84,
       "tempoMarking": "Moderato",
@@ -5098,7 +5097,7 @@
       "barCount": 54,
       "totalBars": 54,
       "startBarNumber": 1,
-      "avgEventsPerBar": 10.2,
+      "avgEventsPerBar": 12.6,
       "cutPoints": [
         0,
         4,
@@ -5147,8 +5146,8 @@
       "skill": "agility",
       "keySignature": "Bb",
       "timeSignature": {
-        "beats": 4,
-        "beatValue": 4
+        "beats": 12,
+        "beatValue": 8
       },
       "tempoBpm": 72,
       "tempoMarking": "Maestoso",
@@ -5171,7 +5170,7 @@
       "barCount": 73,
       "totalBars": 73,
       "startBarNumber": 1,
-      "avgEventsPerBar": 10.2,
+      "avgEventsPerBar": 12.2,
       "cutPoints": [
         0,
         4,
@@ -5260,10 +5259,10 @@
       "workTitle": "42 Études — No. 19 in D Major",
       "sectionLabel": "Descending Dotted Trill Chains in D Major (64 bars)",
       "barRange": "Bars 1–64",
-      "barCount": 64,
-      "totalBars": 64,
+      "barCount": 63,
+      "totalBars": 63,
       "startBarNumber": 1,
-      "avgEventsPerBar": 7.3,
+      "avgEventsPerBar": 10.3,
       "cutPoints": [
         0,
         4,
@@ -5279,8 +5278,7 @@
         44,
         48,
         52,
-        56,
-        60
+        56
       ],
       "legacySections": [
         {
@@ -5301,7 +5299,7 @@
         {
           "id": "kreutzer_19_d",
           "startBar": 48,
-          "barCount": 16
+          "barCount": 15
         }
       ],
       "targetStrings": [
@@ -5337,7 +5335,7 @@
       "barCount": 51,
       "totalBars": 51,
       "startBarNumber": 1,
-      "avgEventsPerBar": 12.8,
+      "avgEventsPerBar": 13.3,
       "cutPoints": [
         0,
         4,
@@ -5413,7 +5411,7 @@
       "barCount": 37,
       "totalBars": 37,
       "startBarNumber": 1,
-      "avgEventsPerBar": 11.2,
+      "avgEventsPerBar": 14.2,
       "cutPoints": [
         0,
         4,
@@ -5551,7 +5549,7 @@
       "barCount": 41,
       "totalBars": 41,
       "startBarNumber": 1,
-      "avgEventsPerBar": 11.8,
+      "avgEventsPerBar": 2.3,
       "cutPoints": [
         0,
         4,
@@ -5620,7 +5618,7 @@
       "barCount": 46,
       "totalBars": 46,
       "startBarNumber": 1,
-      "avgEventsPerBar": 15.3,
+      "avgEventsPerBar": 15.2,
       "cutPoints": [
         0,
         4,
@@ -5909,10 +5907,10 @@
       "workTitle": "42 Études — No. 28 in E Minor",
       "sectionLabel": "Complete Study (63 bars)",
       "barRange": "Bars 1–63",
-      "barCount": 63,
-      "totalBars": 63,
+      "barCount": 64,
+      "totalBars": 64,
       "startBarNumber": 1,
-      "avgEventsPerBar": 9.7,
+      "avgEventsPerBar": 8.6,
       "cutPoints": [
         0,
         4,
@@ -6081,7 +6079,7 @@
       "barCount": 82,
       "totalBars": 82,
       "startBarNumber": 1,
-      "avgEventsPerBar": 15.6,
+      "avgEventsPerBar": 15.5,
       "cutPoints": [
         0,
         4,
@@ -6172,10 +6170,10 @@
       "workTitle": "42 Études — No. 31 in C Minor",
       "sectionLabel": "Complete Study (85 bars)",
       "barRange": "Bars 1–85",
-      "barCount": 85,
-      "totalBars": 85,
+      "barCount": 90,
+      "totalBars": 90,
       "startBarNumber": 1,
-      "avgEventsPerBar": 14.6,
+      "avgEventsPerBar": 14,
       "cutPoints": [
         0,
         4,
@@ -6275,7 +6273,7 @@
       "barCount": 44,
       "totalBars": 44,
       "startBarNumber": 1,
-      "avgEventsPerBar": 7.7,
+      "avgEventsPerBar": 7.6,
       "cutPoints": [
         0,
         4,
@@ -6488,10 +6486,10 @@
       "workTitle": "42 Études — No. 35 in Eb Major",
       "sectionLabel": "March Theme & Martial Double Stops (106 bars)",
       "barRange": "Bars 1–106",
-      "barCount": 106,
-      "totalBars": 106,
+      "barCount": 100,
+      "totalBars": 100,
       "startBarNumber": 1,
-      "avgEventsPerBar": 6.5,
+      "avgEventsPerBar": 6.7,
       "cutPoints": [
         0,
         4,
@@ -6521,8 +6519,7 @@
         88,
         91,
         92,
-        96,
-        100
+        96
       ],
       "legacySections": [
         {
@@ -6558,7 +6555,7 @@
         {
           "id": "kreutzer_35_coda",
           "startBar": 91,
-          "barCount": 15
+          "barCount": 9
         }
       ],
       "targetStrings": [
@@ -6850,10 +6847,10 @@
       "workTitle": "42 Études — No. 39 in A Major",
       "sectionLabel": "Cantabile Double-Stop Exposition (177 bars)",
       "barRange": "Bars 1–177",
-      "barCount": 177,
-      "totalBars": 177,
+      "barCount": 185,
+      "totalBars": 185,
       "startBarNumber": 1,
-      "avgEventsPerBar": 4.8,
+      "avgEventsPerBar": 4.7,
       "cutPoints": [
         0,
         4,
@@ -6998,10 +6995,10 @@
       "workTitle": "42 Études — No. 40 in B-flat Major",
       "sectionLabel": "Single-Voice & Opening Double-Stop Trills (123 bars)",
       "barRange": "Bars 1–123",
-      "barCount": 123,
-      "totalBars": 123,
+      "barCount": 120,
+      "totalBars": 120,
       "startBarNumber": 1,
-      "avgEventsPerBar": 2.7,
+      "avgEventsPerBar": 8,
       "cutPoints": [
         0,
         4,
@@ -7076,7 +7073,7 @@
         {
           "id": "kreutzer_40_coda",
           "startBar": 108,
-          "barCount": 15
+          "barCount": 12
         }
       ],
       "targetStrings": [
@@ -7109,10 +7106,10 @@
       "workTitle": "42 Études — No. 41 in F Major",
       "sectionLabel": "Polyphonic Adagio Exposition (75 bars)",
       "barRange": "Bars 1–75",
-      "barCount": 75,
-      "totalBars": 75,
+      "barCount": 81,
+      "totalBars": 81,
       "startBarNumber": 1,
-      "avgEventsPerBar": 4.9,
+      "avgEventsPerBar": 5.1,
       "cutPoints": [
         0,
         4,
@@ -7193,10 +7190,10 @@
       "workTitle": "42 Études — No. 42 in D Minor",
       "sectionLabel": "D-Minor Fugue Exposition (122 bars)",
       "barRange": "Bars 1–122",
-      "barCount": 122,
-      "totalBars": 122,
+      "barCount": 119,
+      "totalBars": 119,
       "startBarNumber": 1,
-      "avgEventsPerBar": 6.7,
+      "avgEventsPerBar": 6.8,
       "cutPoints": [
         0,
         4,
@@ -7229,8 +7226,7 @@
         104,
         106,
         108,
-        112,
-        116
+        112
       ],
       "legacySections": [
         {
@@ -7271,7 +7267,7 @@
         {
           "id": "kreutzer_42_allargando_coda",
           "startBar": 106,
-          "barCount": 16
+          "barCount": 13
         }
       ],
       "targetStrings": [
