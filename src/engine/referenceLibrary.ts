@@ -544,10 +544,28 @@ function splitTicksIntoRests(remainingTicks: number, startIndex: number): VoiceE
   return rests;
 }
 
+function resolveLeadingToneUp(vexKey: string): string | null {
+  const m = /^([a-g])(#)\/(\d)$/.exec(vexKey.trim().toLowerCase());
+  if (!m) return null;
+  const letter = m[1];
+  const oct = Number(m[3]);
+  const nextMap: Record<string, [string, number]> = {
+    c: ['d', oct],
+    d: ['e', oct],
+    e: ['f', oct],
+    f: ['g', oct],
+    g: ['a', oct],
+    a: ['b', oct],
+    b: ['c', oct + 1],
+  };
+  const next = nextMap[letter];
+  return next ? `${next[0]}/${next[1]}` : null;
+}
+
 function buildNaturalEndingMeasure(
   meta: ReferenceExcerptMeta,
   measureIndex: number,
-  lastMidi: number | null,
+  precedingEvent: VoiceEvent | undefined,
   prevString: ViolinString | undefined,
   prevPos: number,
   maxPos: number,
@@ -564,21 +582,45 @@ function buildNaturalEndingMeasure(
           : Math.min(4, totalTicks);
 
   const arrivalSpec = TICKS_TO_DURATION[arrivalTicks] ?? { duration: 'q' as BaseDuration };
+  const prevPitch = precedingEvent && !precedingEvent.isRest ? precedingEvent.pitches[0] : undefined;
+  const prevMidi = prevPitch?.midi ?? null;
 
   let pitches: PitchSpec[];
+  let position = prevPos;
+
+  // If the preceding note is a raised leading tone (e.g. G#4) and the candidate arrival pitch
+  // would jump a tritone (e.g. G#4 -> D5) or fail to resolve smoothly, resolve up by half-step (G#4 -> A4).
+  const leadingToneResolution =
+    prevPitch && precedingEvent?.pitches.length === 1
+      ? resolveLeadingToneUp(prevPitch.vexKey)
+      : null;
+
   if (nextDownbeatPitchPart && nextDownbeatPitchPart !== 'R') {
     const rawKeys = nextDownbeatPitchPart.split('+');
     if (rawKeys.length === 2) {
       pitches = assignDoubleStopPitches(rawKeys);
     } else {
-      const vexKey = rawKeys[0];
-      const midi = vexKeyToMidi(vexKey);
+      let vexKey = rawKeys[0];
+      let midi = vexKeyToMidi(vexKey);
+      if (prevMidi !== null) {
+        const ivMod = Math.abs(midi - prevMidi) % 12;
+        if (leadingToneResolution && (ivMod === 6 || ivMod === 10 || ivMod === 11)) {
+          vexKey = leadingToneResolution;
+          midi = vexKeyToMidi(vexKey);
+        }
+      }
       const fit = findBestStringAndFinger(midi, Math.max(1, Math.min(maxPos, prevPos)), prevString);
       pitches = [{ vexKey, midi, string: fit.string, finger: fit.finger }];
+      position = fit.position;
     }
+  } else if (leadingToneResolution) {
+    const midi = vexKeyToMidi(leadingToneResolution);
+    const fit = findBestStringAndFinger(midi, Math.max(1, Math.min(maxPos, prevPos)), prevString);
+    pitches = [{ vexKey: leadingToneResolution, midi, string: fit.string, finger: fit.finger }];
+    position = fit.position;
   } else {
     const tonic = KEY_TONIC_VEX[meta.keySignature] ?? { letter: 'g', pc: 7 };
-    const refMidi = lastMidi ?? 69;
+    const refMidi = prevMidi ?? 69;
     let bestOctave = 4;
     let bestDist = Infinity;
     for (const oct of [3, 4, 5, 6]) {
@@ -594,6 +636,7 @@ function buildNaturalEndingMeasure(
     const midi = vexKeyToMidi(vexKey);
     const fit = findBestStringAndFinger(midi, Math.max(1, Math.min(maxPos, prevPos)), prevString);
     pitches = [{ vexKey, midi, string: fit.string, finger: fit.finger }];
+    position = fit.position;
   }
 
   const events: VoiceEvent[] = [
@@ -601,6 +644,7 @@ function buildNaturalEndingMeasure(
       index: 0,
       pitches,
       duration: arrivalSpec.duration,
+      position,
       ...(arrivalSpec.dotted ? { dotted: true } : {}),
     },
     ...splitTicksIntoRests(totalTicks - arrivalTicks, 1),
@@ -636,7 +680,11 @@ function compileReferenceEtude(
   const measures: Measure[] = barStrings.map((barStr, mIdx) => {
     const tokens = barStr.trim().split(/\s+/);
     const events: VoiceEvent[] = tokens.map((tok, eIdx) => {
-      const [pitchPart, tickStr] = tok.split(':');
+      const [coreTok, fingerSpec] = tok.split('@');
+      const explicitFingers = fingerSpec
+        ? fingerSpec.split('+').map((f) => Number(f) as FingerNumber)
+        : undefined;
+      const [pitchPart, tickStr] = coreTok.split(':');
       const ticks = Number(tickStr);
       const durSpec = TICKS_TO_DURATION[ticks] ?? { duration: '16' as BaseDuration };
 
@@ -655,7 +703,11 @@ function compileReferenceEtude(
       let position = prevPos;
 
       if (rawKeys.length === 2) {
-        pitches = assignDoubleStopPitches(rawKeys);
+        pitches = assignDoubleStopPitches(rawKeys).map((p, idx) =>
+          explicitFingers && explicitFingers[idx] !== undefined
+            ? { ...p, finger: explicitFingers[idx], explicitFingering: true }
+            : p,
+        );
         prevString = pitches[0].string;
         prevMidi = pitches[0].midi;
       } else {
@@ -668,16 +720,26 @@ function compileReferenceEtude(
           lastE5WasOpen = useOpen;
           const str: ViolinString = useOpen ? 'E' : 'A';
           const finger: FingerNumber = useOpen ? 0 : 4;
-          pitches = [{ vexKey, midi, string: str, finger }];
+          pitches = [{ vexKey, midi, string: str, finger, explicitFingering: true }];
           prevString = str;
           position = 1;
         } else {
           const targetPos = Math.max(1, Math.min(maxPos, prevPos));
           const fit = findBestStringAndFinger(midi, targetPos, prevString);
-          pitches = [{ vexKey, midi, string: fit.string, finger: fit.finger }];
+          const explicitF = explicitFingers?.[0];
+          const finger: FingerNumber = explicitF !== undefined ? explicitF : fit.finger;
+          pitches = [
+            {
+              vexKey,
+              midi,
+              string: fit.string,
+              finger,
+              ...(explicitF !== undefined ? { explicitFingering: true } : {}),
+            },
+          ];
           prevString = fit.string;
           position = fit.position;
-          if (midi === 76) lastE5WasOpen = fit.string === 'E' && fit.finger === 0;
+          if (midi === 76) lastE5WasOpen = fit.string === 'E' && finger === 0;
         }
         prevPos = position;
         prevMidi = midi;
@@ -687,6 +749,7 @@ function compileReferenceEtude(
         index: eIdx,
         pitches,
         duration: durSpec.duration,
+        position,
         ...(durSpec.dotted ? { dotted: true } : {}),
         ...(mIdx === 0 && eIdx === 0 ? { bowing: 'down' } : {}),
         ...(mIdx === 0 && eIdx === 0
@@ -706,9 +769,6 @@ function compileReferenceEtude(
 
   // Avoid abrupt mid-stream endings on chunked Classics: if the final event is a running 8th/16th note,
   // end on a clean downbeat arrival bar (quarter/dotted-quarter on beat 1 + rests).
-  // For 11- or 15-bar chunks, append the arrival bar (completing 12 or 16 bars symmetrically);
-  // for 12-, 13-, 14-, or 16-bar chunks, resolve cleanly on the final bar's own authentic downbeat
-  // so we never create a 1-bar orphan system or shrink staff height below 32px.
   const lastMeasure = measures[measures.length - 1];
   const lastEvent = lastMeasure?.events[lastMeasure.events.length - 1];
   const endsAbruptly =
@@ -722,7 +782,7 @@ function compileReferenceEtude(
         buildNaturalEndingMeasure(
           meta,
           measures.length,
-          prevMidi,
+          lastEvent,
           prevString,
           prevPos,
           maxPos,
@@ -730,17 +790,21 @@ function compileReferenceEtude(
         ),
       );
     } else {
+      const prevBar = measures[measures.length - 2];
+      const prevBarLastEvent = prevBar
+        ? [...prevBar.events].reverse().find((e) => !e.isRest)
+        : undefined;
       const lastBarFirstNonRest = barStrings[barStrings.length - 1]
         .trim()
         .split(/\s+/)
         .find((t) => !t.startsWith('R:'));
       const finalDownbeatPitch = lastBarFirstNonRest
-        ? lastBarFirstNonRest.split(':')[0]
+        ? lastBarFirstNonRest.split('@')[0].split(':')[0]
         : nextDownbeatPitchPart;
       measures[measures.length - 1] = buildNaturalEndingMeasure(
         meta,
         measures.length - 1,
-        prevMidi,
+        prevBarLastEvent,
         prevString,
         prevPos,
         maxPos,

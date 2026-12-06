@@ -1012,8 +1012,6 @@ interface FingeringTracker {
   hasSeenFirstNote: boolean;
 }
 
-const OPEN_STRING_MIDIS = new Set([62, 69, 76]); // D4, A4, E5 (pitches playable open or with 4th finger)
-
 function shouldDisplaySingleFingering(
   _etude: Etude,
   event: VoiceEvent,
@@ -1026,7 +1024,12 @@ function shouldDisplaySingleFingering(
   const pitch = event.pitches[0];
   if (!pitch) return false;
 
-  // 1. Explicit shift, extension, or crossed finger
+  // 1. Explicit printed fingering from original score / edition
+  if (pitch.explicitFingering) {
+    return true;
+  }
+
+  // 2. Explicit shift, extension, or crossed finger
   if (
     event.shift ||
     pitch.shiftFromFinger !== undefined ||
@@ -1036,7 +1039,7 @@ function shouldDisplaySingleFingering(
     return true;
   }
 
-  // 2. Position change or explicit string directive (e.g. sul G)
+  // 3. Position change (shifting up or down) or explicit string directive (e.g. sul G)
   if (
     (event.position !== undefined &&
       event.position !== tracker.currentPosition) ||
@@ -1045,17 +1048,14 @@ function shouldDisplaySingleFingering(
     return true;
   }
 
-  // 3. Opening note only when starting above 1st position
+  // 4. Opening note only when starting above 1st position
   if (!tracker.hasSeenFirstNote && event.position !== undefined && event.position > 1) {
     return true;
   }
 
-  // 4. Non-obvious 4th finger on an open-string pitch (D4/A4/E5) or bariolage 0/4 unison alternation
-  if (pitch.finger === 4 && OPEN_STRING_MIDIS.has(pitch.midi)) {
-    return true;
-  }
+  // 5. True bariolage 0/4 unison alternation on the exact same pitch across adjacent strings
   if (
-    pitch.finger === 0 &&
+    (pitch.finger === 0 || pitch.finger === 4) &&
     tracker.prevMidi === pitch.midi &&
     tracker.prevString !== null &&
     tracker.prevString !== pitch.string
@@ -1077,6 +1077,7 @@ function shouldDisplayDoubleStopFingering(
     Boolean(event.stringDirective) ||
     sortedPitches.some(
       (p) =>
+        Boolean(p.explicitFingering) ||
         p.shiftFromFinger !== undefined ||
         p.extension !== undefined ||
         Boolean(p.crossed),

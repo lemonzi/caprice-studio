@@ -95,7 +95,11 @@ function validateBars(excerpt, context) {
 
     for (let eIdx = 0; eIdx < tokens.length; eIdx++) {
       const tok = tokens[eIdx];
-      const parts = tok.split(':');
+      const [coreTok, fingerSpec] = tok.split('@');
+      if (fingerSpec !== undefined && !/^[0-4](?:\+[0-4])?$/.test(fingerSpec)) {
+        fail(`${context} measure ${mIdx + 1} event ${eIdx + 1}: invalid fingering suffix "${tok}"`);
+      }
+      const parts = coreTok.split(':');
       if (parts.length !== 2) {
         fail(`${context} measure ${mIdx + 1} event ${eIdx + 1}: invalid token "${tok}"`);
       }

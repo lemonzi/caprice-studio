@@ -151,6 +151,8 @@ export interface PitchSpec {
   crossed?: boolean;
   /** Optional departing finger for shift display, e.g. '1–3'. */
   shiftFromFinger?: FingerNumber;
+  /** True when the fingering was explicitly printed in the original score/edition. */
+  explicitFingering?: boolean;
 }
 
 export interface ShiftMarker {
