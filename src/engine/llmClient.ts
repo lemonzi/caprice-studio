@@ -1047,21 +1047,218 @@ const VALID_BOWING_VARIANT_IDS = new Set([
   'martele',
 ]);
 
+type ReferenceExcerptMeta = import('./referenceLibrary').ReferenceExcerptMeta;
+
+const CLASSIC_COMPOSER_KEYWORDS = [
+  'paganini',
+  'polo',
+  'kreutzer',
+  'mazas',
+  'dont',
+  'sitt',
+  'wohlfahrt',
+  'kayser',
+  'schradieck',
+  'bach',
+] as const;
+
+function fisherYatesShuffle<T>(items: readonly T[]): T[] {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = copy[i];
+    copy[i] = copy[j];
+    copy[j] = tmp;
+  }
+  return copy;
+}
+
+function normalizeClassicId(rawId: string): string {
+  return rawId.replace(/^ref_/, '').split('__')[0];
+}
+
+function getExcerptPartNumber(meta: ReferenceExcerptMeta): number | null {
+  const labelMatch = meta.sectionLabel.match(/\bPart\s+(\d+)\b/i);
+  if (labelMatch) return Number(labelMatch[1]);
+  const idMatch = meta.id.match(/_p(\d+)$/i);
+  if (idMatch) return Number(idMatch[1]);
+  return null;
+}
+
+function isLaterPartExcerpt(meta: ReferenceExcerptMeta): boolean {
+  const partNum = getExcerptPartNumber(meta);
+  if (partNum !== null) return partNum > 1;
+  const barMatch = meta.barRange.match(/\bBars?\s+(\d+)/i);
+  if (barMatch) return Number(barMatch[1]) > 1;
+  return false;
+}
+
+function stratifiedPickByComposerAndPart(
+  shuffledSource: readonly ReferenceExcerptMeta[],
+  limit: number,
+): ReferenceExcerptMeta[] {
+  if (limit <= 0 || shuffledSource.length === 0) return [];
+  if (shuffledSource.length <= limit) return [...shuffledSource];
+
+  const buckets = new Map<
+    string,
+    { later: ReferenceExcerptMeta[]; part1: ReferenceExcerptMeta[] }
+  >();
+  for (const item of shuffledSource) {
+    let bucket = buckets.get(item.composer);
+    if (!bucket) {
+      bucket = { later: [], part1: [] };
+      buckets.set(item.composer, bucket);
+    }
+    if (isLaterPartExcerpt(item)) {
+      bucket.later.push(item);
+    } else {
+      bucket.part1.push(item);
+    }
+  }
+
+  const composers = fisherYatesShuffle([...buckets.keys()]);
+  const picked: ReferenceExcerptMeta[] = [];
+  let round = 0;
+
+  while (picked.length < limit) {
+    let progressed = false;
+    const preferLater = round % 2 === 0;
+    for (const composer of composers) {
+      if (picked.length >= limit) break;
+      const bucket = buckets.get(composer);
+      if (!bucket) continue;
+      const primary = preferLater ? bucket.later : bucket.part1;
+      const secondary = preferLater ? bucket.part1 : bucket.later;
+      const next = primary.shift() ?? secondary.shift();
+      if (next) {
+        picked.push(next);
+        progressed = true;
+      }
+    }
+    if (!progressed) break;
+    round += 1;
+  }
+
+  return picked;
+}
+
+/**
+ * Samples a compact, genuinely randomized cross-section of classic repertoire candidates
+ * across all composers and multi-part etude excerpts (`Part 1`, `Part 2`, `Part 3`, `Part 4+`),
+ * excluding `recentIds` when alternatives exist and prioritizing `activeSteer` matches in the
+ * first half of the sample.
+ */
+export function sampleDiverseClassicCandidates(
+  candidates: readonly ReferenceExcerptMeta[],
+  recentIds: readonly string[],
+  activeSteer: SessionSteer | null,
+  maxCount = 48,
+): ReferenceExcerptMeta[] {
+  if (candidates.length === 0 || maxCount <= 0) return [];
+
+  const recentSet = new Set(recentIds.map(normalizeClassicId));
+  const nonRecent = candidates.filter((c) => !recentSet.has(c.id));
+  const basePool = nonRecent.length > 0 ? nonRecent : candidates;
+  const shuffledPool = fisherYatesShuffle(basePool);
+
+  if (!activeSteer) {
+    const sampled = stratifiedPickByComposerAndPart(shuffledPool, maxCount);
+    return fisherYatesShuffle(sampled);
+  }
+
+  const steerText = [
+    activeSteer.preferredStyle ?? '',
+    activeSteer.summaryLabel ?? '',
+    activeSteer.freeformNote ?? '',
+    ...(activeSteer.techniqueHints ?? []),
+  ]
+    .join(' ')
+    .replace(/_/g, ' ')
+    .toLowerCase();
+
+  const matchedComposerKeywords = CLASSIC_COMPOSER_KEYWORDS.filter((kw) =>
+    new RegExp(`\\b${kw}\\b`, 'i').test(steerText),
+  );
+  const preferSkillSet = new Set(activeSteer.preferSkills ?? []);
+  const avoidSkillSet = new Set(activeSteer.avoidSkills ?? []);
+  const preferredKey = activeSteer.preferredKey?.trim().toLowerCase() || null;
+
+  const scoreCandidate = (c: ReferenceExcerptMeta): number => {
+    let score = 0;
+    if (matchedComposerKeywords.length > 0) {
+      const composerLower = c.composer.toLowerCase();
+      if (matchedComposerKeywords.some((kw) => composerLower.includes(kw))) {
+        score += 4;
+      }
+    }
+    if (preferSkillSet.has(c.skill)) {
+      score += 2;
+    }
+    if (preferredKey && c.keySignature.toLowerCase() === preferredKey) {
+      score += 2;
+    }
+    if (avoidSkillSet.has(c.skill)) {
+      score -= 2;
+    }
+    return score;
+  };
+
+  const priorityBudget = Math.max(1, Math.ceil(maxCount / 2));
+  const scoredMatches = shuffledPool
+    .map((item) => ({ item, score: scoreCandidate(item) }))
+    .filter((entry) => entry.score > 0);
+
+  // Group matching candidates by descending score tier, stratified across composers & parts
+  const priorityPicks: ReferenceExcerptMeta[] = [];
+  if (scoredMatches.length > 0) {
+    const distinctScores = [...new Set(scoredMatches.map((e) => e.score))].sort((a, b) => b - a);
+    for (const tier of distinctScores) {
+      if (priorityPicks.length >= priorityBudget) break;
+      const tierItems = scoredMatches.filter((e) => e.score === tier).map((e) => e.item);
+      const needed = priorityBudget - priorityPicks.length;
+      priorityPicks.push(...fisherYatesShuffle(stratifiedPickByComposerAndPart(tierItems, needed)));
+    }
+  }
+
+  const pickedIds = new Set(priorityPicks.map((c) => c.id));
+  const remainingCount = maxCount - priorityPicks.length;
+  if (remainingCount <= 0) {
+    return priorityPicks.slice(0, maxCount);
+  }
+
+  const remainingPool = shuffledPool.filter((c) => !pickedIds.has(c.id));
+  const nonAvoidedRemaining =
+    avoidSkillSet.size > 0
+      ? remainingPool.filter((c) => !avoidSkillSet.has(c.skill))
+      : remainingPool;
+  const preferredRemainder = stratifiedPickByComposerAndPart(nonAvoidedRemaining, remainingCount);
+
+  const remainder = [...preferredRemainder];
+  if (remainder.length < remainingCount && nonAvoidedRemaining.length < remainingPool.length) {
+    const usedRemainder = new Set(remainder.map((c) => c.id));
+    const avoidedRemaining = remainingPool.filter((c) => !usedRemainder.has(c.id));
+    remainder.push(
+      ...stratifiedPickByComposerAndPart(avoidedRemaining, remainingCount - remainder.length),
+    );
+  }
+
+  return [...priorityPicks, ...fisherYatesShuffle(remainder)];
+}
+
 export function buildPickClassicAgyPayload(
-  candidates: readonly import('./referenceLibrary').ReferenceExcerptMeta[],
+  candidates: readonly ReferenceExcerptMeta[],
   recentIds: string[],
   journalMd: import('./journal').PracticeNotes | string,
   activeSteer: SessionSteer | null,
   options?: { favoritesOnly?: boolean; excludeId?: string },
 ): {
-  effectiveCandidates: readonly import('./referenceLibrary').ReferenceExcerptMeta[];
+  effectiveCandidates: readonly ReferenceExcerptMeta[];
   systemPrompt: string;
   userPrompt: string;
   payload: Record<string, unknown>;
 } {
-  const cleanExclude = options?.excludeId
-    ? options.excludeId.replace(/^ref_/, '').split('__')[0]
-    : null;
+  const cleanExclude = options?.excludeId ? normalizeClassicId(options.excludeId) : null;
   const nonCurrentCandidates =
     cleanExclude && candidates.length >= 2
       ? candidates.filter((c) => c.id !== cleanExclude)
@@ -1069,8 +1266,14 @@ export function buildPickClassicAgyPayload(
   const effectiveCandidates =
     nonCurrentCandidates.length > 0 ? nonCurrentCandidates : candidates;
 
+  const sampledCandidates = sampleDiverseClassicCandidates(
+    effectiveCandidates,
+    recentIds,
+    activeSteer,
+  );
+
   const journalContext = buildJournalContextForLlm(journalMd);
-  const candidateLines = effectiveCandidates.map(
+  const candidateLines = sampledCandidates.map(
     (c) =>
       `- id="${c.id}" | composer="${c.composer}" | title="${c.workTitle}" | section="${c.sectionLabel}" | key=${c.keySignature} | skill=${c.skill} | difficulty=${c.difficulty}/10 | strings=${c.targetStrings.join(',')} | supportsBowingVariants=${c.supportsBowingVariants}`,
   );
@@ -1082,6 +1285,7 @@ export function buildPickClassicAgyPayload(
   const systemPrompt = [
     'You are a thoughtful conservatory violin mentor choosing the next classic repertoire excerpt strictly from the provided candidate list.',
     'Honor the violinist’s Coach Notes and active steer while avoiding recently played IDs unless only one candidate fits.',
+    'Actively vary across different parts, positions, and string focuses of multi-part studies (e.g., Part 2, Part 3, Part 4+, higher positions, and varied G/D/A/E string sections) rather than defaulting to Part 1.',
     'If the chosen excerpt has supportsBowingVariants=true, you may choose an appropriate `bowingVariant` from: "detache", "slur_2_2", "slur_3_1", "slur_1_3", "slur_4", "martele".',
     'Return ONLY valid JSON: { "excerptId": string, "bowingVariant"?: string, "coachingReply": string }.',
   ].join('\n');
@@ -1104,7 +1308,7 @@ export function buildPickClassicAgyPayload(
     systemPrompt,
     userPrompt,
     payload: {
-      candidates: effectiveCandidates,
+      candidates: sampledCandidates,
       recentIds,
       activeSteer,
       favoritesOnly: Boolean(options?.favoritesOnly),

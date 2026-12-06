@@ -22,9 +22,11 @@ import {
   saveProfile,
 } from '../storage';
 import { renderEtudeSvg } from '../../notation/vexRenderer';
+import { buildPickClassicAgyPayload } from '../llmClient';
+import type { ReferenceExcerptMeta } from '../referenceLibrary';
 import { validateEtude } from '../validator';
 import { durationToTicks, measureCapacityTicks } from '../violinTheory';
-import type { RenderOptions, SkillId } from '../../types/etude';
+import type { RenderOptions, SessionSteer, SkillId } from '../../types/etude';
 
 describe('Public-Domain Verbatim Reference Library', () => {
   beforeAll(async () => {
@@ -404,5 +406,111 @@ describe('Public-Domain Verbatim Reference Library', () => {
       ['bach_1006_opening'],
     );
     expect(sole.id).toBe('ref_bach_1006_opening');
+  });
+
+  it('selectRandomReferenceEtudeAsync selects across non-Part-1 excerpts over multiple draws', async () => {
+    const isLaterPart = (meta: ReferenceExcerptMeta | undefined): boolean => {
+      if (!meta) return false;
+      const partMatch =
+        meta.sectionLabel.match(/\bPart\s+(\d+)\b/i) ?? meta.id.match(/_p(\d+)$/i);
+      if (partMatch) return Number(partMatch[1]) > 1;
+      const barMatch = meta.barRange.match(/\bBars?\s+(\d+)/i);
+      return Boolean(barMatch && Number(barMatch[1]) > 1);
+    };
+
+    const pickedMetas: ReferenceExcerptMeta[] = [];
+    const seen: string[] = [];
+    for (let i = 0; i < 24; i++) {
+      const etude = await selectRandomReferenceEtudeAsync(
+        seen,
+        ['Rodolphe Kreutzer', 'Jakob Dont', 'Enrico Polo'],
+        undefined,
+        seen[seen.length - 1],
+      );
+      seen.push(etude.id);
+      const meta = getReferenceExcerptMeta(etude.id);
+      expect(meta).toBeDefined();
+      if (meta) pickedMetas.push(meta);
+    }
+
+    const laterPartCount = pickedMetas.filter(isLaterPart).length;
+    expect(laterPartCount).toBeGreaterThan(0);
+    // Should not be stuck on Part 1 — across multi-part books, later parts should appear substantially
+    expect(laterPartCount).toBeGreaterThanOrEqual(4);
+  });
+
+  it('buildPickClassicAgyPayload caps & shuffles payload.candidates (<=48), includes non-Part-1 excerpts, and honors steer composer/skill matching', () => {
+    const allExcerpts = getReferenceExcerpts();
+    expect(allExcerpts.length).toBeGreaterThan(48);
+
+    const recentIds = allExcerpts.slice(0, 5).map((e) => `ref_${e.id}`);
+    const unsteeredA = buildPickClassicAgyPayload(allExcerpts, recentIds, '', null);
+    const unsteeredB = buildPickClassicAgyPayload(allExcerpts, recentIds, '', null);
+
+    // Full allowed list preserved on effectiveCandidates for downstream validation
+    expect(unsteeredA.effectiveCandidates.length).toBe(allExcerpts.length);
+
+    const sampledA = unsteeredA.payload.candidates as ReferenceExcerptMeta[];
+    const sampledB = unsteeredB.payload.candidates as ReferenceExcerptMeta[];
+    expect(Array.isArray(sampledA)).toBe(true);
+    expect(sampledA.length).toBeLessThanOrEqual(48);
+    expect(sampledA.length).toBe(48);
+
+    // Excludes recently played IDs when alternatives exist
+    const recentRaw = new Set(allExcerpts.slice(0, 5).map((e) => e.id));
+    expect(sampledA.some((c) => recentRaw.has(c.id))).toBe(false);
+
+    // Shuffled: should not be strictly identical to catalog prefix or identical across two draws
+    const catalogPrefixIds = allExcerpts.slice(5, 53).map((e) => e.id);
+    const sampledAIds = sampledA.map((c) => c.id);
+    const sampledBIds = sampledB.map((c) => c.id);
+    expect(sampledAIds).not.toEqual(catalogPrefixIds);
+    expect(sampledAIds).not.toEqual(sampledBIds);
+
+    // Includes non-Part-1 excerpts and spans multiple composers
+    const laterParts = sampledA.filter((c) => {
+      const m = c.sectionLabel.match(/\bPart\s+(\d+)\b/i) ?? c.id.match(/_p(\d+)$/i);
+      return Boolean(m && Number(m[1]) > 1);
+    });
+    expect(laterParts.length).toBeGreaterThanOrEqual(10);
+    expect(new Set(sampledA.map((c) => c.composer)).size).toBeGreaterThanOrEqual(6);
+
+    // System prompt explicitly encourages varying across parts rather than defaulting to Part 1
+    expect(unsteeredA.systemPrompt).toMatch(/Part 2|Part 1/i);
+
+    // userPrompt only lists the compact sampled candidates (<= 48 lines)
+    const promptCandidateLines = unsteeredA.userPrompt
+      .split('\n')
+      .filter((line) => line.startsWith('- id="'));
+    expect(promptCandidateLines.length).toBe(sampledA.length);
+
+    // Steer matching: composer mention ("Polo") + preferred skill ("double_stops") prioritized in first half
+    const steer: SessionSteer = {
+      physicalState: 'fresh',
+      avoidSkills: ['bowing'],
+      preferSkills: ['double_stops'],
+      preferredArchetypes: [],
+      difficultyDelta: 0,
+      techniqueHints: ['6ths', 'cantabile'],
+      freeformNote: 'Give me Enrico Polo double stops today',
+      summaryLabel: 'Polo Double Stops',
+      updatedAt: new Date().toISOString(),
+    };
+    const steered = buildPickClassicAgyPayload(allExcerpts, [], '', steer);
+    const steeredSample = steered.payload.candidates as ReferenceExcerptMeta[];
+    expect(steeredSample.length).toBe(48);
+
+    const firstHalf = steeredSample.slice(0, 24);
+    const poloInFirstHalf = firstHalf.filter((c) => c.composer === 'Enrico Polo');
+    const doubleStopsInFirstHalf = firstHalf.filter((c) => c.skill === 'double_stops');
+    expect(poloInFirstHalf.length).toBeGreaterThanOrEqual(12);
+    expect(doubleStopsInFirstHalf.length).toBeGreaterThanOrEqual(12);
+
+    // Even when steered to a composer, non-Part-1 excerpts are still included
+    const steeredLaterParts = firstHalf.filter((c) => {
+      const m = c.sectionLabel.match(/\bPart\s+(\d+)\b/i) ?? c.id.match(/_p(\d+)$/i);
+      return Boolean(m && Number(m[1]) > 1);
+    });
+    expect(steeredLaterParts.length).toBeGreaterThan(0);
   });
 });

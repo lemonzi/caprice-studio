@@ -1040,11 +1040,11 @@ function shouldDisplaySingleFingering(
   }
 
   // 3. Position change (shifting up or down) or explicit string directive (e.g. sul G)
-  if (
-    (event.position !== undefined &&
-      event.position !== tracker.currentPosition) ||
-    Boolean(event.stringDirective)
-  ) {
+  const isPositionShift =
+    event.position !== undefined &&
+    ((tracker.currentPosition !== null && event.position !== tracker.currentPosition) ||
+      (tracker.currentPosition === null && event.position > 1));
+  if ((isPositionShift && pitch.finger !== 0) || Boolean(event.stringDirective)) {
     return true;
   }
 
@@ -1067,6 +1067,7 @@ function shouldDisplaySingleFingering(
 }
 
 function shouldDisplayDoubleStopFingering(
+  etude: Etude,
   event: VoiceEvent,
   sortedPitches: PitchSpec[],
   tracker: FingeringTracker,
@@ -1086,14 +1087,16 @@ function shouldDisplayDoubleStopFingering(
     return true;
   }
 
-  if (
+  const allOpen = sortedPitches.every((p) => p.finger === 0);
+  const isPositionShift =
     event.position !== undefined &&
-    event.position !== tracker.currentPosition
-  ) {
+    ((tracker.currentPosition !== null && event.position !== tracker.currentPosition) ||
+      (tracker.currentPosition === null && event.position > 1));
+  if (isPositionShift && !allOpen) {
     return true;
   }
 
-  if (!tracker.hasSeenFirstNote && event.position !== undefined && event.position > 1) {
+  if (!tracker.hasSeenFirstNote && !allOpen && !etude.id.startsWith('ref_')) {
     return true;
   }
 
@@ -2000,8 +2003,9 @@ function renderPostLayoutAboveStaffLayers(
 
   for (let sysIdx = 0; sysIdx < layout.systems.length; sysIdx++) {
     const rowMeasureIndices = layout.systems[sysIdx];
-    // Track last placed fingering on this system to prevent horizontal digit collisions (e.g. "30" grazing)
+    // Track last placed fingering and position hint on this system to prevent horizontal collisions
     let prevFingering: { x: number; y: number; halfW: number } | null = null;
+    let prevPosHint: { rightX: number; y: number } | null = null;
 
     for (let colIdx = 0; colIdx < rowMeasureIndices.length; colIdx++) {
       const measureIdx = rowMeasureIndices[colIdx];
@@ -2170,7 +2174,7 @@ function renderPostLayoutAboveStaffLayers(
         // --- Layer A3: Fingerings (vertically stacked bottom-to-top) + Horizontal Separation ---
         if (options.showFingerings) {
           if (sortedPitches.length >= 2) {
-            if (shouldDisplayDoubleStopFingering(event, sortedPitches, tracker)) {
+            if (shouldDisplayDoubleStopFingering(etude, event, sortedPitches, tracker)) {
               // Polo double stop / triple stop: lower pitch closest to staff, upper pitch DIRECTLY ABOVE it!
               let baseFingerY = cursorY;
               const estHalfW = Math.max(
@@ -2282,15 +2286,17 @@ function renderPostLayoutAboveStaffLayers(
 
         // --- Layer A5: Position & String Indicators ("III pos.", "sul G" — outermost above) ---
         if (options.showHints) {
+          const allOpen = sortedPitches.every((p) => p.finger === 0);
           const posChanged =
+            !allOpen &&
             event.position !== undefined &&
-            (event.position !== tracker.currentPosition || Boolean(event.shift));
+            ((tracker.currentPosition !== null && event.position !== tracker.currentPosition) ||
+              (tracker.currentPosition === null && event.position > 1) ||
+              Boolean(event.shift));
           const showPos =
             posChanged &&
             event.position !== undefined &&
-            (event.position !== 1 ||
-              tracker.currentPosition !== null ||
-              etude.skillId === 'shifting');
+            (event.position !== 1 || tracker.currentPosition !== null);
 
           const hintParts: string[] = [];
           if (showPos && event.position !== undefined) {
@@ -2313,7 +2319,23 @@ function renderPostLayoutAboveStaffLayers(
               textX = Math.min(maxLabelX, noteX + 6);
             }
 
-            appendSvgText(textLayer, doc, label, textX, cursorY - 2, {
+            const leftX =
+              anchor === 'start'
+                ? textX
+                : anchor === 'end'
+                  ? textX - estHalfW * 2
+                  : textX - estHalfW;
+            const rightX = leftX + estHalfW * 2;
+            let posY = cursorY - 2;
+            if (
+              prevPosHint &&
+              leftX < prevPosHint.rightX + 4 &&
+              Math.abs(posY - prevPosHint.y) < 12
+            ) {
+              posY = Math.min(posY, prevPosHint.y - 12);
+            }
+
+            appendSvgText(textLayer, doc, label, textX, posY, {
               fill: ink.secondary,
               fontFamily: 'Georgia, Baskerville, serif',
               fontSize: 10.5,
@@ -2321,6 +2343,7 @@ function renderPostLayoutAboveStaffLayers(
               anchor,
               className: 'vf-position-hint',
             });
+            prevPosHint = { rightX, y: posY };
           }
         }
 

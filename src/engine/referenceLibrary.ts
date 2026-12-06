@@ -28,9 +28,12 @@ import type {
   VoiceEvent,
 } from '../types/etude';
 import {
+  INDEX_TO_STRING,
+  MAX_OFFSET_BY_STRING,
   OPEN_MIDI_BY_STRING,
   STRING_TO_INDEX,
   findBestStringAndFinger,
+  getPositionBounds,
   vexKeyToMidi,
 } from './violinTheory';
 import { validateAndRepairEtude } from './validator';
@@ -363,46 +366,205 @@ export function loadReferenceBook(bookId: string): Promise<RepertoireBook> {
   return promise;
 }
 
-function assignDoubleStopPitches(vexKeys: string[]): PitchSpec[] {
+function inferPositionFromOffsetAndFinger(offset: number, finger: FingerNumber): number | null {
+  if (offset <= 0 || finger === 0) return null;
+  let bestPos: number | null = null;
+  let bestPenalty = Infinity;
+  for (const pos of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) {
+    const { canonicalF1 } = getPositionBounds(pos);
+    const rel = offset - canonicalF1;
+    let penalty = Infinity;
+    if (finger === 1) {
+      if (rel === 0) penalty = 0;
+      else if (rel === -1) penalty = 0.5;
+    } else if (finger === 2) {
+      if (rel === 1 || rel === 2) penalty = 0;
+    } else if (finger === 3) {
+      if (rel === 3 || rel === 4) penalty = 0;
+    } else if (finger === 4) {
+      if (rel === 5) penalty = 0;
+      else if (rel === 6) penalty = 0.6;
+    }
+    if (penalty < bestPenalty) {
+      bestPenalty = penalty;
+      bestPos = pos;
+    }
+  }
+  return bestPos;
+}
+
+function inferStringAndPositionForExplicitFinger(
+  midi: number,
+  finger: FingerNumber,
+  prevPos: number,
+  prevString?: ViolinString,
+): { string: ViolinString; position: number } {
+  if (finger === 0) {
+    for (const s of INDEX_TO_STRING) {
+      if (OPEN_MIDI_BY_STRING[s] === midi) {
+        const nextPos = midi <= 69 && prevPos > 3 ? 1 : prevPos;
+        return { string: s, position: nextPos };
+      }
+    }
+    const fb = findBestStringAndFinger(midi, prevPos, prevString);
+    return { string: fb.string, position: fb.position };
+  }
+
+  let best: { string: ViolinString; position: number; score: number } | null = null;
+  for (const s of INDEX_TO_STRING) {
+    const offset = midi - OPEN_MIDI_BY_STRING[s];
+    if (offset < 1 || offset > MAX_OFFSET_BY_STRING[s]) continue;
+    for (const pos of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) {
+      const { canonicalF1 } = getPositionBounds(pos);
+      const rel = offset - canonicalF1;
+      let extPenalty = Infinity;
+      if (finger === 1) {
+        if (rel === 0) extPenalty = 0;
+        else if (rel === -1) extPenalty = 0.6;
+      } else if (finger === 2) {
+        if (rel === 1 || rel === 2) extPenalty = 0;
+      } else if (finger === 3) {
+        if (rel === 3 || rel === 4) extPenalty = 0;
+      } else if (finger === 4) {
+        if (rel === 5) extPenalty = 0;
+        else if (rel === 6) extPenalty = 0.7;
+      }
+      if (!Number.isFinite(extPenalty)) continue;
+
+      let score = extPenalty + Math.abs(pos - prevPos) * 0.8 + (pos > 1 ? (pos - 1) * 0.25 : 0);
+      if (prevString && prevString === s) score -= 0.4;
+      if (s === 'G' && offset > 12) score += 1.0;
+      if (s === 'D' && offset > 14) score += 0.8;
+      if (!best || score < best.score) {
+        best = { string: s, position: pos, score };
+      }
+    }
+  }
+
+  if (best) {
+    return { string: best.string, position: best.position };
+  }
+  const fb = findBestStringAndFinger(midi, prevPos, prevString);
+  return { string: fb.string, position: fb.position };
+}
+
+function assignDoubleStopPitches(
+  vexKeys: string[],
+  prevPos = 1,
+  explicitFingers?: FingerNumber[],
+): { pitches: PitchSpec[]; position: number } {
   const midis = vexKeys
-    .map((k) => ({ vexKey: k, midi: vexKeyToMidi(k) }))
+    .map((k, idx) => ({ vexKey: k, midi: vexKeyToMidi(k), explicitF: explicitFingers?.[idx] }))
     .sort((a, b) => a.midi - b.midi);
   const pairs: readonly [ViolinString, ViolinString][] = [
     ['G', 'D'],
     ['D', 'A'],
     ['A', 'E'],
   ];
-  let best: { lowStr: ViolinString; highStr: ViolinString; lowOff: number; highOff: number; score: number } | null = null;
+  let best: {
+    lowStr: ViolinString;
+    highStr: ViolinString;
+    lowOff: number;
+    highOff: number;
+    lowFinger: FingerNumber;
+    highFinger: FingerNumber;
+    position: number;
+    score: number;
+  } | null = null;
+
   for (const [lowStr, highStr] of pairs) {
     const lowOff = midis[0].midi - OPEN_MIDI_BY_STRING[lowStr];
     const highOff = midis[1].midi - OPEN_MIDI_BY_STRING[highStr];
     const maxHighOff = highStr === 'E' ? 19 : 15;
-    if (lowOff >= 0 && lowOff <= 14 && highOff >= 0 && highOff <= maxHighOff) {
-      const score = Math.max(lowOff, highOff) * 2 + Math.abs(lowOff - highOff);
+    if (lowOff < 0 || lowOff > 14 || highOff < 0 || highOff > maxHighOff) continue;
+
+    // Determine best shared hand position for this string pair
+    const candPositions = [1, 2, 3, 4, 5, 6, 7, 8];
+    for (const pos of candPositions) {
+      const { canonicalF1, minOffset, maxOffset } = getPositionBounds(pos);
+      const mapF = (off: number): FingerNumber | null => {
+        if (off === 0) return 0;
+        if (off < minOffset || off > maxOffset) return null;
+        const rel = off - canonicalF1;
+        if (rel <= 0) return 1;
+        if (rel <= 2) return 2;
+        if (rel <= 4) return 3;
+        return 4;
+      };
+      const lowF = midis[0].explicitF !== undefined ? midis[0].explicitF : mapF(lowOff);
+      const highF = midis[1].explicitF !== undefined ? midis[1].explicitF : mapF(highOff);
+      if (lowF === null || highF === null) continue;
+      // Avoid impossible open-string mismatch when explicit finger is provided
+      if ((lowOff === 0) !== (lowF === 0)) continue;
+      if ((highOff === 0) !== (highF === 0)) continue;
+      // If explicit fingers are given, ensure the position matches the stopped notes
+      if (midis[0].explicitF !== undefined && lowOff > 0) {
+        const inferred = inferPositionFromOffsetAndFinger(lowOff, lowF);
+        if (inferred !== null && inferred !== pos) continue;
+      }
+      if (midis[1].explicitF !== undefined && highOff > 0) {
+        const inferred = inferPositionFromOffsetAndFinger(highOff, highF);
+        if (inferred !== null && inferred !== pos) continue;
+      }
+
+      const stoppedPos = lowOff === 0 && highOff === 0 ? 1 : pos;
+      const isStoppedOctave = midis[1].midi - midis[0].midi === 12 && lowOff > 0;
+      const octavePenalty =
+        isStoppedOctave && (lowF !== 1 || highF !== 4) ? 8 : 0;
+      const score =
+        Math.abs(stoppedPos - prevPos) * 2.5 +
+        stoppedPos * 1.2 +
+        Math.max(lowOff, highOff) * 0.5 +
+        Math.abs(lowOff - highOff) * 0.4 +
+        octavePenalty;
       if (!best || score < best.score) {
-        best = { lowStr, highStr, lowOff, highOff, score };
+        best = {
+          lowStr,
+          highStr,
+          lowOff,
+          highOff,
+          lowFinger: lowF,
+          highFinger: highF,
+          position: stoppedPos,
+          score,
+        };
       }
     }
   }
+
   if (best) {
-    const { lowStr, highStr, lowOff, highOff } = best;
-    const lowFinger: FingerNumber =
-      lowOff === 0
-        ? 0
-        : (Math.min(4, Math.max(1, lowOff <= 4 ? Math.ceil(lowOff / 2) : 1)) as FingerNumber);
-    const highFinger: FingerNumber =
-      highOff === 0
-        ? 0
-        : (Math.min(4, Math.max(1, highOff <= 4 ? Math.ceil(highOff / 2) : 4)) as FingerNumber);
-    return [
-      { vexKey: midis[0].vexKey, midi: midis[0].midi, string: lowStr, finger: lowFinger },
-      { vexKey: midis[1].vexKey, midi: midis[1].midi, string: highStr, finger: highFinger },
-    ];
+    return {
+      position: best.position,
+      pitches: [
+        {
+          vexKey: midis[0].vexKey,
+          midi: midis[0].midi,
+          string: best.lowStr,
+          finger: best.lowFinger,
+          ...(midis[0].explicitF !== undefined ? { explicitFingering: true } : {}),
+        },
+        {
+          vexKey: midis[1].vexKey,
+          midi: midis[1].midi,
+          string: best.highStr,
+          finger: best.highFinger,
+          ...(midis[1].explicitF !== undefined ? { explicitFingering: true } : {}),
+        },
+      ],
+    };
   }
-  return midis.map((m) => {
+
+  const fallbackPitches = midis.map((m) => {
     const fit = findBestStringAndFinger(m.midi, 1);
-    return { vexKey: m.vexKey, midi: m.midi, string: fit.string, finger: fit.finger };
+    return {
+      vexKey: m.vexKey,
+      midi: m.midi,
+      string: fit.string,
+      finger: m.explicitF ?? fit.finger,
+      ...(m.explicitF !== undefined ? { explicitFingering: true } : {}),
+    };
   });
+  return { pitches: fallbackPitches, position: 1 };
 }
 
 function areAdjacentStrings(a: VoiceEvent, b: VoiceEvent): boolean {
@@ -598,7 +760,9 @@ function buildNaturalEndingMeasure(
   if (nextDownbeatPitchPart && nextDownbeatPitchPart !== 'R') {
     const rawKeys = nextDownbeatPitchPart.split('+');
     if (rawKeys.length === 2) {
-      pitches = assignDoubleStopPitches(rawKeys);
+      const ds = assignDoubleStopPitches(rawKeys, prevPos);
+      pitches = ds.pitches;
+      position = ds.position;
     } else {
       let vexKey = rawKeys[0];
       let midi = vexKeyToMidi(vexKey);
@@ -703,11 +867,10 @@ function compileReferenceEtude(
       let position = prevPos;
 
       if (rawKeys.length === 2) {
-        pitches = assignDoubleStopPitches(rawKeys).map((p, idx) =>
-          explicitFingers && explicitFingers[idx] !== undefined
-            ? { ...p, finger: explicitFingers[idx], explicitFingering: true }
-            : p,
-        );
+        const ds = assignDoubleStopPitches(rawKeys, prevPos, explicitFingers);
+        pitches = ds.pitches;
+        position = ds.position;
+        prevPos = position;
         prevString = pitches[0].string;
         prevMidi = pitches[0].midi;
       } else {
@@ -724,22 +887,46 @@ function compileReferenceEtude(
           prevString = str;
           position = 1;
         } else {
-          const targetPos = Math.max(1, Math.min(maxPos, prevPos));
-          const fit = findBestStringAndFinger(midi, targetPos, prevString);
           const explicitF = explicitFingers?.[0];
-          const finger: FingerNumber = explicitF !== undefined ? explicitF : fit.finger;
-          pitches = [
-            {
-              vexKey,
+          if (explicitF !== undefined) {
+            const inferred = inferStringAndPositionForExplicitFinger(
               midi,
-              string: fit.string,
-              finger,
-              ...(explicitF !== undefined ? { explicitFingering: true } : {}),
-            },
-          ];
-          prevString = fit.string;
-          position = fit.position;
-          if (midi === 76) lastE5WasOpen = fit.string === 'E' && finger === 0;
+              explicitF,
+              prevPos,
+              prevString,
+            );
+            pitches = [
+              {
+                vexKey,
+                midi,
+                string: inferred.string,
+                finger: explicitF,
+                explicitFingering: true,
+              },
+            ];
+            prevString = inferred.string;
+            position = inferred.position;
+            if (midi === 76) lastE5WasOpen = inferred.string === 'E' && explicitF === 0;
+          } else {
+            // Returning from high E-string positions down to low G/D strings naturally resets to 1st position
+            const resetToFirst =
+              midi <= 61 || (midi <= 66 && prevPos > 2 && prevString === 'E');
+            const targetPos = resetToFirst ? 1 : Math.max(1, Math.min(maxPos, prevPos));
+            const fit = findBestStringAndFinger(midi, targetPos, resetToFirst ? undefined : prevString);
+            const resolvedPos =
+              fit.finger === 0 && midi <= 69 && prevPos > 3 ? 1 : fit.position;
+            pitches = [
+              {
+                vexKey,
+                midi,
+                string: fit.string,
+                finger: fit.finger,
+              },
+            ];
+            prevString = fit.string;
+            position = resolvedPos;
+            if (midi === 76) lastE5WasOpen = fit.string === 'E' && fit.finger === 0;
+          }
         }
         prevPos = position;
         prevMidi = midi;

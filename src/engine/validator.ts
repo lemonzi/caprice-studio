@@ -1331,6 +1331,7 @@ export function validateAndRepairEtude(rawEtude: unknown): {
             finger,
             ...(rawP.extension === 'high' || rawP.extension === 'low' ? { extension: rawP.extension } : {}),
             ...(rawP.crossed ? { crossed: true } : {}),
+            ...(rawP.explicitFingering ? { explicitFingering: true } : {}),
             ...(rawP.shiftFromFinger !== undefined && normalizeFinger(rawP.shiftFromFinger) !== null
               ? { shiftFromFinger: normalizeFinger(rawP.shiftFromFinger)! }
               : {}),
@@ -1724,9 +1725,11 @@ export function validateAndRepairEtude(rawEtude: unknown): {
           );
 
           if (repairedPair) {
-            // Preserve crossed metadata when applicable
+            // Preserve crossed & explicitFingering metadata when applicable
             if (p0.crossed) repairedPair[0].crossed = true;
             if (p1.crossed) repairedPair[1].crossed = true;
+            if (p0.explicitFingering) repairedPair[0].explicitFingering = true;
+            if (p1.explicitFingering) repairedPair[1].explicitFingering = true;
             ev.pitches = [repairedPair[0], repairedPair[1]];
             markRepaired(
               primaryCode,
