@@ -29,7 +29,6 @@ import {
   Articulation,
   Barline,
   Beam,
-  Curve,
   Dot,
   Flow,
   Formatter,
@@ -1499,146 +1498,220 @@ function drawSafeCurve(
   if (!fromNote && !toNote) return;
 
   try {
-    let position = Curve.Position.NEAR_HEAD;
-    let positionEnd = Curve.Position.NEAR_HEAD;
-    let invert = Boolean(explicitInvert);
+    // 1. Determine consistent slur side (-1 = ABOVE, +1 = BELOW)
+    // Henle rule: all stems UP -> BELOW (notehead side); all stems DOWN -> ABOVE (notehead side);
+    // mixed stems -> ABOVE cleanly over all stems/noteheads (never a diagonal ski-jump!).
+    const stemDirs = coveredNotes.map((item) =>
+      item.note.hasStem() ? item.note.getStemDirection() : 1,
+    );
+    const hasUp = stemDirs.includes(1);
+    const hasDown = stemDirs.includes(-1);
 
-    if (fromNote && toNote) {
-      const fromStem = fromNote.hasStem() ? fromNote.getStemDirection() : 1;
-      const toStem = toNote.hasStem() ? toNote.getStemDirection() : 1;
+    let side: -1 | 1;
+    if (explicitInvert !== undefined) {
+      const refStem = toNote
+        ? toNote.getStemDirection()
+        : fromNote!.getStemDirection();
+      side = refStem * (explicitInvert ? -1 : 1) < 0 ? -1 : 1;
+    } else if (hasUp && !hasDown) {
+      side = 1; // all stems UP -> slur BELOW noteheads
+    } else {
+      side = -1; // all stems DOWN or mixed -> slur ABOVE
+    }
 
-      if (fromStem !== toStem && explicitInvert === undefined) {
-        // Mixed stem directions: arch cleanly ABOVE both endpoints so slur never slashes stems
-        position =
-          fromStem === 1 ? Curve.Position.NEAR_TOP : Curve.Position.NEAR_HEAD;
-        positionEnd =
-          toStem === 1 ? Curve.Position.NEAR_TOP : Curve.Position.NEAR_HEAD;
-        invert = toStem === 1;
+    // 2. Compute clean horizontal anchors centered over/under noteheads (not tight tie edges!)
+    const fromEvent = coveredNotes[0]?.event;
+    const toEvent = coveredNotes[coveredNotes.length - 1]?.event;
+    const fromPitchIdx =
+      side < 0 ? Math.max(0, (fromEvent?.pitches.length ?? 1) - 1) : 0;
+    const toPitchIdx =
+      side < 0 ? Math.max(0, (toEvent?.pitches.length ?? 1) - 1) : 0;
+
+    let x0 = fromNote
+      ? getNoteCenterX(fromNote, fromPitchIdx)
+      : toNote!.checkStave().getTieStartX();
+    let x1 = toNote
+      ? getNoteCenterX(toNote, toPitchIdx)
+      : fromNote!.checkStave().getTieEndX();
+
+    // Subtle inward inset on longer spans so tips sit gracefully near notehead centers
+    const rawSpanX = x1 - x0;
+    if (rawSpanX > 36) {
+      if (fromNote) x0 += 2;
+      if (toNote) x1 -= 2;
+    }
+    const spanX = Math.max(10, x1 - x0);
+    if (x1 <= x0 + 4) {
+      x1 = x0 + spanX;
+    }
+
+    // 3. Compute clean endpoint Y coordinates with strict slope capping
+    const getEndpointY = (note: StaveNote): number => {
+      const ys = note.getYs();
+      const topHeadY = Math.min(...ys);
+      const bottomHeadY = Math.max(...ys);
+      if (side < 0) {
+        const stemUp = note.hasStem() && note.getStemDirection() === 1;
+        if (stemUp) {
+          const stemTop = Math.min(note.getStemExtents().topY, topHeadY - 12);
+          return stemTop - 5;
+        }
+        return topHeadY - 8;
+      } else {
+        const stemDown = note.hasStem() && note.getStemDirection() === -1;
+        if (stemDown) {
+          const stemBot = Math.max(note.getStemExtents().baseY, bottomHeadY + 12);
+          return stemBot + 5;
+        }
+        return bottomHeadY + 8.5;
+      }
+    };
+
+    let y0 = fromNote ? getEndpointY(fromNote) : getEndpointY(toNote!);
+    let y1 = toNote ? getEndpointY(toNote) : getEndpointY(fromNote!);
+
+    // Cap endpoint slope so slurs never become steep crooked hockey sticks
+    const maxDeltaY = Math.min(20, spanX * 0.28);
+    if (Math.abs(y1 - y0) > maxDeltaY) {
+      if (side < 0) {
+        // Above: lift the lower (larger Y) endpoint up toward the higher (smaller Y) endpoint
+        if (y0 > y1) y0 = y1 + maxDeltaY;
+        else y1 = y0 + maxDeltaY;
+      } else {
+        // Below: lower the higher (smaller Y) endpoint down toward the lower (larger Y) endpoint
+        if (y0 < y1) y0 = y1 - maxDeltaY;
+        else y1 = y0 - maxDeltaY;
       }
     }
 
-    // Replicate VexFlow Curve.draw() endpoint math to compute exact direction & interior clearance
-    const refStemDir = toNote
-      ? toNote.getStemDirection()
-      : fromNote!.getStemDirection();
-    const direction = refStemDir * (invert ? -1 : 1); // -1 = ABOVE, +1 = BELOW
+    // 4. Proportional arch height (sleek, never ballooned!)
+    let arch = Math.min(14.5, Math.max(5.5, 4.2 + spanX * 0.08));
+    const maxArch = Math.min(18.5, Math.max(7.5, spanX * 0.22));
 
-    const metric = position === Curve.Position.NEAR_TOP ? 'topY' : 'baseY';
-    const endMetric =
-      positionEnd === Curve.Position.NEAR_TOP ? 'topY' : 'baseY';
+    // 5. Obstacle-aware clearance: lift whole slur (65%) + gently deepen arch (35%)
+    if (coveredNotes.length >= 2) {
+      let maxDeficit = 0;
+      let interiorDeficit = 0;
 
-    const firstX = fromNote
-      ? fromNote.getTieRightX()
-      : toNote!.checkStave().getTieStartX();
-    const lastX = toNote
-      ? toNote.getTieLeftX()
-      : fromNote!.checkStave().getTieEndX();
-    const rawFirstY = fromNote
-      ? fromNote.getStemExtents()[metric]
-      : toNote!.getStemExtents()[metric];
-    const rawLastY = toNote
-      ? toNote.getStemExtents()[endMetric]
-      : fromNote!.getStemExtents()[endMetric];
-
-    // Sleek snug offset by default; dynamically lift over interior high notes & accidentals
-    const isShortTwoNote = coveredNotes.length <= 2;
-    let yShift = isShortTwoNote ? 7 : 8;
-    let cpY = isShortTwoNote ? 8 : 10;
-
-    if (direction < 0 && coveredNotes.length >= 2) {
-      // ABOVE-staff slur: ensure arc clears every covered notehead AND any accidental on interior/end notes
-      const firstY = rawFirstY - yShift;
-      const lastY = rawLastY - yShift;
-      const spanX = Math.max(1, lastX - firstX);
-
-      let extraLiftNeeded = 0;
       for (let i = 0; i < coveredNotes.length; i++) {
         const item = coveredNotes[i];
-        const topHeadY = Math.min(...item.note.getYs()) - 6;
-        const hasAcc = noteHasAccidental(item.note);
-        // Reserve extra clearance above courtesy/explicit accidentals on interior/end notes
-        const targetClearY =
-          topHeadY - (hasAcc && i > 0 ? 11 : i > 0 && i < coveredNotes.length - 1 ? 7 : 3);
-        const nx = getNoteCenterX(item.note, Math.max(0, item.event.pitches.length - 1));
-        const t = Math.max(0, Math.min(1, (nx - firstX) / spanX));
-        const linearY = firstY * (1 - t) + lastY * t;
-        // Cubic Bezier lift at t for symmetric cpY is 3*t*(1-t)*cpY
-        const weight = Math.max(0.28, 3 * t * (1 - t));
-        const currentCurveY = linearY - weight * cpY;
-        if (currentCurveY > targetClearY) {
-          const deficit = currentCurveY - targetClearY;
-          extraLiftNeeded = Math.max(extraLiftNeeded, deficit / weight);
+        const isInterior = i > 0 && i < coveredNotes.length - 1;
+        const ys = item.note.getYs();
+        const nx = getNoteCenterX(
+          item.note,
+          side < 0 ? Math.max(0, item.event.pitches.length - 1) : 0,
+        );
+        const t = Math.max(0, Math.min(1, (nx - x0) / spanX));
+        const linearY = y0 * (1 - t) + y1 * t;
+        // Cubic Bezier height contribution at parameter t (control points at 0.22 & 0.78)
+        const bezierWeight = 3 * t * (1 - t);
+        const curveY = linearY + side * bezierWeight * arch;
+
+        if (side < 0) {
+          const stemUp =
+            item.note.hasStem() && item.note.getStemDirection() === 1;
+          const topHeadY = Math.min(...ys);
+          let obstacleY = stemUp
+            ? Math.min(item.note.getStemExtents().topY - 4, topHeadY - 8)
+            : topHeadY - 7;
+          if (noteHasAccidental(item.note) && isInterior) {
+            obstacleY -= 6;
+          }
+          const deficit = curveY - obstacleY;
+          if (deficit > 0) {
+            maxDeficit = Math.max(maxDeficit, deficit);
+            if (isInterior) interiorDeficit = Math.max(interiorDeficit, deficit);
+          }
+        } else {
+          const stemDown =
+            item.note.hasStem() && item.note.getStemDirection() === -1;
+          const bottomHeadY = Math.max(...ys);
+          const obstacleY = stemDown
+            ? Math.max(item.note.getStemExtents().baseY + 4, bottomHeadY + 8)
+            : bottomHeadY + 7.5;
+          const deficit = obstacleY - curveY;
+          if (deficit > 0) {
+            maxDeficit = Math.max(maxDeficit, deficit);
+            if (isInterior) interiorDeficit = Math.max(interiorDeficit, deficit);
+          }
         }
       }
 
-      if (extraLiftNeeded > 0) {
-        cpY = Math.min(30, Math.ceil(cpY + extraLiftNeeded));
-        if (extraLiftNeeded > 14) {
-          yShift = Math.min(14, yShift + 4);
-        }
-      }
-    } else if (direction > 0 && coveredNotes.length >= 3) {
-      // BELOW-staff slur: ensure arc clears low interior noteheads
-      const firstY = rawFirstY + yShift;
-      const lastY = rawLastY + yShift;
-      const spanX = Math.max(1, lastX - firstX);
-      let extraDropNeeded = 0;
-
-      for (let i = 1; i < coveredNotes.length - 1; i++) {
-        const item = coveredNotes[i];
-        const bottomHeadY = Math.max(...item.note.getYs()) + 9;
-        const nx = getNoteCenterX(item.note, 0);
-        const t = Math.max(0, Math.min(1, (nx - firstX) / spanX));
-        const linearY = firstY * (1 - t) + lastY * t;
-        const weight = Math.max(0.3, 3 * t * (1 - t));
-        const currentCurveY = linearY + weight * cpY;
-        if (currentCurveY < bottomHeadY) {
-          extraDropNeeded = Math.max(
-            extraDropNeeded,
-            (bottomHeadY - currentCurveY) / weight,
-          );
-        }
-      }
-
-      if (extraDropNeeded > 0) {
-        cpY = Math.min(28, Math.ceil(cpY + extraDropNeeded));
+      if (maxDeficit > 0) {
+        const archAdd = Math.min(maxArch - arch, interiorDeficit * 0.45);
+        arch += Math.max(0, archAdd);
+        const shiftLift = Math.min(18, Math.max(0, maxDeficit - archAdd * 0.75) + 1.5);
+        y0 += side * shiftLift;
+        y1 += side * shiftLift;
       }
     }
 
-    const thickness = 1.7;
-    const curve = new Curve(fromNote as StaveNote, toNote as StaveNote, {
-      thickness,
-      x_shift: 0,
-      y_shift: yShift,
-      position,
-      position_end: positionEnd,
-      invert,
-      cps: [
-        { x: 0, y: cpY },
-        { x: 0, y: cpY },
-      ],
-    });
-    curve.setStyle({ fillStyle: ink.primary, strokeStyle: ink.primary });
-    curve.setContext(context).draw();
+    // 6. Render calligraphic tapered cubic-Bezier lens directly as crisp SVG <path>
+    const dx = x1 - x0;
+    const dy = y1 - y0;
+    const chordLen = Math.max(1, Math.hypot(dx, dy));
+    // Unit normal pointing in `side` direction (-1 = upward/negative Y, +1 = downward/positive Y)
+    const normX = side < 0 ? dy / chordLen : -dy / chordLen;
+    const normY = side < 0 ? -dx / chordLen : dx / chordLen;
 
-    // Record exact slur ceiling Y for EVERY note under an ABOVE-staff slur so fingerings NEVER collide!
-    if (direction < 0) {
-      const y0 = rawFirstY - yShift;
-      const y1 = rawLastY - yShift;
-      const spanX = Math.max(1, lastX - firstX);
+    const inset = spanX < 28 ? 0.24 : 0.21;
+    const bx1 = x0 + dx * inset;
+    const by1 = y0 + dy * inset;
+    const bx2 = x0 + dx * (1 - inset);
+    const by2 = y0 + dy * (1 - inset);
 
+    // Tapered thickness: razor-thin tips swelling smoothly to 2.1–2.7px at center
+    const halfThick = Math.min(1.35, Math.max(0.95, 0.92 + spanX * 0.003));
+    const outerArch = arch + halfThick;
+    const innerArch = Math.max(2.2, arch - halfThick);
+
+    const ox1 = bx1 + normX * outerArch;
+    const oy1 = by1 + normY * outerArch;
+    const ox2 = bx2 + normX * outerArch;
+    const oy2 = by2 + normY * outerArch;
+
+    const ix1 = bx1 + normX * innerArch;
+    const iy1 = by1 + normY * innerArch;
+    const ix2 = bx2 + normX * innerArch;
+    const iy2 = by2 + normY * innerArch;
+
+    const svgGroup = (context as unknown as { svg?: SVGSVGElement }).svg;
+    if (svgGroup) {
+      const pathEl = document.createElementNS(
+        'http://www.w3.org/2000/svg',
+        'path',
+      );
+      const d = [
+        `M ${x0.toFixed(2)} ${y0.toFixed(2)}`,
+        `C ${ox1.toFixed(2)} ${oy1.toFixed(2)}, ${ox2.toFixed(2)} ${oy2.toFixed(2)}, ${x1.toFixed(2)} ${y1.toFixed(2)}`,
+        `C ${ix2.toFixed(2)} ${iy2.toFixed(2)}, ${ix1.toFixed(2)} ${iy1.toFixed(2)}, ${x0.toFixed(2)} ${y0.toFixed(2)}`,
+        'Z',
+      ].join(' ');
+      pathEl.setAttribute('d', d);
+      pathEl.setAttribute('fill', ink.primary);
+      pathEl.setAttribute('stroke', ink.primary);
+      pathEl.setAttribute('stroke-width', '0.35');
+      pathEl.setAttribute('stroke-linejoin', 'round');
+      pathEl.setAttribute('class', 'vf-slur-curve');
+      svgGroup.appendChild(pathEl);
+    }
+
+    // 7. Record exact slur ceiling Y for EVERY note under an ABOVE-staff slur so fingerings NEVER collide!
+    if (side < 0) {
       for (const item of coveredNotes) {
         const nx = getNoteCenterX(
           item.note,
           Math.max(0, item.event.pitches.length - 1),
         );
-        const t = Math.max(0, Math.min(1, (nx - firstX) / spanX));
-        // Exact cubic Bezier outer top Y at parameter t:
+        const t = Math.max(0, Math.min(1, (nx - x0) / spanX));
+        const oneMinusT = 1 - t;
+        // Exact outer cubic Bezier Y at parameter t:
         const bezierY =
-          (1 - t) * y0 + t * y1 - 3 * t * (1 - t) * (cpY + thickness);
-        // Also ensure endpoints clear the curve start/end arch cleanly
-        const endpointArchY = Math.min(y0, y1) - (isShortTwoNote ? 6 : 8);
-        const ceilingY = Math.min(bezierY, endpointArchY) - 6;
+          oneMinusT * oneMinusT * oneMinusT * y0 +
+          3 * oneMinusT * oneMinusT * t * oy1 +
+          3 * oneMinusT * t * t * oy2 +
+          t * t * t * y1;
+        const ceilingY = bezierY - 5;
 
         const key = noteCoordKey(item.measureIdx, item.eventIdx);
         const prev = slurCeilingByNote.get(key);
