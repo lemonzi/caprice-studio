@@ -159,10 +159,11 @@ export const ActionDock: React.FC<ActionDockProps> = ({
 
   return (
     <footer
-      className="no-print relative z-10 flex h-[68px] shrink-0 items-center justify-between gap-2 px-2.5 sm:h-[82px] sm:px-4"
+      className="no-print relative z-10 flex shrink-0 items-center justify-between gap-2 px-2.5 pt-2 sm:px-4 sm:pt-2.5"
       style={{
         backgroundColor: 'var(--bg-shell)',
         borderTop: '1px solid var(--border-subtle)',
+        paddingBottom: 'max(10px, env(safe-area-inset-bottom))',
       }}
     >
       {mirrorDock ? (

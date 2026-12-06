@@ -70,10 +70,11 @@ export const TopBar: React.FC<TopBarProps> = ({
 
   return (
     <header
-      className="no-print relative z-10 flex h-[52px] shrink-0 items-center justify-between gap-1.5 px-2 sm:gap-2 sm:px-4 md:h-[56px]"
+      className="no-print relative z-10 flex min-h-[52px] shrink-0 items-center justify-between gap-1.5 px-2 py-1.5 sm:gap-2 sm:px-4 md:min-h-[56px]"
       style={{
         backgroundColor: 'var(--bg-shell)',
         borderBottom: '1px solid var(--border-subtle)',
+        paddingTop: 'max(6px, env(safe-area-inset-top))',
       }}
     >
       {/* Left Cluster: Brand + 2-Way Studio/Classics Toggle + Active Filters */}
