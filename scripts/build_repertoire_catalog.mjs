@@ -32,6 +32,8 @@ const VALID_SKILLS = new Set([
 ]);
 const VALID_LOADS = new Set(['low', 'medium', 'high']);
 const VALID_TICKS = new Set([1, 2, 3, 4, 6, 8, 12, 16]);
+const VALID_DYNAMICS = new Set(['pp', 'p', 'mp', 'mf', 'f', 'ff', 'sfz']);
+const VALID_HAIRPIN_TYPES = new Set(['cresc', 'decresc']);
 const VEX_KEY_RE = /^[a-g](?:##|bb|#|b)?\/[3-7]$/i;
 
 const COMPOSER_DISPLAY_ORDER = [
@@ -165,6 +167,147 @@ function validateFermataAt(fermataAt, bars, context) {
   }
 }
 
+function getBarEventCounts(bars) {
+  return bars.map((b) => b.trim().split(/\s+/).length);
+}
+
+function validateSlurs(slurs, bars, context) {
+  if (slurs === undefined) return;
+  if (!Array.isArray(slurs)) {
+    fail(`${context}: slurs must be an array when provided`);
+  }
+  const counts = getBarEventCounts(bars);
+  for (let i = 0; i < slurs.length; i++) {
+    const item = slurs[i];
+    if (!Array.isArray(item) || item.length !== 4) {
+      fail(`${context}: slurs[${i}] must be a 4-tuple [startMeasure, startEvent, endMeasure, endEvent]`);
+    }
+    const [sm, se, em, ee] = item;
+    if (
+      !Number.isInteger(sm) ||
+      !Number.isInteger(se) ||
+      !Number.isInteger(em) ||
+      !Number.isInteger(ee)
+    ) {
+      fail(`${context}: slurs[${i}] indices must be integers`);
+    }
+    if (sm < 0 || sm >= bars.length || em < 0 || em >= bars.length) {
+      fail(`${context}: slurs[${i}] measure out of range [0, ${bars.length - 1}]`);
+    }
+    if (se < 0 || se >= counts[sm] || ee < 0 || ee >= counts[em]) {
+      fail(`${context}: slurs[${i}] event out of range`);
+    }
+    if (sm > em || (sm === em && se >= ee)) {
+      fail(`${context}: slurs[${i}] end must strictly follow start`);
+    }
+  }
+}
+
+function validateDynamics(dynamics, bars, context) {
+  if (dynamics === undefined) return;
+  if (!Array.isArray(dynamics)) {
+    fail(`${context}: dynamics must be an array when provided`);
+  }
+  const counts = getBarEventCounts(bars);
+  for (let i = 0; i < dynamics.length; i++) {
+    const item = dynamics[i];
+    if (!Array.isArray(item) || item.length !== 3) {
+      fail(`${context}: dynamics[${i}] must be a 3-tuple [measure, event, dynamic]`);
+    }
+    const [m, e, dyn] = item;
+    if (!Number.isInteger(m) || !Number.isInteger(e)) {
+      fail(`${context}: dynamics[${i}] indices must be integers`);
+    }
+    if (m < 0 || m >= bars.length || e < 0 || e >= counts[m]) {
+      fail(`${context}: dynamics[${i}] position (${m}:${e}) out of range`);
+    }
+    if (typeof dyn !== 'string' || !VALID_DYNAMICS.has(dyn)) {
+      fail(`${context}: dynamics[${i}] invalid dynamic "${String(dyn)}"`);
+    }
+  }
+}
+
+function validateHairpins(hairpins, bars, context) {
+  if (hairpins === undefined) return;
+  if (!Array.isArray(hairpins)) {
+    fail(`${context}: hairpins must be an array when provided`);
+  }
+  const counts = getBarEventCounts(bars);
+  for (let i = 0; i < hairpins.length; i++) {
+    const item = hairpins[i];
+    if (!Array.isArray(item) || item.length !== 5) {
+      fail(`${context}: hairpins[${i}] must be a 5-tuple [type, startMeasure, startEvent, endMeasure, endEvent]`);
+    }
+    const [type, sm, se, em, ee] = item;
+    if (typeof type !== 'string' || !VALID_HAIRPIN_TYPES.has(type)) {
+      fail(`${context}: hairpins[${i}] invalid type "${String(type)}"`);
+    }
+    if (
+      !Number.isInteger(sm) ||
+      !Number.isInteger(se) ||
+      !Number.isInteger(em) ||
+      !Number.isInteger(ee)
+    ) {
+      fail(`${context}: hairpins[${i}] indices must be integers`);
+    }
+    if (sm < 0 || sm >= bars.length || em < 0 || em >= bars.length) {
+      fail(`${context}: hairpins[${i}] measure out of range [0, ${bars.length - 1}]`);
+    }
+    if (se < 0 || se >= counts[sm] || ee < 0 || ee >= counts[em]) {
+      fail(`${context}: hairpins[${i}] event out of range`);
+    }
+    if (sm > em || (sm === em && se >= ee)) {
+      fail(`${context}: hairpins[${i}] end must strictly follow start`);
+    }
+  }
+}
+
+function validateCutPoints(cutPoints, totalBars, context) {
+  if (!Array.isArray(cutPoints) || cutPoints.length === 0) {
+    fail(`${context}: cutPoints must be a non-empty array of 0-based bar indices`);
+  }
+  if (cutPoints[0] !== 0) {
+    fail(`${context}: cutPoints must start with 0 (got ${String(cutPoints[0])})`);
+  }
+  for (let i = 0; i < cutPoints.length; i++) {
+    const pt = cutPoints[i];
+    if (!Number.isInteger(pt) || pt < 0 || pt >= totalBars) {
+      fail(`${context}: cutPoints[${i}] (${String(pt)}) out of range [0, ${totalBars - 1}]`);
+    }
+    if (i > 0 && pt <= cutPoints[i - 1]) {
+      fail(`${context}: cutPoints must be strictly ascending and unique`);
+    }
+  }
+}
+
+function validateLegacySections(legacySections, totalBars, seenLegacyIds, context) {
+  if (legacySections === undefined) return;
+  if (!Array.isArray(legacySections)) {
+    fail(`${context}: legacySections must be an array when provided`);
+  }
+  for (let i = 0; i < legacySections.length; i++) {
+    const sec = legacySections[i];
+    if (!sec || typeof sec !== 'object' || Array.isArray(sec)) {
+      fail(`${context}: legacySections[${i}] must be an object`);
+    }
+    assertNonEmptyString(sec.id, `${context}.legacySections[${i}].id`);
+    if (seenLegacyIds.has(sec.id)) {
+      fail(`Duplicate legacySection id "${sec.id}" across repertoire books`);
+    }
+    seenLegacyIds.add(sec.id);
+    if (!Number.isInteger(sec.startBar) || sec.startBar < 0 || sec.startBar >= totalBars) {
+      fail(
+        `${context}.legacySections[${i}].startBar (${String(sec.startBar)}) out of range [0, ${totalBars - 1}]`,
+      );
+    }
+    if (!Number.isInteger(sec.barCount) || sec.barCount <= 0 || sec.barCount > totalBars) {
+      fail(
+        `${context}.legacySections[${i}].barCount (${String(sec.barCount)}) must be an integer in [1, ${totalBars}]`,
+      );
+    }
+  }
+}
+
 async function main() {
   const entries = await fs.readdir(BOOKS_DIR, { withFileTypes: true });
   const bookFiles = entries
@@ -178,6 +321,7 @@ async function main() {
 
   const seenBookIds = new Set();
   const seenExcerptIds = new Set();
+  const seenLegacyIds = new Set();
   const catalogExcerpts = [];
   const composerSet = new Set();
 
@@ -228,10 +372,21 @@ async function main() {
       assertNonEmptyString(ex.workTitle, `${ctx}.workTitle`);
       assertNonEmptyString(ex.sectionLabel, `${ctx}.sectionLabel`);
       assertNonEmptyString(ex.barRange, `${ctx}.barRange`);
-      assertFiniteNumber(ex.barCount, `${ctx}.barCount`, 1, 256);
+      assertFiniteNumber(ex.barCount, `${ctx}.barCount`, 1, 512);
       if (!Number.isInteger(ex.barCount)) {
         fail(`${ctx}.barCount must be an integer`);
       }
+      assertFiniteNumber(ex.totalBars, `${ctx}.totalBars`, 1, 512);
+      if (!Number.isInteger(ex.totalBars) || ex.totalBars !== ex.barCount) {
+        fail(`${ctx}.totalBars (${String(ex.totalBars)}) must equal barCount (${ex.barCount})`);
+      }
+      if (ex.startBarNumber !== undefined) {
+        assertFiniteNumber(ex.startBarNumber, `${ctx}.startBarNumber`, 1, 2000);
+        if (!Number.isInteger(ex.startBarNumber)) {
+          fail(`${ctx}.startBarNumber must be an integer`);
+        }
+      }
+      assertFiniteNumber(ex.avgEventsPerBar, `${ctx}.avgEventsPerBar`, 1, 64);
 
       if (
         !Array.isArray(ex.targetStrings) ||
@@ -262,11 +417,22 @@ async function main() {
       assertNonEmptyString(ex.coachingCue, `${ctx}.coachingCue`);
 
       validateBars(ex, ctx);
+      validateCutPoints(ex.cutPoints, ex.totalBars, ctx);
+      validateLegacySections(ex.legacySections, ex.totalBars, seenLegacyIds, ctx);
       validateFermataAt(ex.fermataAt, ex.bars, ctx);
+      validateSlurs(ex.slurs, ex.bars, ctx);
+      validateDynamics(ex.dynamics, ex.bars, ctx);
+      validateHairpins(ex.hairpins, ex.bars, ctx);
 
       composerSet.add(ex.composer);
 
-      const { bars: _bars, ...metaWithoutBars } = ex;
+      const {
+        bars: _bars,
+        slurs: _slurs,
+        dynamics: _dynamics,
+        hairpins: _hairpins,
+        ...metaWithoutBars
+      } = ex;
       catalogExcerpts.push({
         bookId: book.bookId,
         ...metaWithoutBars,
@@ -284,14 +450,14 @@ async function main() {
   });
 
   const catalog = {
-    version: 1,
+    version: 2,
     composers,
     excerpts: catalogExcerpts,
   };
 
   await fs.writeFile(CATALOG_PATH, JSON.stringify(catalog, null, 2) + '\n', 'utf-8');
   console.log(
-    `[repertoire:build] Built catalog.json: ${bookFiles.length} books, ${composers.length} composers, ${catalogExcerpts.length} excerpts.`,
+    `[repertoire:build] Built catalog.json: ${bookFiles.length} books, ${composers.length} composers, ${catalogExcerpts.length} whole works.`,
   );
 }
 

@@ -15,8 +15,10 @@ import type {
   ArticulationType,
   BaseDuration,
   BookmarkedEtude,
+  DynamicMark,
   Etude,
   FingerNumber,
+  HairpinSpan,
   Measure,
   PhysicalLoad,
   PitchSpec,
@@ -43,6 +45,35 @@ export interface FermataTarget {
   event: number;
 }
 
+export interface LegacySectionRef {
+  id: string;
+  startBar: number;
+  barCount: number;
+}
+
+export interface ViewportDimensions {
+  width: number;
+  height: number;
+}
+
+export interface ClassicSliceOptions {
+  startBar?: number;
+  randomizeStart?: boolean;
+  viewport?: ViewportDimensions;
+  maxBars?: number;
+  maxEventsPerBar?: number;
+}
+
+export interface ClassicSlicePlan {
+  startBar: number;
+  endBar: number;
+  barCount: number;
+  barsPerSystem: number;
+  systemCount: number;
+  barRangeLabel: string;
+  isPartial: boolean;
+}
+
 export interface ReferenceExcerptMeta {
   bookId: string;
   id: string;
@@ -51,6 +82,11 @@ export interface ReferenceExcerptMeta {
   sectionLabel: string;
   barRange: string;
   barCount: number;
+  totalBars: number;
+  startBarNumber?: number;
+  avgEventsPerBar: number;
+  cutPoints: number[];
+  legacySections?: LegacySectionRef[];
   targetStrings: ViolinString[];
   skill: SkillId;
   keySignature: string;
@@ -69,10 +105,22 @@ export interface ReferenceExcerptMeta {
   bariolage?: boolean;
 }
 
+export type BookSlurTuple = [number, number, number, number];
+export type BookDynamicTuple = [number, number, DynamicMark];
+export type BookHairpinTuple = ['cresc' | 'decresc', number, number, number, number];
+
 export interface BookExcerpt extends Omit<ReferenceExcerptMeta, 'bookId'> {
   bookId?: string;
   bars: string[];
+  /** Optional authentic printed slurs `[startMeasure, startEvent, endMeasure, endEvent]` (0-based whole-work indices). */
+  slurs?: BookSlurTuple[];
+  /** Optional authentic printed dynamics `[measure, event, dynamic]` (0-based whole-work indices). */
+  dynamics?: BookDynamicTuple[];
+  /** Optional authentic printed hairpins `['cresc' | 'decresc', startMeasure, startEvent, endMeasure, endEvent]` (0-based whole-work indices). */
+  hairpins?: BookHairpinTuple[];
 }
+
+export type BookWork = BookExcerpt;
 
 export interface RepertoireBook {
   bookId: string;
@@ -183,9 +231,23 @@ async function loadRepertoireJson<T>(relativePath: string): Promise<T> {
   return (await response.json()) as T;
 }
 
-export function normalizeReferenceId(rawId: string): string {
+export function parseReferenceId(rawId: string): { id: string; startBar?: number } {
   const stripped = rawId.startsWith('ref_') ? rawId.slice(4) : rawId;
-  return stripped.split('__')[0];
+  const withoutVariant = stripped.split('__')[0];
+  const atIdx = withoutVariant.indexOf('@');
+  if (atIdx === -1) {
+    return { id: withoutVariant };
+  }
+  const id = withoutVariant.slice(0, atIdx);
+  const startRaw = Number(withoutVariant.slice(atIdx + 1));
+  if (Number.isInteger(startRaw) && startRaw >= 0) {
+    return { id, startBar: startRaw };
+  }
+  return { id };
+}
+
+export function normalizeReferenceId(rawId: string): string {
+  return parseReferenceId(rawId).id;
 }
 
 function normalizeRefId(rawId: string): string {
@@ -233,7 +295,151 @@ export function isReferenceEtude(etude: Pick<Etude, 'id'> | null | undefined): b
 export function getReferenceExcerptMeta(id: string): ReferenceExcerptMeta | undefined {
   if (!catalogCache) return undefined;
   const clean = normalizeRefId(id);
-  return catalogCache.excerpts.find((e) => e.id === clean);
+  const direct = catalogCache.excerpts.find((e) => e.id === clean);
+  if (direct) return direct;
+  return catalogCache.excerpts.find((e) =>
+    e.legacySections?.some((sec) => sec.id === clean),
+  );
+}
+
+function resolveCatalogWork(
+  catalog: RepertoireCatalog,
+  rawId: string,
+): { meta: ReferenceExcerptMeta; parsedStartBar?: number; legacySection?: LegacySectionRef } {
+  const { id: clean, startBar: parsedStartBar } = parseReferenceId(rawId);
+  const direct = catalog.excerpts.find((e) => e.id === clean);
+  if (direct) {
+    return { meta: direct, parsedStartBar };
+  }
+  for (const work of catalog.excerpts) {
+    const legacy = work.legacySections?.find((sec) => sec.id === clean);
+    if (legacy) {
+      return { meta: work, parsedStartBar, legacySection: legacy };
+    }
+  }
+  return { meta: catalog.excerpts[0], parsedStartBar };
+}
+
+function getDefaultViewport(): ViewportDimensions {
+  if (
+    typeof window !== 'undefined' &&
+    typeof window.innerWidth === 'number' &&
+    typeof window.innerHeight === 'number' &&
+    window.innerWidth > 40 &&
+    window.innerHeight > 40
+  ) {
+    return { width: window.innerWidth, height: window.innerHeight };
+  }
+  return { width: 1308, height: 761 };
+}
+
+/**
+ * Computes a viewport-adaptive slice plan for a whole-work repertoire entry:
+ * - Portrait (e.g. 13" iPad 966x1103): 5 systems x 4 bars (20 bars) for normal/8th density,
+ *   or 5x3 (15 bars) / 4x3 (12 bars for 9/8 & 12/8) for dense 16th-note works.
+ * - Landscape (e.g. 13" iPad 1308x761): 4 systems x 4 bars (16 bars) for normal/8th density,
+ *   or 4x3 (12 bars) for dense 16th-note works.
+ * - Compact (<700px wide or <650px tall): 3 systems x 3-4 bars (9-12 bars).
+ *
+ * When `randomizeStart` is true on multi-page works, picks uniformly from `work.cutPoints`
+ * that have enough remaining bars so every section/position of a long etude gets equal play.
+ */
+export function computeClassicSlicePlan(
+  work: Pick<
+    ReferenceExcerptMeta,
+    'barCount' | 'barRange' | 'timeSignature' | 'totalBars' | 'avgEventsPerBar' | 'cutPoints' | 'startBarNumber' | 'skill'
+  >,
+  options?: ClassicSliceOptions,
+): ClassicSlicePlan {
+  const totalBars = Math.max(1, work.totalBars ?? work.barCount);
+  const avgEvents = work.avgEventsPerBar ?? 8;
+  const ts = work.timeSignature;
+  const isCompoundLongMeter = ts.beatValue === 8 && ts.beats >= 9;
+  const isDoubleStops =
+    work.skill === 'double_stops' || work.skill === 'crossed_double_stops';
+  const maxEvents = options?.maxEventsPerBar ?? avgEvents;
+  // Align with vexRenderer.ts `isDense16ths` threshold (`maxEventsPerBar >= 12 || avgEventsPerBar >= 10`)
+  // so Portrait never slices 20 bars for a work that vexRenderer will lay out at 3 bars/system (7x3).
+  const isDense =
+    avgEvents >= 10 || maxEvents >= 12 || (isCompoundLongMeter && avgEvents >= 9);
+
+  const vp = options?.viewport ?? getDefaultViewport();
+  const isCompact = vp.width < 700 || vp.height < 650;
+  const isPortrait = !isCompact && vp.height > vp.width;
+
+  let targetSystems: number;
+  let barsPerSystem: number;
+  if (isCompact) {
+    targetSystems = 3;
+    barsPerSystem = isDense ? 3 : 4;
+  } else if (isPortrait) {
+    if (isDense) {
+      targetSystems =
+        isCompoundLongMeter || avgEvents >= 15.5 || isDoubleStops ? 4 : 5;
+      barsPerSystem = 3;
+    } else {
+      targetSystems = 5;
+      barsPerSystem = 4;
+    }
+  } else {
+    targetSystems = 4;
+    barsPerSystem = isDense ? 3 : 4;
+  }
+
+  let targetBars = targetSystems * barsPerSystem;
+  if (options?.maxBars !== undefined && options.maxBars > 0) {
+    targetBars = Math.min(targetBars, options.maxBars);
+  }
+
+  const cutPoints =
+    Array.isArray(work.cutPoints) && work.cutPoints.length > 0 ? work.cutPoints : [0];
+
+  let startBar: number;
+  if (options?.startBar !== undefined) {
+    startBar = Math.max(0, Math.min(totalBars - 1, Math.floor(options.startBar)));
+  } else if (options?.randomizeStart && totalBars > targetBars) {
+    const minRemaining = Math.min(targetBars, 8);
+    const eligible = cutPoints.filter((cp) => cp >= 0 && totalBars - cp >= minRemaining);
+    const pool = eligible.length > 0 ? eligible : [0];
+    startBar = pool[Math.floor(Math.random() * pool.length)];
+  } else {
+    startBar = 0;
+  }
+
+  const remaining = totalBars - startBar;
+  let endBar: number;
+  if (remaining <= targetBars) {
+    endBar = totalBars;
+  } else {
+    const idealEnd = startBar + targetBars;
+    // Prefer an exact cutPoint at idealEnd; otherwise keep idealEnd (exact targetSystems * barsPerSystem)
+    // so every system fills evenly with zero wasted whitespace and zero orphan rows.
+    if (cutPoints.includes(idealEnd)) {
+      endBar = idealEnd;
+    } else if (remaining <= targetBars + 2 && totalBars - startBar <= targetBars) {
+      endBar = totalBars;
+    } else {
+      endBar = idealEnd;
+    }
+  }
+
+  const barCount = Math.max(1, endBar - startBar);
+  const systemCount = Math.ceil(barCount / barsPerSystem);
+  const isPartial = startBar > 0 || endBar < totalBars;
+  const scoreOffset = work.startBarNumber ?? 1;
+  const barRangeLabel = !isPartial
+    ? work.barRange
+    : `Bars ${scoreOffset + startBar}–${scoreOffset + endBar - 1}`;
+
+  return {
+    startBar,
+    endBar,
+    barCount,
+    barsPerSystem,
+    systemCount,
+    barRangeLabel,
+    isPartial,
+  };
 }
 
 /**
@@ -294,7 +500,13 @@ export function resolveClassicCandidates(options: {
 
   const favIdSet = new Set((options.favoriteIds ?? []).map(normalizeReferenceId));
   const favoriteExcerpts =
-    favIdSet.size > 0 ? allExcerpts.filter((e) => favIdSet.has(e.id)) : [];
+    favIdSet.size > 0
+      ? allExcerpts.filter(
+          (e) =>
+            favIdSet.has(e.id) ||
+            Boolean(e.legacySections?.some((sec) => favIdSet.has(sec.id))),
+        )
+      : [];
   const matchingFavorites = favoriteExcerpts.filter((e) => activeComposerSet.has(e.composer));
 
   if (!options.favoritesOnly) {
@@ -817,11 +1029,29 @@ function buildNaturalEndingMeasure(
   return { index: measureIndex, events };
 }
 
+const VALID_DYNAMIC_MARKS: ReadonlySet<string> = new Set([
+  'pp',
+  'p',
+  'mp',
+  'mf',
+  'f',
+  'ff',
+  'sfz',
+]);
+
+interface WorkExpressionData {
+  slurs?: readonly BookSlurTuple[];
+  dynamics?: readonly BookDynamicTuple[];
+  hairpins?: readonly BookHairpinTuple[];
+}
+
 function compileReferenceEtude(
   meta: ReferenceExcerptMeta,
   barStrings: readonly string[],
+  slicePlan: ClassicSlicePlan,
   bowingVariant?: string,
   nextDownbeatPitchPart?: string,
+  expressions?: WorkExpressionData,
 ): Etude {
   if (!barStrings || barStrings.length === 0) {
     throw new Error(`Reference excerpt "${meta.id}" has no verbatim bar data.`);
@@ -833,7 +1063,9 @@ function compileReferenceEtude(
     meta.id === 'bach_1006_bariolage_ae' ||
     meta.id === 'bach_1006_opening';
   const fermataSet = new Set(
-    (meta.fermataAt ?? []).map((f) => `${f.measure}:${f.event}`),
+    (meta.fermataAt ?? [])
+      .filter((f) => f.measure >= slicePlan.startBar && f.measure < slicePlan.endBar)
+      .map((f) => `${f.measure - slicePlan.startBar}:${f.event}`),
   );
 
   let prevString: ViolinString | undefined;
@@ -938,9 +1170,6 @@ function compileReferenceEtude(
         duration: durSpec.duration,
         position,
         ...(durSpec.dotted ? { dotted: true } : {}),
-        ...(mIdx === 0 && eIdx === 0
-          ? { dynamic: meta.id.startsWith('paganini') ? 'mf' : 'f' }
-          : {}),
       };
 
       if (fermataSet.has(`${mIdx}:${eIdx}`)) {
@@ -953,8 +1182,10 @@ function compileReferenceEtude(
     return { index: mIdx, events };
   });
 
-  // Avoid abrupt mid-stream endings on chunked Classics: if the final event is a running 8th/16th note,
-  // end on a clean downbeat arrival bar (quarter/dotted-quarter on beat 1 + rests).
+  // Avoid abrupt mid-stream endings on sliced Classics: if the final event is a running 8th/16th note,
+  // end on a clean harmonic downbeat arrival bar (quarter/dotted-quarter on beat 1 + rests).
+  const sliceBarCount = barStrings.length;
+  let lastBarReplaced = false;
   const lastMeasure = measures[measures.length - 1];
   const lastEvent = lastMeasure?.events[lastMeasure.events.length - 1];
   const endsAbruptly =
@@ -962,7 +1193,9 @@ function compileReferenceEtude(
     !lastEvent.isRest &&
     (lastEvent.duration === '16' || lastEvent.duration === '8');
   if (endsAbruptly) {
-    const canAppendCleanly = measures.length === 11 || measures.length === 15;
+    const bps = Math.max(2, slicePlan.barsPerSystem);
+    const canAppendCleanly =
+      measures.length > 4 && measures.length % bps === bps - 1;
     if (canAppendCleanly) {
       measures.push(
         buildNaturalEndingMeasure(
@@ -976,6 +1209,7 @@ function compileReferenceEtude(
         ),
       );
     } else {
+      lastBarReplaced = true;
       const prevBar = measures[measures.length - 2];
       const prevBarLastEvent = prevBar
         ? [...prevBar.events].reverse().find((e) => !e.isRest)
@@ -999,7 +1233,93 @@ function compileReferenceEtude(
     }
   }
 
-  const slurs = buildBowingSlursAndArticulations(measures, bowingVariant, meta);
+  // Offset & clip authentic work-level dynamics onto the active slice [startBar, endBar)
+  let appliedAuthenticDynamic = false;
+  if (expressions?.dynamics && expressions.dynamics.length > 0) {
+    for (const [m, e, dyn] of expressions.dynamics) {
+      if (m < slicePlan.startBar || m >= slicePlan.endBar) continue;
+      if (!VALID_DYNAMIC_MARKS.has(dyn)) continue;
+      const localM = m - slicePlan.startBar;
+      const targetEv = measures[localM]?.events[e];
+      if (!targetEv || targetEv.isRest) continue;
+      targetEv.dynamic = dyn as DynamicMark;
+      appliedAuthenticDynamic = true;
+    }
+  }
+  if (!appliedAuthenticDynamic) {
+    const firstEv = measures[0]?.events[0];
+    if (firstEv && !firstEv.isRest) {
+      firstEv.dynamic = meta.id.startsWith('paganini') ? 'mf' : 'f';
+    }
+  }
+
+  const effectiveVariant =
+    bowingVariant && meta.supportsBowingVariants ? bowingVariant : 'detache';
+
+  // Use authentic printed work.slurs when bowingVariant is omitted or 'detache' (Original);
+  // let non-default bowing variants (slur_2_2, slur_3_1, martele, etc.) override slurs.
+  let slurs: SlurSpan[];
+  if (
+    effectiveVariant === 'detache' &&
+    expressions?.slurs &&
+    expressions.slurs.length > 0
+  ) {
+    slurs = [];
+    for (const [sm, se, em, ee] of expressions.slurs) {
+      if (
+        sm < slicePlan.startBar ||
+        em >= slicePlan.endBar ||
+        sm > em ||
+        (sm === em && se >= ee)
+      ) {
+        continue;
+      }
+      const lsm = sm - slicePlan.startBar;
+      const lem = em - slicePlan.startBar;
+      if (lastBarReplaced && lsm === sliceBarCount - 1) continue;
+      const startEv = measures[lsm]?.events[se];
+      const endEv = measures[lem]?.events[ee];
+      if (!startEv || startEv.isRest || !endEv || endEv.isRest) continue;
+      slurs.push({
+        startMeasure: lsm,
+        startEvent: se,
+        endMeasure: lem,
+        endEvent: ee,
+      });
+    }
+  } else {
+    slurs = buildBowingSlursAndArticulations(measures, bowingVariant, meta);
+  }
+
+  // Offset & clip authentic work-level hairpins onto the active slice [startBar, endBar)
+  const hairpins: HairpinSpan[] = [];
+  if (expressions?.hairpins && expressions.hairpins.length > 0) {
+    for (const [type, sm, se, em, ee] of expressions.hairpins) {
+      if (type !== 'cresc' && type !== 'decresc') continue;
+      if (
+        sm < slicePlan.startBar ||
+        em >= slicePlan.endBar ||
+        sm > em ||
+        (sm === em && se >= ee)
+      ) {
+        continue;
+      }
+      const lsm = sm - slicePlan.startBar;
+      const lem = em - slicePlan.startBar;
+      if (lastBarReplaced && lsm === sliceBarCount - 1) continue;
+      const startEv = measures[lsm]?.events[se];
+      const endEv = measures[lem]?.events[ee];
+      if (!startEv || startEv.isRest || !endEv || endEv.isRest) continue;
+      hairpins.push({
+        type,
+        startMeasure: lsm,
+        startEvent: se,
+        endMeasure: lem,
+        endEvent: ee,
+      });
+    }
+  }
+
   const variantObj =
     bowingVariant && meta.supportsBowingVariants
       ? REFERENCE_BOWING_VARIANTS.find((v) => v.id === bowingVariant)
@@ -1008,10 +1328,14 @@ function compileReferenceEtude(
   const variantSuffix =
     variantObj && variantObj.id !== 'detache' ? ` · ${variantObj.shortLabel}` : '';
 
+  const etudeId =
+    slicePlan.startBar > 0 ? `ref_${meta.id}@${slicePlan.startBar}` : `ref_${meta.id}`;
+  const barRangeText = slicePlan.barRangeLabel;
+
   const rawEtude: Etude = {
-    id: `ref_${meta.id}`,
+    id: etudeId,
     title: `${meta.workTitle}`,
-    subtitle: `${meta.composer} · ${meta.barRange}${variantSuffix}`,
+    subtitle: `${meta.composer} · ${barRangeText}${variantSuffix}`,
     style:
       meta.composer.includes('Bach') || meta.composer.includes('Paganini')
         ? 'custom'
@@ -1028,14 +1352,14 @@ function compileReferenceEtude(
     tempoMarking: meta.tempoMarking,
     measures,
     slurs,
-    hairpins: [],
+    hairpins,
     physicalLoad: meta.physicalLoad,
     lhStrain: meta.lhStrain,
     rhStrain: meta.rhStrain,
     coachingNote: `${meta.coachingCue} (${meta.sourceAttribution})`,
     practiceFocus: [
       `Strings: ${meta.targetStrings.join(', ')}`,
-      meta.barRange,
+      barRangeText,
       meta.publicDomainNote,
     ],
     source: 'algorithmic',
@@ -1047,52 +1371,90 @@ function compileReferenceEtude(
 }
 
 /**
- * Loads the catalog & required book on demand and compiles a verified verbatim
- * public-domain reference excerpt into a validated `Etude` IR object.
+ * Loads the catalog & required book on demand and compiles a viewport-adaptive slice
+ * of a verified verbatim public-domain reference work into a validated `Etude` IR object.
  */
-export async function loadReferenceEtude(id: string, bowingVariant?: string): Promise<Etude> {
+export async function loadReferenceEtude(
+  id: string,
+  bowingVariant?: string,
+  options?: ClassicSliceOptions,
+): Promise<Etude> {
   const catalog = await initReferenceLibrary();
   if (catalog.excerpts.length === 0) {
     throw new Error('Reference repertoire catalog is empty.');
   }
-  const cleanId = normalizeRefId(id);
-  const meta = catalog.excerpts.find((e) => e.id === cleanId) ?? catalog.excerpts[0];
+  const { meta, parsedStartBar, legacySection } = resolveCatalogWork(catalog, id);
   const book = await loadReferenceBook(meta.bookId);
-  const bookIndex = book.excerpts.findIndex((e) => e.id === meta.id);
-  const bookExcerpt = bookIndex >= 0 ? book.excerpts[bookIndex] : undefined;
+  const bookExcerpt = book.excerpts.find((e) => e.id === meta.id);
   if (!bookExcerpt || !Array.isArray(bookExcerpt.bars) || bookExcerpt.bars.length === 0) {
     throw new Error(
       `Reference excerpt "${meta.id}" is missing verbatim bar data in book "${meta.bookId}".`,
     );
   }
-  const nextExcerpt = bookIndex >= 0 ? book.excerpts[bookIndex + 1] : undefined;
+
+  const effectiveStartBar =
+    options?.startBar !== undefined
+      ? options.startBar
+      : parsedStartBar !== undefined
+        ? parsedStartBar
+        : legacySection !== undefined
+          ? legacySection.startBar
+          : undefined;
+
+  let slicePlan = computeClassicSlicePlan(meta, {
+    ...options,
+    ...(effectiveStartBar !== undefined ? { startBar: effectiveStartBar } : {}),
+  });
+
+  let slicedBars = bookExcerpt.bars.slice(slicePlan.startBar, slicePlan.endBar);
+  const sliceMaxEvents = slicedBars.reduce(
+    (max, bar) => Math.max(max, bar.trim().split(/\s+/).length),
+    0,
+  );
+  if (sliceMaxEvents >= 12 && slicePlan.barsPerSystem >= 4) {
+    slicePlan = computeClassicSlicePlan(meta, {
+      ...options,
+      startBar: slicePlan.startBar,
+      maxEventsPerBar: sliceMaxEvents,
+    });
+    slicedBars = bookExcerpt.bars.slice(slicePlan.startBar, slicePlan.endBar);
+  }
   let nextDownbeatPitchPart: string | undefined;
-  if (
-    nextExcerpt &&
-    nextExcerpt.workTitle === meta.workTitle &&
-    Array.isArray(nextExcerpt.bars) &&
-    nextExcerpt.bars.length > 0
-  ) {
-    const firstTok = nextExcerpt.bars[0]
+  if (slicePlan.endBar < bookExcerpt.bars.length) {
+    const nextBarStr = bookExcerpt.bars[slicePlan.endBar];
+    const firstTok = nextBarStr
       .trim()
       .split(/\s+/)
       .find((t) => !t.startsWith('R:'));
     if (firstTok) {
-      nextDownbeatPitchPart = firstTok.split(':')[0];
+      nextDownbeatPitchPart = firstTok.split('@')[0].split(':')[0];
     }
   }
-  return compileReferenceEtude(meta, bookExcerpt.bars, bowingVariant, nextDownbeatPitchPart);
+
+  return compileReferenceEtude(
+    meta,
+    slicedBars,
+    slicePlan,
+    bowingVariant,
+    nextDownbeatPitchPart,
+    {
+      slurs: bookExcerpt.slurs,
+      dynamics: bookExcerpt.dynamics,
+      hairpins: bookExcerpt.hairpins,
+    },
+  );
 }
 
 /**
  * Cycles cleanly through the verbatim Public-Domain Reference Library without repeating
- * recently played excerpts, optionally filtered by `SkillId` and `allowedComposers`.
+ * recently played works, optionally filtered by `SkillId` and `allowedComposers`.
  */
 export async function selectNextReferenceEtudeAsync(
   recentIds: string[],
   skillFilter?: SkillId,
   bowingVariant?: string,
   allowedComposers?: readonly string[],
+  options?: ClassicSliceOptions,
 ): Promise<Etude> {
   const catalog = await initReferenceLibrary();
   const allExcerpts = catalog.excerpts;
@@ -1110,13 +1472,13 @@ export async function selectNextReferenceEtudeAsync(
   const normalizedRecent = recentIds.map(normalizeRefId);
   const recentSet = new Set(normalizedRecent);
 
-  // First pick an unseen excerpt in catalog order
+  // First pick an unseen work in catalog order
   const unseen = activePool.find((e) => !recentSet.has(e.id));
   if (unseen) {
-    return loadReferenceEtude(unseen.id, bowingVariant);
+    return loadReferenceEtude(unseen.id, bowingVariant, options);
   }
 
-  // All excerpts in the pool have been played: pick the least-recently-played one
+  // All works in the pool have been played: pick the least-recently-played one
   let chosen = activePool[0];
   let oldestRank = Infinity;
   for (const item of activePool) {
@@ -1127,12 +1489,13 @@ export async function selectNextReferenceEtudeAsync(
     }
   }
 
-  return loadReferenceEtude(chosen.id, bowingVariant);
+  return loadReferenceEtude(chosen.id, bowingVariant, options);
 }
 
 /**
- * Randomly selects an excerpt within `allowedComposers` and optional `allowedIds` (e.g., bookmarked
- * Classics favorites), avoiding `excludeId` and recently played IDs when alternatives exist.
+ * Randomly selects a work within `allowedComposers` and optional `allowedIds` (e.g., bookmarked
+ * Classics favorites), avoiding `excludeId` and recently played IDs when alternatives exist,
+ * and randomizing the starting musical cut-point on multi-page works by default.
  */
 export async function selectRandomReferenceEtudeAsync(
   recentIds: string[],
@@ -1140,6 +1503,7 @@ export async function selectRandomReferenceEtudeAsync(
   bowingVariant?: string,
   excludeId?: string,
   allowedIds?: readonly string[],
+  options?: ClassicSliceOptions,
 ): Promise<Etude> {
   const catalog = await initReferenceLibrary();
   const hasExplicitIds = Boolean(allowedIds && allowedIds.length > 0);
@@ -1160,5 +1524,8 @@ export async function selectRandomReferenceEtudeAsync(
     nonRecent.length > 0 ? nonRecent : nonCurrent.length > 0 ? nonCurrent : basePool;
 
   const picked = pool[Math.floor(Math.random() * pool.length)] ?? basePool[0];
-  return loadReferenceEtude(picked.id, bowingVariant);
+  return loadReferenceEtude(picked.id, bowingVariant, {
+    randomizeStart: true,
+    ...options,
+  });
 }

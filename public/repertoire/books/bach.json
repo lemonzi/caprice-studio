@@ -7,10 +7,44 @@
       "id": "bach_1006_opening",
       "composer": "J.S. Bach",
       "workTitle": "Partita No. 3 in E Major, BWV 1006 — Preludio",
-      "sectionLabel": "Opening Exposition & First Bariolage (Bars 1–16)",
-      "barRange": "Bars 1–16",
-      "barCount": 16,
+      "sectionLabel": "Opening Exposition & First Bariolage (44 bars)",
+      "barRange": "Bars 1–44",
+      "barCount": 44,
+      "totalBars": 44,
+      "startBarNumber": 1,
+      "avgEventsPerBar": 11.8,
+      "cutPoints": [
+        0,
+        4,
+        8,
+        12,
+        16,
+        20,
+        24,
+        28,
+        32,
+        36,
+        40
+      ],
+      "legacySections": [
+        {
+          "id": "bach_1006_opening",
+          "startBar": 0,
+          "barCount": 16
+        },
+        {
+          "id": "bach_1006_bariolage_ae",
+          "startBar": 12,
+          "barCount": 16
+        },
+        {
+          "id": "bach_1006_low_strings",
+          "startBar": 28,
+          "barCount": 16
+        }
+      ],
       "targetStrings": [
+        "G",
         "D",
         "A",
         "E"
@@ -48,41 +82,6 @@
         "g#/5:1 e/5:1 e/5:1 e/5:1 d#/5:1 e/5:1 e/5:1 e/5:1 f#/5:1 e/5:1 d#/5:1 e/5:1",
         "e/5:1 e/5:1 g#/5:1 e/5:1 f#/5:1 e/5:1 g#/5:1 e/5:1 a/5:1 e/5:1 f#/5:1 e/5:1",
         "g#/5:1 e/5:1 e/5:1 e/5:1 d#/5:1 e/5:1 e/5:1 e/5:1 f#/5:1 e/5:1 d#/5:1 e/5:1",
-        "e/5:1 e/5:1 g#/5:1 e/5:1 f#/5:1 e/5:1 g#/5:1 e/5:1 a/5:1 e/5:1 f#/5:1 e/5:1"
-      ]
-    },
-    {
-      "id": "bach_1006_bariolage_ae",
-      "composer": "J.S. Bach",
-      "workTitle": "Partita No. 3 in E Major, BWV 1006 — Preludio",
-      "sectionLabel": "Open-E & A-String Bariolage Descent (Bars 13–28)",
-      "barRange": "Bars 13–28",
-      "barCount": 16,
-      "targetStrings": [
-        "A",
-        "E"
-      ],
-      "skill": "bowing",
-      "keySignature": "E",
-      "timeSignature": {
-        "beats": 3,
-        "beatValue": 4
-      },
-      "tempoBpm": 112,
-      "tempoMarking": "Allegro",
-      "difficulty": 7,
-      "lhStrain": 3,
-      "rhStrain": 4,
-      "physicalLoad": "medium",
-      "supportsBowingVariants": false,
-      "sourceAttribution": "J.S. Bach, Sei Solo BWV 1006 (1720) — Bach Violin Dataset MusicXML (Public Domain)",
-      "publicDomainNote": "Public Domain worldwide (composed 1720; composer died 1750).",
-      "coachingCue": "Iconic A/E-string bariolage: keep the bow hair close to both strings so the shimmering E5 pedal rings effortlessly.",
-      "bariolage": true,
-      "bars": [
-        "g#/5:1 e/5:1 e/5:1 e/5:1 d#/5:1 e/5:1 e/5:1 e/5:1 f#/5:1 e/5:1 d#/5:1 e/5:1",
-        "e/5:1 e/5:1 g#/5:1 e/5:1 f#/5:1 e/5:1 g#/5:1 e/5:1 a/5:1 e/5:1 f#/5:1 e/5:1",
-        "g#/5:1 e/5:1 e/5:1 e/5:1 d#/5:1 e/5:1 e/5:1 e/5:1 f#/5:1 e/5:1 d#/5:1 e/5:1",
         "e/5:1 e/5:1 g#/5:1 e/5:1 f#/5:1 e/5:1 g#/5:1 e/5:1 a/5:1 e/5:1 f#/5:1 e/5:1",
         "g#/5:1 e/5:1 g#/5:1 e/5:1 g#/5:1 e/5:1 g#/5:1 e/5:1 g#/5:1 e/5:1 g#/5:1 e/5:1",
         "g#/5:1 e/5:1 g#/5:1 d#/5:1 g#/5:1 e/5:1 g#/5:1 d#/5:1 g#/5:1 e/5:1 g#/5:1 d#/5:1",
@@ -95,38 +94,7 @@
         "f#/5:1 e/5:1 f#/5:1 g#/4:1 f#/5:1 e/5:1 f#/5:1 g#/4:1 f#/5:1 e/5:1 f#/5:1 g#/4:1",
         "e/5:1 e/5:1 e/5:1 g#/4:1 e/5:1 e/5:1 e/5:1 g#/4:1 e/5:1 e/5:1 e/5:1 g#/4:1",
         "e/5:1 e/5:1 e/5:1 f#/4:1 e/5:1 e/5:1 e/5:1 f#/4:1 e/5:1 e/5:1 e/5:1 f#/4:1",
-        "d#/5:1 e/5:1 d#/5:1 f#/4:1 d#/5:1 e/5:1 d#/5:1 f#/4:1 d#/5:1 e/5:1 d#/5:1 f#/4:1"
-      ]
-    },
-    {
-      "id": "bach_1006_low_strings",
-      "composer": "J.S. Bach",
-      "workTitle": "Partita No. 3 in E Major, BWV 1006 — Preludio",
-      "sectionLabel": "Low-String Compound Sequence (Bars 29–44)",
-      "barRange": "Bars 29–44",
-      "barCount": 16,
-      "targetStrings": [
-        "G",
-        "D",
-        "A"
-      ],
-      "skill": "arpeggios",
-      "keySignature": "E",
-      "timeSignature": {
-        "beats": 3,
-        "beatValue": 4
-      },
-      "tempoBpm": 108,
-      "tempoMarking": "Allegro",
-      "difficulty": 7,
-      "lhStrain": 3,
-      "rhStrain": 3,
-      "physicalLoad": "medium",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "J.S. Bach, Sei Solo BWV 1006 (1720) — Bach Violin Dataset MusicXML (Public Domain)",
-      "publicDomainNote": "Public Domain worldwide (composed 1720; composer died 1750).",
-      "coachingCue": "Bring out the rising bass line on G and D strings as the harmony sequences into C# minor.",
-      "bars": [
+        "d#/5:1 e/5:1 d#/5:1 f#/4:1 d#/5:1 e/5:1 d#/5:1 f#/4:1 d#/5:1 e/5:1 d#/5:1 f#/4:1",
         "e/4:1 f#/4:1 e/4:1 f#/4:1 g#/4:1 b/4:1 e/4:1 f#/4:1 g#/4:1 b/4:1 e/4:1 f#/4:1",
         "g#/4:1 a/4:1 g#/4:1 a/4:1 b/4:1 e/5:1 g#/4:1 a/4:1 b/4:1 e/5:1 g#/4:1 a/4:1",
         "b/4:1 c#/5:1 b/4:1 c#/5:1 d/5:1 g#/5:1 b/4:1 c#/5:1 d/5:1 g#/5:1 b/4:1 c#/5:1",
@@ -152,6 +120,12 @@
       "sectionLabel": "Mid-Movement Dominant Sequence (Bars 67–82)",
       "barRange": "Bars 67–82",
       "barCount": 16,
+      "totalBars": 16,
+      "startBarNumber": 67,
+      "avgEventsPerBar": 12,
+      "cutPoints": [
+        0
+      ],
       "targetStrings": [
         "G",
         "D",
@@ -200,6 +174,12 @@
       "sectionLabel": "Opening 4-String Arpeggio Cascade (Bars 1–16)",
       "barRange": "Bars 1–16",
       "barCount": 16,
+      "totalBars": 16,
+      "startBarNumber": 1,
+      "avgEventsPerBar": 6,
+      "cutPoints": [
+        0
+      ],
       "targetStrings": [
         "G",
         "D",
@@ -248,6 +228,12 @@
       "sectionLabel": "Sequential String-Crossing Waves (Bars 25–40)",
       "barRange": "Bars 25–40",
       "barCount": 16,
+      "totalBars": 16,
+      "startBarNumber": 25,
+      "avgEventsPerBar": 6,
+      "cutPoints": [
+        0
+      ],
       "targetStrings": [
         "G",
         "D",
@@ -296,6 +282,12 @@
       "sectionLabel": "Continuous Scalar & Crossing Agility (Bars 1–16)",
       "barRange": "Bars 1–16",
       "barCount": 16,
+      "totalBars": 16,
+      "startBarNumber": 1,
+      "avgEventsPerBar": 11.9,
+      "cutPoints": [
+        0
+      ],
       "targetStrings": [
         "G",
         "D",

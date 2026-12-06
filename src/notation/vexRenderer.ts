@@ -2300,8 +2300,9 @@ function renderPostLayoutAboveStaffLayers(
             event.position !== undefined &&
             (event.position !== 1 || tracker.currentPosition !== null);
 
+          const isClassicsRef = etude.id.startsWith('ref_');
           const hintParts: string[] = [];
-          if (showPos && event.position !== undefined) {
+          if (!isClassicsRef && showPos && event.position !== undefined) {
             hintParts.push(formatPositionLabel(event.position));
           }
           if (event.stringDirective) {

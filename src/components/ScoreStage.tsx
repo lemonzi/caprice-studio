@@ -55,9 +55,64 @@ export const ScoreStage: React.FC<ScoreStageProps> = ({
   onDismissClassicsNotice,
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const swipeRef = useRef<{
+    startX: number;
+    startY: number;
+    locked: 'horizontal' | 'vertical' | null;
+    lastDx: number;
+  } | null>(null);
+  const [swipeOffsetX, setSwipeOffsetX] = useState(0);
   const [sizeTick, setSizeTick] = useState(0);
   const [renderError, setRenderError] = useState<string | null>(null);
   const [noKeyNoticeDismissed, setNoKeyNoticeDismissed] = useState(false);
+
+  const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (!shouldRenderScore || isComposingAi || e.touches.length !== 1) return;
+    const target = e.target as HTMLElement | null;
+    if (target?.closest('button, a, input, textarea, select')) return;
+    const touch = e.touches[0];
+    swipeRef.current = {
+      startX: touch.clientX,
+      startY: touch.clientY,
+      locked: null,
+      lastDx: 0,
+    };
+  };
+
+  const handleTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
+    const state = swipeRef.current;
+    if (!state || e.touches.length !== 1) return;
+    const touch = e.touches[0];
+    const dx = touch.clientX - state.startX;
+    const dy = touch.clientY - state.startY;
+    if (!state.locked) {
+      if (Math.abs(dx) > 14 && Math.abs(dx) > Math.abs(dy) * 1.35) {
+        state.locked = 'horizontal';
+      } else if (Math.abs(dy) > 14) {
+        state.locked = 'vertical';
+        return;
+      } else {
+        return;
+      }
+    }
+    if (state.locked !== 'horizontal') return;
+    state.lastDx = dx;
+    // Resist right-swipe slightly more if there is no previous etude
+    const damp = dx > 0 && !canGoPrevious ? 0.08 : 0.26;
+    setSwipeOffsetX(Math.max(-44, Math.min(44, dx * damp)));
+  };
+
+  const handleTouchEnd = () => {
+    const state = swipeRef.current;
+    swipeRef.current = null;
+    setSwipeOffsetX(0);
+    if (!state || state.locked !== 'horizontal' || isComposingAi) return;
+    if (state.lastDx <= -56) {
+      onNext();
+    } else if (state.lastDx >= 56 && canGoPrevious) {
+      onPrevious();
+    }
+  };
 
   useEffect(() => {
     if (isAiConnected) {
@@ -76,7 +131,7 @@ export const ScoreStage: React.FC<ScoreStageProps> = ({
   const referenceMeta = useMemo(
     () =>
       etude && repertoireSource === 'classics' && isReferenceEtude(etude)
-        ? getReferenceExcerptMeta(etude.id.replace(/^ref_/, ''))
+        ? getReferenceExcerptMeta(etude.id)
         : undefined,
     [etude, repertoireSource],
   );
@@ -207,6 +262,10 @@ export const ScoreStage: React.FC<ScoreStageProps> = ({
       }`}
     >
       <div
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+        onTouchCancel={handleTouchEnd}
         className={`relative flex h-full w-full flex-col overflow-hidden transition-colors duration-150 ${
           standMode ? 'rounded-none' : 'rounded-[14px]'
         } ${useDesktopMaxWidth ? '2xl:max-w-[1320px]' : ''}`}
@@ -214,6 +273,9 @@ export const ScoreStage: React.FC<ScoreStageProps> = ({
           backgroundColor: 'var(--bg-paper)',
           boxShadow: standMode ? 'none' : 'var(--shadow-paper)',
           border: standMode ? 'none' : '1px solid var(--border-subtle)',
+          touchAction: 'pan-y',
+          transform: swipeOffsetX !== 0 ? `translateX(${swipeOffsetX}px)` : undefined,
+          transition: swipeOffsetX === 0 ? 'transform 160ms ease-out, background-color 150ms' : 'none',
         }}
       >
         {showStudioGate ? (

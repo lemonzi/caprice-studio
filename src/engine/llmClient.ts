@@ -1074,7 +1074,7 @@ function fisherYatesShuffle<T>(items: readonly T[]): T[] {
 }
 
 function normalizeClassicId(rawId: string): string {
-  return rawId.replace(/^ref_/, '').split('__')[0];
+  return rawId.replace(/^ref_/, '').split('__')[0].split('@')[0];
 }
 
 function getExcerptPartNumber(meta: ReferenceExcerptMeta): number | null {
@@ -1088,6 +1088,8 @@ function getExcerptPartNumber(meta: ReferenceExcerptMeta): number | null {
 function isLaterPartExcerpt(meta: ReferenceExcerptMeta): boolean {
   const partNum = getExcerptPartNumber(meta);
   if (partNum !== null) return partNum > 1;
+  if (Array.isArray(meta.cutPoints) && meta.cutPoints.length > 1) return true;
+  if ((meta.startBarNumber ?? 1) > 1) return true;
   const barMatch = meta.barRange.match(/\bBars?\s+(\d+)/i);
   if (barMatch) return Number(barMatch[1]) > 1;
   return false;
@@ -1273,21 +1275,23 @@ export function buildPickClassicAgyPayload(
   );
 
   const journalContext = buildJournalContextForLlm(journalMd);
-  const candidateLines = sampledCandidates.map(
-    (c) =>
-      `- id="${c.id}" | composer="${c.composer}" | title="${c.workTitle}" | section="${c.sectionLabel}" | key=${c.keySignature} | skill=${c.skill} | difficulty=${c.difficulty}/10 | strings=${c.targetStrings.join(',')} | supportsBowingVariants=${c.supportsBowingVariants}`,
-  );
+  const candidateLines = sampledCandidates.map((c) => {
+    const bars = c.totalBars ?? c.barCount;
+    const cuts = Array.isArray(c.cutPoints) && c.cutPoints.length > 0 ? c.cutPoints : [0];
+    const cutsPreview = cuts.length > 8 ? `${cuts.slice(0, 8).join(',')},...` : cuts.join(',');
+    return `- id="${c.id}" | composer="${c.composer}" | title="${c.workTitle}" | bars=${bars} | cutPoints=[${cutsPreview}] | key=${c.keySignature} | skill=${c.skill} | difficulty=${c.difficulty}/10 | strings=${c.targetStrings.join(',')} | supportsBowingVariants=${c.supportsBowingVariants}`;
+  });
 
   const steerLine = activeSteer
     ? `Active Steer: state=${activeSteer.physicalState}, label="${activeSteer.summaryLabel ?? ''}", prefer=[${activeSteer.preferSkills.join(',')}], avoid=[${activeSteer.avoidSkills.join(',')}], hints=[${activeSteer.techniqueHints.join(',')}], note="${activeSteer.freeformNote ?? ''}"`
     : 'Active Steer: none.';
 
   const systemPrompt = [
-    'You are a thoughtful conservatory violin mentor choosing the next classic repertoire excerpt strictly from the provided candidate list.',
+    'You are a thoughtful conservatory violin mentor choosing the next classic repertoire work strictly from the provided candidate list.',
     'Honor the violinist’s Coach Notes and active steer while avoiding recently played IDs unless only one candidate fits.',
-    'Actively vary across different parts, positions, and string focuses of multi-part studies (e.g., Part 2, Part 3, Part 4+, higher positions, and varied G/D/A/E string sections) rather than defaulting to Part 1.',
-    'If the chosen excerpt has supportsBowingVariants=true, you may choose an appropriate `bowingVariant` from: "detache", "slur_2_2", "slur_3_1", "slur_1_3", "slur_4", "martele".',
-    'Return ONLY valid JSON: { "excerptId": string, "bowingVariant"?: string, "coachingReply": string }.',
+    'Works store complete etudes with musical `cutPoints` (0-based bar indices). Actively vary across different works, positions, and string focuses; for long multi-section works, you may optionally pick a non-zero `startBar` from its `cutPoints` (e.g. Part 2 / mid-study development) rather than always starting at Bar 1.',
+    'If the chosen work has supportsBowingVariants=true, you may choose an appropriate `bowingVariant` from: "detache", "slur_2_2", "slur_3_1", "slur_1_3", "slur_4", "martele".',
+    'Return ONLY valid JSON: { "excerptId": string, "startBar"?: number, "bowingVariant"?: string, "coachingReply": string }.',
   ].join('\n');
 
   const userPrompt = [
@@ -1297,7 +1301,7 @@ export function buildPickClassicAgyPayload(
     ...(options?.favoritesOnly
       ? ['Selection Mode: Favorites Only (strictly choose from the violinist’s bookmarked Classics listed below).']
       : []),
-    `Recently played excerpt IDs (avoid if alternatives exist): ${recentIds.join(', ') || 'none'}`,
+    `Recently played work IDs (avoid if alternatives exist): ${recentIds.join(', ') || 'none'}`,
     '',
     'CANDIDATES:',
     ...candidateLines,
@@ -1326,7 +1330,7 @@ export async function pickClassicWithGemini(
   activeSteer: SessionSteer | null,
   config: LlmProviderConfig,
   options?: { favoritesOnly?: boolean; excludeId?: string; signal?: AbortSignal; steerKey?: string },
-): Promise<{ excerptId: string; bowingVariant?: string; coachingReply?: string }> {
+): Promise<{ excerptId: string; startBar?: number; bowingVariant?: string; coachingReply?: string }> {
   if (!isLlmReady(config)) {
     throw new Error('AI backend is not configured.');
   }
@@ -1356,12 +1360,23 @@ export async function pickClassicWithGemini(
           signal: options?.signal,
         });
 
-  const rawId = typeof raw.excerptId === 'string' ? raw.excerptId.replace(/^ref_/, '').trim() : '';
-  const matched = effectiveCandidates.find((c) => c.id === rawId);
+  const rawId = typeof raw.excerptId === 'string' ? normalizeClassicId(raw.excerptId.trim()) : '';
+  const matched =
+    effectiveCandidates.find((c) => c.id === rawId) ??
+    effectiveCandidates.find((c) => c.legacySections?.some((sec) => sec.id === rawId));
   if (!matched) {
     const providerLabel = config.provider === 'agy_harness' ? 'AGY Harness' : 'Gemini';
     throw new Error(`${providerLabel} returned an invalid classic excerptId ("${rawId || 'empty'}").`);
   }
+
+  const totalBars = matched.totalBars ?? matched.barCount;
+  const rawStartBar =
+    typeof raw.startBar === 'number' &&
+    Number.isInteger(raw.startBar) &&
+    raw.startBar >= 0 &&
+    raw.startBar < totalBars
+      ? raw.startBar
+      : undefined;
 
   const rawVariant =
     typeof raw.bowingVariant === 'string' ? raw.bowingVariant.trim() : undefined;
@@ -1377,6 +1392,7 @@ export async function pickClassicWithGemini(
 
   return {
     excerptId: matched.id,
+    ...(rawStartBar !== undefined ? { startBar: rawStartBar } : {}),
     ...(bowingVariant ? { bowingVariant } : {}),
     ...(coachingReply ? { coachingReply } : {}),
   };

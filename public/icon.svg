@@ -1,20 +1,62 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#6B232B" />
+  <defs>
+    <linearGradient id="lacquer" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#862B34" />
+      <stop offset="55%" stop-color="#641C24" />
+      <stop offset="100%" stop-color="#431016" />
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F6E6C2" />
+      <stop offset="50%" stop-color="#DFC086" />
+      <stop offset="100%" stop-color="#B9904E" />
+    </linearGradient>
+    <radialGradient id="glow" cx="35%" cy="28%" r="65%">
+      <stop offset="0%" stop-color="#FFF5E1" stop-opacity="0.16" />
+      <stop offset="100%" stop-color="#000000" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <!-- Rounded squircle background for browser favicon -->
+  <rect width="512" height="512" rx="112" fill="url(#lacquer)" />
+  <rect width="512" height="512" rx="112" fill="url(#glow)" />
+
+  <!-- Subtle engraved staff lines behind the clef -->
+  <g stroke="#FAF3E3" stroke-opacity="0.12" stroke-width="3.5">
+    <line x1="68" y1="196" x2="444" y2="196" />
+    <line x1="68" y1="226" x2="444" y2="226" />
+    <line x1="68" y1="256" x2="444" y2="256" />
+    <line x1="68" y1="286" x2="444" y2="286" />
+    <line x1="68" y1="316" x2="444" y2="316" />
+  </g>
+
+  <!-- Archival gold inner double-rule frame -->
   <rect
-    x="26"
-    y="26"
-    width="460"
-    height="460"
-    rx="90"
+    x="30"
+    y="30"
+    width="452"
+    height="452"
+    rx="88"
+    fill="none"
+    stroke="url(#gold)"
+    stroke-opacity="0.48"
+    stroke-width="4"
+  />
+  <rect
+    x="44"
+    y="44"
+    width="424"
+    height="424"
+    rx="76"
     fill="none"
     stroke="#FAF7F0"
-    stroke-opacity="0.16"
-    stroke-width="6"
+    stroke-opacity="0.14"
+    stroke-width="2"
   />
-  <!-- Classical warm-ivory treble clef (G-clef) silhouette -->
+
+  <!-- Warm ivory & gold classical treble clef -->
   <path
-    d="M276 336 C312 329 332 296 324 261 C316 226 280 207 246 218 C215 228 201 262 214 291 C224 313 249 322 268 313 C252 310 239 298 236 280 C233 261 246 244 266 243 C288 242 303 260 301 285 C299 312 273 332 238 327 C194 321 169 278 183 231 C195 191 236 160 270 129 C292 109 301 87 293 66 C288 53 277 48 267 56 C251 69 246 105 251 153 L283 377 C288 411 273 439 245 446 C223 451 203 438 200 417 C197 400 209 385 226 385 C240 385 251 396 250 410 C249 418 244 424 237 427 C246 432 259 428 265 415 C270 403 268 387 265 368 L234 152 C227 104 236 52 263 36 C284 24 308 38 314 66 C321 98 302 135 268 168 C236 199 208 221 201 251 C193 285 215 315 252 318 C261 319 269 318 276 315 Z"
-    fill="#FAF7F0"
+    d="M278 334 C314 327 334 294 326 259 C318 224 282 205 248 216 C217 226 203 260 216 289 C226 311 251 320 270 311 C254 308 241 296 238 278 C235 259 248 242 268 241 C290 240 305 258 303 283 C301 310 275 330 240 325 C196 319 171 276 185 229 C197 189 238 158 272 127 C294 107 303 85 295 64 C290 51 279 46 269 54 C253 67 248 103 253 151 L285 375 C290 409 275 437 247 444 C225 449 205 436 202 415 C199 398 211 383 228 383 C242 383 253 394 252 408 C251 416 246 422 239 425 C248 430 261 426 267 413 C272 401 270 385 267 366 L236 150 C229 102 238 50 265 34 C286 22 310 36 316 64 C323 96 304 133 270 166 C238 197 210 219 203 249 C195 283 217 313 254 316 C263 317 271 316 278 313 Z"
+    fill="#FAF6EC"
   />
-  <circle cx="225" cy="408" r="17" fill="#FAF7F0" />
+  <circle cx="227" cy="406" r="18" fill="url(#gold)" />
 </svg>

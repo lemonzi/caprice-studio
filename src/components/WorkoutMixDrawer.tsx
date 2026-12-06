@@ -15,6 +15,7 @@ import {
   getBookmarkedReferenceIds,
   getReferenceComposers,
   getReferenceExcerpts,
+  normalizeReferenceId,
   resolveClassicCandidates,
 } from '../engine/referenceLibrary';
 import {
@@ -475,13 +476,15 @@ export const WorkoutMixDrawer: React.FC<WorkoutMixDrawerProps> = ({
                       : `Classic Master Excerpts (${filteredExcerpts.length})`}
                   </div>
                   <span className="text-[11px]" style={{ color: 'var(--ink-muted)' }}>
-                    Full 13&quot; page chunks
+                    Whole works · adaptive pages
                   </span>
                 </div>
 
                 <div className="space-y-2">
                   {filteredExcerpts.map((excerpt) => {
-                    const isActive = activeReferenceId === excerpt.id;
+                    const isActive = activeReferenceId
+                      ? normalizeReferenceId(activeReferenceId) === excerpt.id
+                      : false;
                     const isFav = favoriteIdSet.has(excerpt.id);
                     return (
                       <button

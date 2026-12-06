@@ -1,7 +1,7 @@
 {
-  "name": "Caprice Studio — Generative Violin Etudes",
+  "name": "Caprice Studio — Violin Etudes",
   "short_name": "Caprice Studio",
-  "description": "Melodic Kreutzer & Enrico Polo generative violin workouts for the 13-inch iPad music stand.",
+  "description": "Sight-readable classic violin etudes and on-demand AI practice studies for the iPad music stand.",
   "start_url": "./",
   "display": "standalone",
   "orientation": "any",
@@ -9,10 +9,22 @@
   "theme_color": "#F2EDE2",
   "icons": [
     {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
       "src": "./icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }

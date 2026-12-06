@@ -2,6 +2,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import {
   REFERENCE_BOWING_VARIANTS,
+  computeClassicSlicePlan,
   getBookmarkedReferenceIds,
   getReferenceComposers,
   getReferenceExcerptMeta,
@@ -9,6 +10,8 @@ import {
   initReferenceLibrary,
   isReferenceEtude,
   loadReferenceEtude,
+  normalizeReferenceId,
+  parseReferenceId,
   resolveClassicCandidates,
   selectNextReferenceEtudeAsync,
   selectRandomReferenceEtudeAsync,
@@ -33,11 +36,11 @@ describe('Public-Domain Verbatim Reference Library', () => {
     await initReferenceLibrary();
   });
 
-  it('contains at least 10 curated, legible (11–16 bar) public-domain excerpts with complete attribution', () => {
+  it('contains whole-work public-domain studies with cutPoints, avgEventsPerBar, and complete attribution', () => {
     const excerpts = getReferenceExcerpts();
     const composers = getReferenceComposers();
 
-    expect(excerpts.length).toBeGreaterThanOrEqual(10);
+    expect(excerpts.length).toBeGreaterThanOrEqual(50);
     for (const expectedComposer of [
       'J.S. Bach',
       'Niccolò Paganini',
@@ -55,6 +58,7 @@ describe('Public-Domain Verbatim Reference Library', () => {
     expect(new Set(composers).size).toBe(composers.length);
 
     const seenIds = new Set<string>();
+    let multiSectionWorks = 0;
     for (const meta of excerpts) {
       expect(seenIds.has(meta.id)).toBe(false);
       seenIds.add(meta.id);
@@ -71,13 +75,17 @@ describe('Public-Domain Verbatim Reference Library', () => {
       expect(meta.coachingCue).not.toContain('Verbatim Public Domain');
       expect(meta.targetStrings.length).toBeGreaterThanOrEqual(2);
 
-      // Legible stand-distance density (no cramped 20-24 bar 16th-note pages)
-      expect(meta.barCount).toBeGreaterThanOrEqual(11);
-      expect(meta.barCount).toBeLessThanOrEqual(16);
+      expect(meta.totalBars).toBe(meta.barCount);
+      expect(meta.totalBars).toBeGreaterThanOrEqual(11);
+      expect(meta.avgEventsPerBar).toBeGreaterThan(0);
+      expect(Array.isArray(meta.cutPoints)).toBe(true);
+      expect(meta.cutPoints[0]).toBe(0);
+      if (meta.cutPoints.length > 1) multiSectionWorks += 1;
     }
+    expect(multiSectionWorks).toBeGreaterThan(100);
   });
 
-  it('compiles every single excerpt into a valid Etude with 0 validation errors and exact bar tick sums', async () => {
+  it('compiles every single whole work into a valid Etude with 0 validation errors and exact bar tick sums', async () => {
     for (const meta of getReferenceExcerpts()) {
       const etude = await loadReferenceEtude(meta.id);
       const report = validateEtude(etude);
@@ -87,10 +95,10 @@ describe('Public-Domain Verbatim Reference Library', () => {
       expect(report.valid, `${meta.id} should be valid`).toBe(true);
       expect(etude.id).toBe(`ref_${meta.id}`);
       expect(isReferenceEtude(etude)).toBe(true);
-      expect(etude.subtitle).toBe(`${meta.composer} · ${meta.barRange}`);
+      expect(etude.subtitle).toContain(meta.composer);
       expect(etude.subtitle).not.toContain('Verbatim Public Domain');
-      expect(etude.measures.length).toBeGreaterThanOrEqual(meta.barCount);
-      expect(etude.measures.length).toBeLessThanOrEqual(meta.barCount + 1);
+      expect(etude.measures.length).toBeGreaterThanOrEqual(1);
+      expect(etude.measures.length).toBeLessThanOrEqual(Math.min(meta.totalBars, 20) + 1);
 
       const expectedTicks = measureCapacityTicks(etude.timeSignature);
       for (const m of etude.measures) {
@@ -101,9 +109,10 @@ describe('Public-Domain Verbatim Reference Library', () => {
         expect(sumTicks, `${meta.id} measure ${m.index + 1} tick sum`).toBe(expectedTicks);
       }
 
-      // Metadata round-trip lookup works with both raw and ref_-prefixed IDs
+      // Metadata round-trip lookup works with both raw, ref_-prefixed, and @startBar IDs
       expect(getReferenceExcerptMeta(meta.id)?.id).toBe(meta.id);
       expect(getReferenceExcerptMeta(etude.id)?.id).toBe(meta.id);
+      expect(getReferenceExcerptMeta(`ref_${meta.id}@8`)?.id).toBe(meta.id);
     }
   });
 
@@ -204,10 +213,10 @@ describe('Public-Domain Verbatim Reference Library', () => {
       undefined,
       fallbackPick.id,
     );
-    expect(paganiniIds).toContain(randomPag.id);
+    expect(paganiniIds).toContain(`ref_${normalizeReferenceId(randomPag.id)}`);
   });
 
-  it('guarantees >=32px staff height for every Classics excerpt on real 13" iPad Portrait (966x1103) and Landscape (1308x761) SVG viewports', async () => {
+  it('guarantees >=32px staff height on 13" iPad Portrait (966x1103) and Landscape (1308x761) and adapts bar count to screen real estate', async () => {
     const opts: RenderOptions = {
       showFingerings: true,
       showBowings: true,
@@ -224,7 +233,41 @@ describe('Public-Domain Verbatim Reference Library', () => {
       return div;
     };
 
-    // Sample representatively per book, per (book, timeSignature), and highest-density / max-barCount excerpts
+    const portraitVp = { width: 966, height: 1103 };
+    const landscapeVp = { width: 1308, height: 761 };
+
+    // Verify Sitt Op. 32 No. 52 (66-bar 8th-note study) renders MORE bars in Portrait (20 / 5 systems) than Landscape (16 / 4 systems)
+    const sitt52Portrait = await loadReferenceEtude('sitt_32_52', undefined, {
+      startBar: 0,
+      viewport: portraitVp,
+    });
+    const sitt52Landscape = await loadReferenceEtude('sitt_32_52', undefined, {
+      startBar: 0,
+      viewport: landscapeVp,
+    });
+    expect(sitt52Portrait.measures.length).toBe(20);
+    expect(sitt52Landscape.measures.length).toBe(16);
+    expect(sitt52Portrait.measures.length).toBeGreaterThan(sitt52Landscape.measures.length);
+    const sitt52PortraitLayout = renderEtudeSvg(makeBox(966, 1103), sitt52Portrait, opts);
+    const sitt52LandscapeLayout = renderEtudeSvg(makeBox(1308, 761), sitt52Landscape, opts);
+    expect(sitt52PortraitLayout.systemCount).toBe(5);
+    expect(sitt52LandscapeLayout.systemCount).toBe(4);
+
+    // Verify dense 3/4 16th-note Bach BWV 1006 Preludio renders 15 bars (5x3) in Portrait vs 12 bars (4x3) in Landscape
+    const bach1006Meta = getReferenceExcerptMeta('bach_1006_opening')!;
+    expect(computeClassicSlicePlan(bach1006Meta, { startBar: 0, viewport: portraitVp }).barCount).toBe(15);
+    expect(computeClassicSlicePlan(bach1006Meta, { startBar: 0, viewport: landscapeVp }).barCount).toBe(12);
+
+    // Verify ultra-dense 16-event 4/4 Kreutzer No. 2 caps at 12 bars in both orientations so staff height stays >=32px
+    const kr2Meta = getReferenceExcerptMeta('kreutzer_2')!;
+    expect(computeClassicSlicePlan(kr2Meta, { startBar: 0, viewport: portraitVp }).barCount).toBe(12);
+    expect(computeClassicSlicePlan(kr2Meta, { startBar: 0, viewport: landscapeVp }).barCount).toBe(12);
+
+    // Verify legacy section IDs like sitt_32_5_detache still load cleanly
+    const sitt5 = await loadReferenceEtude('sitt_32_5_detache', undefined, { viewport: landscapeVp });
+    expect(sitt5.measures.length).toBe(16);
+
+    // Sample representatively per book, per (book, timeSignature), and highest-density / max-barCount works
     const allExcerpts = getReferenceExcerpts();
     const sampledIds = new Set<string>();
     const byBook = new Map<string, typeof allExcerpts[number][]>();
@@ -235,52 +278,54 @@ describe('Public-Domain Verbatim Reference Library', () => {
     }
 
     for (const [, list] of byBook) {
-      // First excerpt of each book
       sampledIds.add(list[0].id);
-      // Max barCount excerpt
-      const maxBars = [...list].sort((a, b) => b.barCount - a.barCount)[0];
+      const maxBars = [...list].sort((a, b) => b.totalBars - a.totalBars)[0];
       if (maxBars) sampledIds.add(maxBars.id);
-      // One per unique timeSignature in this book (preferring highest barCount & difficulty)
       const byTs = new Map<string, typeof list[number]>();
       for (const m of list) {
         const tsKey = `${m.timeSignature.beats}/${m.timeSignature.beatValue}`;
         const prev = byTs.get(tsKey);
-        if (!prev || m.barCount > prev.barCount || (m.barCount === prev.barCount && m.difficulty > prev.difficulty)) {
+        if (!prev || m.avgEventsPerBar > prev.avgEventsPerBar) {
           byTs.set(tsKey, m);
         }
       }
       for (const m of byTs.values()) {
         sampledIds.add(m.id);
       }
-      // One agility/arpeggios excerpt (typically highest 16th-note density)
-      const dense = list.find((m) => m.skill === 'agility' || m.skill === 'arpeggios');
-      if (dense) sampledIds.add(dense.id);
+      const densest = [...list].sort((a, b) => b.avgEventsPerBar - a.avgEventsPerBar)[0];
+      if (densest) sampledIds.add(densest.id);
     }
 
     const sampled = allExcerpts.filter((m) => sampledIds.has(m.id));
     expect(sampled.length).toBeGreaterThanOrEqual(byBook.size);
 
     for (const meta of sampled) {
-      const etude = await loadReferenceEtude(meta.id);
-
+      const pEtude = await loadReferenceEtude(meta.id, undefined, {
+        startBar: 0,
+        viewport: portraitVp,
+      });
       const pBox = makeBox(966, 1103);
-      const pLayout = renderEtudeSvg(pBox, etude, opts);
+      const pLayout = renderEtudeSvg(pBox, pEtude, opts);
       const pSvg = pBox.querySelector('svg')!;
       const [, , pVbW, pVbH] = (pSvg.getAttribute('viewBox') ?? '0 0 1 1').split(' ').map(Number);
       const pStaffPx = Math.min(966 / pVbW, 1103 / pVbH) * 40;
       expect(
         pStaffPx,
-        `${meta.id} Portrait (${pLayout.systemCount}x${pLayout.barsPerSystem}, vb=${pVbW}x${pVbH})`,
+        `${meta.id} Portrait (${pEtude.measures.length}b, ${pLayout.systemCount}x${pLayout.barsPerSystem}, vb=${pVbW}x${pVbH})`,
       ).toBeGreaterThanOrEqual(32);
 
+      const lEtude = await loadReferenceEtude(meta.id, undefined, {
+        startBar: 0,
+        viewport: landscapeVp,
+      });
       const lBox = makeBox(1308, 761);
-      const lLayout = renderEtudeSvg(lBox, etude, opts);
+      const lLayout = renderEtudeSvg(lBox, lEtude, opts);
       const lSvg = lBox.querySelector('svg')!;
       const [, , lVbW, lVbH] = (lSvg.getAttribute('viewBox') ?? '0 0 1 1').split(' ').map(Number);
       const lStaffPx = Math.min(1308 / lVbW, 761 / lVbH) * 40;
       expect(
         lStaffPx,
-        `${meta.id} Landscape (${lLayout.systemCount}x${lLayout.barsPerSystem}, vb=${lVbW}x${lVbH})`,
+        `${meta.id} Landscape (${lEtude.measures.length}b, ${lLayout.systemCount}x${lLayout.barsPerSystem}, vb=${lVbW}x${lVbH})`,
       ).toBeGreaterThanOrEqual(32);
     }
   });
@@ -394,7 +439,7 @@ describe('Public-Domain Verbatim Reference Library', () => {
         'ref_bach_1006_opening',
         twoFavs,
       );
-      expect(pick.id).toBe('ref_paganini_24_theme');
+      expect(normalizeReferenceId(pick.id)).toBe('paganini_24_theme');
     }
 
     // With 1 favorite, still returns that favorite safely without throwing
@@ -405,20 +450,11 @@ describe('Public-Domain Verbatim Reference Library', () => {
       'ref_bach_1006_opening',
       ['bach_1006_opening'],
     );
-    expect(sole.id).toBe('ref_bach_1006_opening');
+    expect(normalizeReferenceId(sole.id)).toBe('bach_1006_opening');
   });
 
-  it('selectRandomReferenceEtudeAsync selects across non-Part-1 excerpts over multiple draws', async () => {
-    const isLaterPart = (meta: ReferenceExcerptMeta | undefined): boolean => {
-      if (!meta) return false;
-      const partMatch =
-        meta.sectionLabel.match(/\bPart\s+(\d+)\b/i) ?? meta.id.match(/_p(\d+)$/i);
-      if (partMatch) return Number(partMatch[1]) > 1;
-      const barMatch = meta.barRange.match(/\bBars?\s+(\d+)/i);
-      return Boolean(barMatch && Number(barMatch[1]) > 1);
-    };
-
-    const pickedMetas: ReferenceExcerptMeta[] = [];
+  it('selectRandomReferenceEtudeAsync randomizes starting cutPoints across multi-section works', async () => {
+    let nonZeroStartCount = 0;
     const seen: string[] = [];
     for (let i = 0; i < 24; i++) {
       const etude = await selectRandomReferenceEtudeAsync(
@@ -428,18 +464,18 @@ describe('Public-Domain Verbatim Reference Library', () => {
         seen[seen.length - 1],
       );
       seen.push(etude.id);
-      const meta = getReferenceExcerptMeta(etude.id);
-      expect(meta).toBeDefined();
-      if (meta) pickedMetas.push(meta);
+      const parsed = parseReferenceId(etude.id);
+      expect(getReferenceExcerptMeta(etude.id)).toBeDefined();
+      if ((parsed.startBar ?? 0) > 0) {
+        nonZeroStartCount += 1;
+      }
     }
 
-    const laterPartCount = pickedMetas.filter(isLaterPart).length;
-    expect(laterPartCount).toBeGreaterThan(0);
-    // Should not be stuck on Part 1 — across multi-part books, later parts should appear substantially
-    expect(laterPartCount).toBeGreaterThanOrEqual(4);
+    // Across multi-section works, randomized start cut-points should frequently start beyond Bar 1
+    expect(nonZeroStartCount).toBeGreaterThanOrEqual(8);
   });
 
-  it('buildPickClassicAgyPayload caps & shuffles payload.candidates (<=48), includes non-Part-1 excerpts, and honors steer composer/skill matching', () => {
+  it('buildPickClassicAgyPayload caps & shuffles payload.candidates (<=48), exposes cutPoints, and honors steer composer/skill matching', () => {
     const allExcerpts = getReferenceExcerpts();
     expect(allExcerpts.length).toBeGreaterThan(48);
 
@@ -467,22 +503,20 @@ describe('Public-Domain Verbatim Reference Library', () => {
     expect(sampledAIds).not.toEqual(catalogPrefixIds);
     expect(sampledAIds).not.toEqual(sampledBIds);
 
-    // Includes non-Part-1 excerpts and spans multiple composers
-    const laterParts = sampledA.filter((c) => {
-      const m = c.sectionLabel.match(/\bPart\s+(\d+)\b/i) ?? c.id.match(/_p(\d+)$/i);
-      return Boolean(m && Number(m[1]) > 1);
-    });
-    expect(laterParts.length).toBeGreaterThanOrEqual(10);
+    // Includes multi-section whole works and spans multiple composers
+    const multiSection = sampledA.filter((c) => c.cutPoints.length > 1);
+    expect(multiSection.length).toBeGreaterThanOrEqual(10);
     expect(new Set(sampledA.map((c) => c.composer)).size).toBeGreaterThanOrEqual(6);
 
-    // System prompt explicitly encourages varying across parts rather than defaulting to Part 1
-    expect(unsteeredA.systemPrompt).toMatch(/Part 2|Part 1/i);
+    // System prompt explicitly documents cutPoints & startBar
+    expect(unsteeredA.systemPrompt).toMatch(/cutPoints|startBar/i);
 
-    // userPrompt only lists the compact sampled candidates (<= 48 lines)
+    // userPrompt only lists the compact sampled candidates (<= 48 lines) with cutPoints metadata
     const promptCandidateLines = unsteeredA.userPrompt
       .split('\n')
       .filter((line) => line.startsWith('- id="'));
     expect(promptCandidateLines.length).toBe(sampledA.length);
+    expect(promptCandidateLines[0]).toContain('cutPoints=[');
 
     // Steer matching: composer mention ("Polo") + preferred skill ("double_stops") prioritized in first half
     const steer: SessionSteer = {
@@ -506,11 +540,64 @@ describe('Public-Domain Verbatim Reference Library', () => {
     expect(poloInFirstHalf.length).toBeGreaterThanOrEqual(12);
     expect(doubleStopsInFirstHalf.length).toBeGreaterThanOrEqual(12);
 
-    // Even when steered to a composer, non-Part-1 excerpts are still included
-    const steeredLaterParts = firstHalf.filter((c) => {
-      const m = c.sectionLabel.match(/\bPart\s+(\d+)\b/i) ?? c.id.match(/_p(\d+)$/i);
-      return Boolean(m && Number(m[1]) > 1);
+    // Steered works still include multi-section studies with cutPoints
+    const steeredMulti = firstHalf.filter((c) => c.cutPoints.length > 1);
+    expect(steeredMulti.length).toBeGreaterThan(0);
+  });
+
+  it('compiles, offsets, and clips authentic printed slurs, dynamics, and hairpins without bloating catalog.json', async () => {
+    // 1. catalog.json metadata must NOT duplicate work-level expression arrays
+    for (const meta of getReferenceExcerpts()) {
+      const raw = meta as unknown as Record<string, unknown>;
+      expect(raw.slurs).toBeUndefined();
+      expect(raw.dynamics).toBeUndefined();
+      expect(raw.hairpins).toBeUndefined();
+    }
+
+    // 2. Kayser Op. 20 No. 4 starts with authentic 'p' (NOT fallback 'f'), plus slurs & hairpins
+    const kayserDefault = await loadReferenceEtude('kayser_20_4', undefined, {
+      startBar: 0,
+      viewport: { width: 1308, height: 761 },
     });
-    expect(steeredLaterParts.length).toBeGreaterThan(0);
+    expect(kayserDefault.measures[0].events[0].dynamic).toBe('p');
+    expect(kayserDefault.measures[3].events[0].dynamic).toBe('f');
+    expect(kayserDefault.slurs.length).toBeGreaterThan(0);
+    expect(kayserDefault.hairpins.length).toBeGreaterThan(0);
+
+    // Explicit 'detache' (Original) preserves authentic work.slurs
+    const kayserDetache = await loadReferenceEtude('kayser_20_4', 'detache', {
+      startBar: 0,
+      viewport: { width: 1308, height: 761 },
+    });
+    expect(kayserDetache.slurs).toEqual(kayserDefault.slurs);
+
+    // 3. Non-default bowingVariant overrides authentic slurs
+    const kayserMartele = await loadReferenceEtude('kayser_20_4', 'martele', {
+      startBar: 0,
+      viewport: { width: 1308, height: 761 },
+    });
+    expect(kayserMartele.slurs).toEqual([]);
+    expect(kayserMartele.measures[0].events[0].articulation).toBe('martele');
+    // Authentic dynamics and hairpins are still preserved under bowing variants
+    expect(kayserMartele.measures[0].events[0].dynamic).toBe('p');
+    expect(kayserMartele.hairpins.length).toBeGreaterThan(0);
+
+    // 4. Slicing at a non-zero startBar offsets & clips slurs, dynamics, and hairpins cleanly
+    const kayserSliced = await loadReferenceEtude('kayser_20_4', undefined, {
+      startBar: 8,
+      viewport: { width: 1308, height: 761 },
+    });
+    // Bar 10 (0-based) in whole work has 'f' -> local bar 2; Bar 9 has cresc hairpin -> local bar 1
+    expect(kayserSliced.measures[2].events[0].dynamic).toBe('f');
+    expect(kayserSliced.measures[0].events[0].dynamic).toBeUndefined();
+    expect(kayserSliced.hairpins.some((h) => h.type === 'cresc' && h.startMeasure === 1)).toBe(true);
+    for (const s of kayserSliced.slurs) {
+      expect(s.startMeasure).toBeGreaterThanOrEqual(0);
+      expect(s.endMeasure).toBeLessThan(kayserSliced.measures.length);
+    }
+    for (const h of kayserSliced.hairpins) {
+      expect(h.startMeasure).toBeGreaterThanOrEqual(0);
+      expect(h.endMeasure).toBeLessThan(kayserSliced.measures.length);
+    }
   });
 });

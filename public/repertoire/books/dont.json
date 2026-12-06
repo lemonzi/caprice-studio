@@ -4,12 +4,51 @@
   "collectionTitle": "24 Preparatory Exercises, Op. 37",
   "excerpts": [
     {
-      "id": "dont_37_1_p1",
+      "id": "dont_37_1",
       "composer": "Jakob Dont",
       "workTitle": "24 Preparatory Exercises, Op. 37 — No. 1 in G Minor",
-      "sectionLabel": "Moderato · Part 1 (Bars 1–12)",
-      "barRange": "Bars 1–12",
-      "barCount": 12,
+      "sectionLabel": "Moderato (49 bars)",
+      "barRange": "Bars 1–49",
+      "barCount": 49,
+      "totalBars": 49,
+      "startBarNumber": 1,
+      "avgEventsPerBar": 5.9,
+      "cutPoints": [
+        0,
+        4,
+        8,
+        12,
+        16,
+        20,
+        24,
+        28,
+        32,
+        36,
+        40,
+        44
+      ],
+      "legacySections": [
+        {
+          "id": "dont_37_1_p1",
+          "startBar": 0,
+          "barCount": 12
+        },
+        {
+          "id": "dont_37_1_p2",
+          "startBar": 12,
+          "barCount": 12
+        },
+        {
+          "id": "dont_37_1_p3",
+          "startBar": 24,
+          "barCount": 12
+        },
+        {
+          "id": "dont_37_1_p4",
+          "startBar": 36,
+          "barCount": 13
+        }
+      ],
       "targetStrings": [
         "G",
         "D",
@@ -44,39 +83,7 @@
         "bb/4:1 a/4:1 g/4:1 a/4:1 bb/4:1 c/5:1",
         "bb/4:1 a/4:1 bb/4:1 c/5:1 d/5:1 c/5:1",
         "d/5:1 c/5:1 bb/4:1 a/4:1 g/4:1 f/4:1",
-        "eb/4:1 d/4:1 c/4:1 e/4:1 g/4:1 bb/4:1"
-      ]
-    },
-    {
-      "id": "dont_37_1_p2",
-      "composer": "Jakob Dont",
-      "workTitle": "24 Preparatory Exercises, Op. 37 — No. 1 in G Minor",
-      "sectionLabel": "Moderato · Part 2 (Bars 13–24)",
-      "barRange": "Bars 13–24",
-      "barCount": 12,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "agility",
-      "keySignature": "Gm",
-      "timeSignature": {
-        "beats": 3,
-        "beatValue": 8
-      },
-      "tempoBpm": 88,
-      "tempoMarking": "Moderato",
-      "difficulty": 6,
-      "lhStrain": 3,
-      "rhStrain": 3,
-      "physicalLoad": "medium",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Jakob Dont, 24 Preparatory Exercises to Kreutzer & Rode, Op. 37 (New York: G. Schirmer, 1902, Plate 12153)",
-      "publicDomainNote": "Public Domain worldwide (published 1902; composer died 1888).",
-      "coachingCue": "Use full bow in slow tempo and half bow when faster; keep left-hand fingers light and close to the fingerboard in G Minor (3/8).",
-      "bars": [
+        "eb/4:1 d/4:1 c/4:1 e/4:1 g/4:1 bb/4:1",
         "a/4:1 g/4:1 f/4:1 g/4:1 a/4:1 bb/4:1",
         "c/5:1 bb/4:1 a/4:1 c/5:1 e/5:1 d/5:1",
         "c/5:1 bb/4:1 a/4:1 c/5:1 e/5:1 f/5:1",
@@ -88,38 +95,7 @@
         "a/4:1 g/4:1 a/4:1 bb/4:1 c/5:1 bb/4:1",
         "c/5:1 bb/4:1 c/5:1 db/5:1 eb/5:1 db/5:1",
         "c/5:1 bb/4:1 a/4:1 c/5:1 eb/5:1 db/5:1",
-        "c/5:1 bb/4:1 a/4:1 g/4:1 f/4:1 eb/4:1"
-      ]
-    },
-    {
-      "id": "dont_37_1_p3",
-      "composer": "Jakob Dont",
-      "workTitle": "24 Preparatory Exercises, Op. 37 — No. 1 in G Minor",
-      "sectionLabel": "Moderato · Part 3 (Bars 25–36)",
-      "barRange": "Bars 25–36",
-      "barCount": 12,
-      "targetStrings": [
-        "G",
-        "D",
-        "A"
-      ],
-      "skill": "agility",
-      "keySignature": "Gm",
-      "timeSignature": {
-        "beats": 3,
-        "beatValue": 8
-      },
-      "tempoBpm": 88,
-      "tempoMarking": "Moderato",
-      "difficulty": 6,
-      "lhStrain": 3,
-      "rhStrain": 3,
-      "physicalLoad": "medium",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Jakob Dont, 24 Preparatory Exercises to Kreutzer & Rode, Op. 37 (New York: G. Schirmer, 1902, Plate 12153)",
-      "publicDomainNote": "Public Domain worldwide (published 1902; composer died 1888).",
-      "coachingCue": "Use full bow in slow tempo and half bow when faster; keep left-hand fingers light and close to the fingerboard in G Minor (3/8).",
-      "bars": [
+        "c/5:1 bb/4:1 a/4:1 g/4:1 f/4:1 eb/4:1",
         "d/4:1 c#/4:1 d/4:1 eb/4:1 f/4:1 g/4:1",
         "a/4:1 g/4:1 f/4:1 e/4:1 f#/4:1 g/4:1",
         "a/4:1 g/4:1 f#/4:1 g/4:1 a/4:1 bb/4:1",
@@ -131,39 +107,7 @@
         "a/4:1 g/4:1 f/4:1 a/4:1 c/5:1 bb/4:1",
         "a/4:1 g/4:1 f/4:1 eb/4:1 d/4:1 c/4:1",
         "bb/4:1 a/4:1 g/4:1 a/4:1 bb/4:1 c/5:1",
-        "bb/4:1 a/4:1 bb/4:1 c/5:1 d/5:1 c/5:1"
-      ]
-    },
-    {
-      "id": "dont_37_1_p4",
-      "composer": "Jakob Dont",
-      "workTitle": "24 Preparatory Exercises, Op. 37 — No. 1 in G Minor",
-      "sectionLabel": "Moderato · Part 4 (Bars 37–49)",
-      "barRange": "Bars 37–49",
-      "barCount": 13,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "agility",
-      "keySignature": "Gm",
-      "timeSignature": {
-        "beats": 3,
-        "beatValue": 8
-      },
-      "tempoBpm": 88,
-      "tempoMarking": "Moderato",
-      "difficulty": 6,
-      "lhStrain": 3,
-      "rhStrain": 3,
-      "physicalLoad": "medium",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Jakob Dont, 24 Preparatory Exercises to Kreutzer & Rode, Op. 37 (New York: G. Schirmer, 1902, Plate 12153)",
-      "publicDomainNote": "Public Domain worldwide (published 1902; composer died 1888).",
-      "coachingCue": "Use full bow in slow tempo and half bow when faster; keep left-hand fingers light and close to the fingerboard in G Minor (3/8).",
-      "bars": [
+        "bb/4:1 a/4:1 bb/4:1 c/5:1 d/5:1 c/5:1",
         "d/5:1 c/5:1 d/5:1 eb/5:1 f/5:1 eb/5:1",
         "f/5:1 g/5:1 f/5:1 eb/5:1 d/5:1 c/5:1",
         "bb/4:1 a/4:1 g/4:1 a/4:1 bb/4:1 c/5:1",
@@ -180,12 +124,45 @@
       ]
     },
     {
-      "id": "dont_37_2_p1",
+      "id": "dont_37_2",
       "composer": "Jakob Dont",
       "workTitle": "24 Preparatory Exercises, Op. 37 — No. 2 in C Major",
-      "sectionLabel": "Allegro · Part 1 (Bars 1–13)",
-      "barRange": "Bars 1–13",
-      "barCount": 13,
+      "sectionLabel": "Allegro (39 bars)",
+      "barRange": "Bars 1–39",
+      "barCount": 39,
+      "totalBars": 39,
+      "startBarNumber": 1,
+      "avgEventsPerBar": 7.8,
+      "cutPoints": [
+        0,
+        4,
+        8,
+        12,
+        13,
+        16,
+        20,
+        24,
+        26,
+        28,
+        32
+      ],
+      "legacySections": [
+        {
+          "id": "dont_37_2_p1",
+          "startBar": 0,
+          "barCount": 13
+        },
+        {
+          "id": "dont_37_2_p2",
+          "startBar": 13,
+          "barCount": 13
+        },
+        {
+          "id": "dont_37_2_p3",
+          "startBar": 26,
+          "barCount": 13
+        }
+      ],
       "targetStrings": [
         "G",
         "D",
@@ -221,39 +198,7 @@
         "b/4:2 g#/5:2 a/5:2 e/5:2 d/5:2 f/5:2 b/4:2 g/5:2",
         "e/5:2 c/5:2 d/5:2 b/4:2 c/5:2 a/4:2 b/4:2 g/4:2",
         "a/4:2 f#/4:2 g/4:2 e/4:2 f#/4:2 d/4:2 e/4:2 c#/4:2",
-        "d/4:2 a/4:2 f#/4:2 c/5:2 b/4:2 d/5:2 g/4:2 b/4:2"
-      ]
-    },
-    {
-      "id": "dont_37_2_p2",
-      "composer": "Jakob Dont",
-      "workTitle": "24 Preparatory Exercises, Op. 37 — No. 2 in C Major",
-      "sectionLabel": "Allegro · Part 2 (Bars 14–26)",
-      "barRange": "Bars 14–26",
-      "barCount": 13,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "bowing",
-      "keySignature": "C",
-      "timeSignature": {
-        "beats": 4,
-        "beatValue": 4
-      },
-      "tempoBpm": 116,
-      "tempoMarking": "Allegro",
-      "difficulty": 6,
-      "lhStrain": 2,
-      "rhStrain": 4,
-      "physicalLoad": "medium",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Jakob Dont, 24 Preparatory Exercises to Kreutzer & Rode, Op. 37 (New York: G. Schirmer, 1902, Plate 12153)",
-      "publicDomainNote": "Public Domain worldwide (published 1902; composer died 1888).",
-      "coachingCue": "Articulate the slurred-and-detached triplet bowing cleanly with crisp wrist articulation and balanced string crossings in C Major.",
-      "bars": [
+        "d/4:2 a/4:2 f#/4:2 c/5:2 b/4:2 d/5:2 g/4:2 b/4:2",
         "c/5:2 a/4:2 f#/4:2 c/5:2 b/4:2 g/5:2 e/5:2 c#/5:2",
         "d/5:2 a/4:2 b/4:2 g/4:2 a/4:2 f#/4:2 g/4:2 e/4:2",
         "f#/4:2 d/5:2 c/5:2 a/4:2 b/4:2 g/5:2 f#/5:2 d/5:2",
@@ -266,39 +211,7 @@
         "g/4:2 d/5:2 g/4:2 c/4:2 b/3:2 d/4:2 f/4:2 g/4:2",
         "e/4:2 g/4:2 c/5:2 e/5:2 g/5:2 e/5:2 c/5:2 g/4:2",
         "a/4:2 c/5:2 f/5:2 a/5:2 g/5:2 d/5:2 b/4:2 g/4:2",
-        "e/4:2 c/5:2 g/4:2 e/4:2 f/4:2 d/5:2 a/4:2 f/4:2"
-      ]
-    },
-    {
-      "id": "dont_37_2_p3",
-      "composer": "Jakob Dont",
-      "workTitle": "24 Preparatory Exercises, Op. 37 — No. 2 in C Major",
-      "sectionLabel": "Allegro · Part 3 (Bars 27–39)",
-      "barRange": "Bars 27–39",
-      "barCount": 13,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "bowing",
-      "keySignature": "C",
-      "timeSignature": {
-        "beats": 4,
-        "beatValue": 4
-      },
-      "tempoBpm": 116,
-      "tempoMarking": "Allegro",
-      "difficulty": 6,
-      "lhStrain": 2,
-      "rhStrain": 4,
-      "physicalLoad": "medium",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Jakob Dont, 24 Preparatory Exercises to Kreutzer & Rode, Op. 37 (New York: G. Schirmer, 1902, Plate 12153)",
-      "publicDomainNote": "Public Domain worldwide (published 1902; composer died 1888).",
-      "coachingCue": "Articulate the slurred-and-detached triplet bowing cleanly with crisp wrist articulation and balanced string crossings in C Major.",
-      "bars": [
+        "e/4:2 c/5:2 g/4:2 e/4:2 f/4:2 d/5:2 a/4:2 f/4:2",
         "g/4:2 e/5:2 c/5:2 g/4:2 a/4:2 f/5:2 d/5:2 b/4:2",
         "c/5:2 g/4:2 e/4:2 c/4:2 d/4:2 b/4:2 f/4:2 d/4:2",
         "e/4:2 g#/4:2 b/4:2 e/5:2 a/4:2 c/5:2 e/5:2 a/5:2",
@@ -315,12 +228,41 @@
       ]
     },
     {
-      "id": "dont_37_3_p1",
+      "id": "dont_37_3",
       "composer": "Jakob Dont",
       "workTitle": "24 Preparatory Exercises, Op. 37 — No. 3 in A Minor",
-      "sectionLabel": "Part 1 (Bars 1–12)",
-      "barRange": "Bars 1–12",
-      "barCount": 12,
+      "sectionLabel": "Complete Study (28 bars)",
+      "barRange": "Bars 1–28",
+      "barCount": 28,
+      "totalBars": 28,
+      "startBarNumber": 1,
+      "avgEventsPerBar": 11.7,
+      "cutPoints": [
+        0,
+        4,
+        8,
+        12,
+        16,
+        20,
+        24
+      ],
+      "legacySections": [
+        {
+          "id": "dont_37_3_p1",
+          "startBar": 0,
+          "barCount": 12
+        },
+        {
+          "id": "dont_37_3_p2",
+          "startBar": 12,
+          "barCount": 12
+        },
+        {
+          "id": "dont_37_3_p3",
+          "startBar": 16,
+          "barCount": 12
+        }
+      ],
       "targetStrings": [
         "G",
         "D",
@@ -355,83 +297,11 @@
         "g/5:1 e/5:1 c/5:1 g/4:1 e/4:1 c/4:1 e/4:1 g/4:1 c/5:1 e/5:1 g/5:1 c/6:1",
         "d/6:1 b/5:1 g/5:1 d/5:1 b/4:1 g/3:1 b/3:1 d/4:1 g/4:1 b/4:1 d/5:1 g/5:1",
         "c/6:1 g/5:1 e/5:1 c/5:1 g/4:1 e/4:1 g/4:1 c/5:1 e/5:1 g/5:1 c/6:1 e/6:1",
-        "d/6:1 b/5:1 g/5:1 d/5:1 b/4:1 g/3:1 b/3:1 d/4:1 g/4:1 b/4:1 d/5:1 g/5:1"
-      ]
-    },
-    {
-      "id": "dont_37_3_p2",
-      "composer": "Jakob Dont",
-      "workTitle": "24 Preparatory Exercises, Op. 37 — No. 3 in A Minor",
-      "sectionLabel": "Part 2 (Bars 13–24)",
-      "barRange": "Bars 13–24",
-      "barCount": 12,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "arpeggios",
-      "keySignature": "Am",
-      "timeSignature": {
-        "beats": 6,
-        "beatValue": 8
-      },
-      "tempoBpm": 96,
-      "tempoMarking": "Allegretto",
-      "difficulty": 6,
-      "lhStrain": 3,
-      "rhStrain": 3,
-      "physicalLoad": "medium",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Jakob Dont, 24 Preparatory Exercises to Kreutzer & Rode, Op. 37 (New York: G. Schirmer, 1902, Plate 12153)",
-      "publicDomainNote": "Public Domain worldwide (published 1902; composer died 1888).",
-      "coachingCue": "Keep the right elbow level with each string plane during sweeping 16th-note arpeggios; prepare 5th position cleanly in Part 2.",
-      "bars": [
+        "d/6:1 b/5:1 g/5:1 d/5:1 b/4:1 g/3:1 b/3:1 d/4:1 g/4:1 b/4:1 d/5:1 g/5:1",
         "c/6:1 a/5:1 e/5:1 c/5:1 a/4:1 e/4:1 a/4:1 c/5:1 e/5:1 a/5:1 c/6:1 e/6:1",
         "d/6:1 b/5:1 g/5:1 d/5:1 b/4:1 g/4:1 b/4:1 d/5:1 g/5:1 b/5:1 d/6:1 f/6:1",
         "e/6:1 c/6:1 g/5:1 e/5:1 c/5:1 g/4:1 bb/4:1 c/5:1 e/5:1 g/5:1 bb/5:1 db/6:1",
         "c#/6:1 a/5:1 g/5:1 e/5:1 c#/5:1 a/4:1 d/6:1 a/5:1 f#/5:1 d/5:1 a/4:1 f#/4:1",
-        "g/4:1 b/4:1 d/5:1 f#/5:1 g/5:1 b/5:1 d/6:1 c/6:1 a/5:1 f#/5:1 d/5:1 a/4:1",
-        "g/4:1 b/4:1 d/5:1 f#/5:1 g/5:1 b/5:1 d/6:1 b/5:1 g#/5:1 e/5:1 b/4:1 g#/4:1",
-        "a/4:1 c/5:1 e/5:1 g#/5:1 a/5:1 c/6:1 b/5:1 g#/5:1 e/5:1 c/5:1 a/4:1 e/4:1",
-        "a/4:1 b/4:1 c/5:1 d/5:1 e/5:1 f/5:1 e/4:1 f#/4:1 g#/4:1 a/4:1 b/4:1 c/5:1",
-        "e/5:1 c/5:1 a/4:1 e/4:1 c/4:1 a/3:1 c/4:1 e/4:1 a/4:1 c/5:1 e/5:1 a/5:1",
-        "d#/5:1 b/4:1 a/4:1 f#/4:1 d#/4:1 b/3:1 e/4:1 g#/4:1 b/4:1 e/5:1 g#/5:1 b/5:1",
-        "a/5:1 g/5:1 e/5:1 c/5:1 a/4:1 g/5:1 f/5:1 d/5:1 b/4:1 g/4:1 e/4:1 f/5:1",
-        "e/5:1 c/5:1 a/4:1 e/4:1 c/4:1 a/4:1 g#/4:1 e/4:1 d/4:1 b/3:1 d/4:1 e/4:1"
-      ]
-    },
-    {
-      "id": "dont_37_3_p3",
-      "composer": "Jakob Dont",
-      "workTitle": "24 Preparatory Exercises, Op. 37 — No. 3 in A Minor",
-      "sectionLabel": "Part 3 (Bars 17–28)",
-      "barRange": "Bars 17–28",
-      "barCount": 12,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "arpeggios",
-      "keySignature": "Am",
-      "timeSignature": {
-        "beats": 6,
-        "beatValue": 8
-      },
-      "tempoBpm": 96,
-      "tempoMarking": "Allegretto",
-      "difficulty": 6,
-      "lhStrain": 3,
-      "rhStrain": 3,
-      "physicalLoad": "medium",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Jakob Dont, 24 Preparatory Exercises to Kreutzer & Rode, Op. 37 (New York: G. Schirmer, 1902, Plate 12153)",
-      "publicDomainNote": "Public Domain worldwide (published 1902; composer died 1888).",
-      "coachingCue": "Keep the right elbow level with each string plane during sweeping 16th-note arpeggios; prepare 5th position cleanly in Part 2.",
-      "bars": [
         "g/4:1 b/4:1 d/5:1 f#/5:1 g/5:1 b/5:1 d/6:1 c/6:1 a/5:1 f#/5:1 d/5:1 a/4:1",
         "g/4:1 b/4:1 d/5:1 f#/5:1 g/5:1 b/5:1 d/6:1 b/5:1 g#/5:1 e/5:1 b/4:1 g#/4:1",
         "a/4:1 c/5:1 e/5:1 g#/5:1 a/5:1 c/6:1 b/5:1 g#/5:1 e/5:1 c/5:1 a/4:1 e/4:1",
@@ -447,12 +317,47 @@
       ]
     },
     {
-      "id": "dont_37_4_p1",
+      "id": "dont_37_4",
       "composer": "Jakob Dont",
       "workTitle": "24 Preparatory Exercises, Op. 37 — No. 4 in F Major",
-      "sectionLabel": "Moderato · Part 1 (Bars 1–15)",
-      "barRange": "Bars 1–15",
-      "barCount": 15,
+      "sectionLabel": "Moderato (44 bars)",
+      "barRange": "Bars 1–44",
+      "barCount": 44,
+      "totalBars": 44,
+      "startBarNumber": 1,
+      "avgEventsPerBar": 5.9,
+      "cutPoints": [
+        0,
+        4,
+        8,
+        12,
+        15,
+        16,
+        20,
+        24,
+        28,
+        30,
+        32,
+        36,
+        40
+      ],
+      "legacySections": [
+        {
+          "id": "dont_37_4_p1",
+          "startBar": 0,
+          "barCount": 15
+        },
+        {
+          "id": "dont_37_4_p2",
+          "startBar": 15,
+          "barCount": 15
+        },
+        {
+          "id": "dont_37_4_p3",
+          "startBar": 30,
+          "barCount": 14
+        }
+      ],
       "targetStrings": [
         "G",
         "D",
@@ -490,39 +395,7 @@
         "a/3:1 c/4:1 f/4:1 a/4:1 c/5:1 a/4:1",
         "g/4:1 bb/4:1 e/5:1 g/5:1 e/5:1 bb/4:1",
         "a/4:1 c/5:1 f/5:1 a/5:1 f/5:1 c/5:1",
-        "b/4:1 d/5:1 g/5:1 f/5:1 d/5:1 b/4:1"
-      ]
-    },
-    {
-      "id": "dont_37_4_p2",
-      "composer": "Jakob Dont",
-      "workTitle": "24 Preparatory Exercises, Op. 37 — No. 4 in F Major",
-      "sectionLabel": "Moderato · Part 2 (Bars 16–30)",
-      "barRange": "Bars 16–30",
-      "barCount": 15,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "bowing",
-      "keySignature": "F",
-      "timeSignature": {
-        "beats": 3,
-        "beatValue": 8
-      },
-      "tempoBpm": 96,
-      "tempoMarking": "Moderato",
-      "difficulty": 6,
-      "lhStrain": 2,
-      "rhStrain": 4,
-      "physicalLoad": "medium",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Jakob Dont, 24 Preparatory Exercises to Kreutzer & Rode, Op. 37 (New York: G. Schirmer, 1902, Plate 12153)",
-      "publicDomainNote": "Public Domain worldwide (published 1902; composer died 1888).",
-      "coachingCue": "Use half bow for the slurred notes in moderate tempo and shorten the stroke as tempo increases; keep staccato notes crisp.",
-      "bars": [
+        "b/4:1 d/5:1 g/5:1 f/5:1 d/5:1 b/4:1",
         "c/5:1 g/4:1 e/4:1 c/4:1 e/4:1 g/4:1",
         "f#/4:1 a/4:1 d/5:1 c/5:1 a/4:1 f#/4:1",
         "g/4:1 b/4:1 d/5:1 g/4:1 b/4:1 d/5:1",
@@ -537,39 +410,7 @@
         "g/4:1 b/4:1 d/5:1 f/5:1 d/5:1 b/4:1",
         "c/5:1 g/4:1 e/4:1 c/4:1 g/4:1 e/4:1",
         "f#/4:1 a/4:1 c/5:1 eb/5:1 c/5:1 a/4:1",
-        "g/4:1 bb/4:1 d/5:1 g/5:1 d/5:1 bb/4:1"
-      ]
-    },
-    {
-      "id": "dont_37_4_p3",
-      "composer": "Jakob Dont",
-      "workTitle": "24 Preparatory Exercises, Op. 37 — No. 4 in F Major",
-      "sectionLabel": "Moderato · Part 3 (Bars 31–44)",
-      "barRange": "Bars 31–44",
-      "barCount": 14,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "bowing",
-      "keySignature": "F",
-      "timeSignature": {
-        "beats": 3,
-        "beatValue": 8
-      },
-      "tempoBpm": 96,
-      "tempoMarking": "Moderato",
-      "difficulty": 6,
-      "lhStrain": 2,
-      "rhStrain": 4,
-      "physicalLoad": "medium",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Jakob Dont, 24 Preparatory Exercises to Kreutzer & Rode, Op. 37 (New York: G. Schirmer, 1902, Plate 12153)",
-      "publicDomainNote": "Public Domain worldwide (published 1902; composer died 1888).",
-      "coachingCue": "Use half bow for the slurred notes in moderate tempo and shorten the stroke as tempo increases; keep staccato notes crisp.",
-      "bars": [
+        "g/4:1 bb/4:1 d/5:1 g/5:1 d/5:1 bb/4:1",
         "e/4:1 g/4:1 bb/4:1 d/5:1 c/5:1 bb/4:1",
         "a/4:1 c/5:1 f/5:1 a/5:1 f/5:1 c/5:1",
         "d/4:1 f/4:1 bb/4:1 d/5:1 f/5:1 bb/5:1",
@@ -587,12 +428,43 @@
       ]
     },
     {
-      "id": "dont_37_5_p1",
+      "id": "dont_37_5",
       "composer": "Jakob Dont",
       "workTitle": "24 Preparatory Exercises, Op. 37 — No. 5 in B Minor",
-      "sectionLabel": "Part 1 (Bars 1–11)",
-      "barRange": "Bars 1–11",
-      "barCount": 11,
+      "sectionLabel": "Complete Study (29 bars)",
+      "barRange": "Bars 1–29",
+      "barCount": 29,
+      "totalBars": 29,
+      "startBarNumber": 1,
+      "avgEventsPerBar": 15.8,
+      "cutPoints": [
+        0,
+        4,
+        8,
+        11,
+        12,
+        16,
+        18,
+        20,
+        24
+      ],
+      "legacySections": [
+        {
+          "id": "dont_37_5_p1",
+          "startBar": 0,
+          "barCount": 11
+        },
+        {
+          "id": "dont_37_5_p2",
+          "startBar": 11,
+          "barCount": 11
+        },
+        {
+          "id": "dont_37_5_p3",
+          "startBar": 18,
+          "barCount": 11
+        }
+      ],
       "targetStrings": [
         "G",
         "D",
@@ -626,39 +498,7 @@
         "f#/4:1 a/4:1 d/5:1 f#/5:1 a/5:1 f#/5:1 d/5:1 a/4:1 f#/4:1 d/4:1 a/4:1 d/5:1 f#/5:1 e/5:1 d/5:1 c#/5:1",
         "d/5:1 c#/5:1 d/5:1 e/5:1 f#/5:1 e/5:1 d/5:1 c#/5:1 b/4:1 a#/4:1 b/4:1 c#/5:1 d/5:1 c#/5:1 b/4:1 a/4:1",
         "g#/4:1 a/4:1 b/4:1 a/4:1 g#/4:1 f#/4:1 e/4:1 d#/4:1 e/4:1 f#/4:1 g#/4:1 a/4:1 b/4:1 c#/5:1 d/5:1 b/4:1",
-        "c#/5:1 b/4:1 a/4:1 g#/4:1 a/4:1 b/4:1 c#/5:1 d/5:1 e/5:1 d/5:1 c#/5:1 b/4:1 a/4:1 g#/4:1 f#/4:1 e/4:1"
-      ]
-    },
-    {
-      "id": "dont_37_5_p2",
-      "composer": "Jakob Dont",
-      "workTitle": "24 Preparatory Exercises, Op. 37 — No. 5 in B Minor",
-      "sectionLabel": "Part 2 (Bars 12–22)",
-      "barRange": "Bars 12–22",
-      "barCount": 11,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "agility",
-      "keySignature": "Bm",
-      "timeSignature": {
-        "beats": 4,
-        "beatValue": 4
-      },
-      "tempoBpm": 108,
-      "tempoMarking": "Allegro moderato",
-      "difficulty": 7,
-      "lhStrain": 4,
-      "rhStrain": 3,
-      "physicalLoad": "high",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Jakob Dont, 24 Preparatory Exercises to Kreutzer & Rode, Op. 37 (New York: G. Schirmer, 1902, Plate 12153)",
-      "publicDomainNote": "Public Domain worldwide (published 1902; composer died 1888).",
-      "coachingCue": "Keep half-steps tight and crisp on chromatic neighbor tones in B Minor; sustain long legato slurs with smooth bow speed.",
-      "bars": [
+        "c#/5:1 b/4:1 a/4:1 g#/4:1 a/4:1 b/4:1 c#/5:1 d/5:1 e/5:1 d/5:1 c#/5:1 b/4:1 a/4:1 g#/4:1 f#/4:1 e/4:1",
         "d/4:1 f#/4:1 a/4:1 d/5:1 f#/5:1 d/5:1 a/4:1 f#/4:1 g#/4:1 b/4:1 d/5:1 f#/5:1 e/5:1 d/5:1 c#/5:1 b/4:1",
         "c#/5:1 d/5:1 e/5:1 f#/5:1 g#/5:1 f#/5:1 e/5:1 d/5:1 c#/5:1 b/4:1 a/4:1 g#/4:1 f#/4:1 e/4:1 d/4:1 c#/4:1",
         "b/3:1 c#/4:1 d/4:1 e/4:1 f#/4:1 g/4:1 a/4:1 b/4:1 a#/4:1 b/4:1 c#/5:1 b/4:1 a#/4:1 g#/4:1 f#/4:1 e/4:1",
@@ -666,42 +506,6 @@
         "b/3:1 d/4:1 f#/4:1 b/4:1 d/5:1 f#/5:1 b/5:1 f#/5:1 d/5:1 b/4:1 f#/4:1 d/4:1 f#/4:1 b/4:1 d/5:1 f#/5:1",
         "e/5:1 d#/5:1 e/5:1 f#/5:1 g/5:1 f#/5:1 e/5:1 d/5:1 c#/5:1 b/4:1 a#/4:1 b/4:1 c#/5:1 d/5:1 e/5:1 c#/5:1",
         "d/5:1 c#/5:1 d/5:1 e/5:1 f#/5:1 e/5:1 d/5:1 c#/5:1 b/4:1 a/4:1 g/4:1 f#/4:1 e/4:1 d/4:1 c#/4:1 b/3:1",
-        "a#/3:1 b/3:1 c#/4:1 d/4:1 e/4:1 f#/4:1 g/4:1 a#/4:1 b/4:1 c#/5:1 d/5:1 e/5:1 f#/5:1 e/5:1 d/5:1 c#/5:1",
-        "d/5:1 c#/5:1 b/4:1 a#/4:1 b/4:1 c#/5:1 d/5:1 e/5:1 f#/5:1 g/5:1 a/5:1 g/5:1 f#/5:1 e/5:1 d/5:1 c#/5:1",
-        "b/4:1 c#/5:1 d/5:1 e/5:1 f#/5:1 g#/5:1 a#/5:1 b/5:1 a#/5:1 g#/5:1 f#/5:1 e/5:1 d/5:1 c#/5:1 b/4:1 a#/4:1",
-        "b/4:1 a#/4:1 b/4:1 c#/5:1 d/5:1 c#/5:1 b/4:1 a#/4:1 b/4:1 c#/5:1 d/5:1 e/5:1 f#/5:1 g/5:1 a/5:1 f#/5:1"
-      ]
-    },
-    {
-      "id": "dont_37_5_p3",
-      "composer": "Jakob Dont",
-      "workTitle": "24 Preparatory Exercises, Op. 37 — No. 5 in B Minor",
-      "sectionLabel": "Part 3 (Bars 19–29)",
-      "barRange": "Bars 19–29",
-      "barCount": 11,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "agility",
-      "keySignature": "Bm",
-      "timeSignature": {
-        "beats": 4,
-        "beatValue": 4
-      },
-      "tempoBpm": 108,
-      "tempoMarking": "Allegro moderato",
-      "difficulty": 7,
-      "lhStrain": 4,
-      "rhStrain": 3,
-      "physicalLoad": "high",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Jakob Dont, 24 Preparatory Exercises to Kreutzer & Rode, Op. 37 (New York: G. Schirmer, 1902, Plate 12153)",
-      "publicDomainNote": "Public Domain worldwide (published 1902; composer died 1888).",
-      "coachingCue": "Keep half-steps tight and crisp on chromatic neighbor tones in B Minor; sustain long legato slurs with smooth bow speed.",
-      "bars": [
         "a#/3:1 b/3:1 c#/4:1 d/4:1 e/4:1 f#/4:1 g/4:1 a#/4:1 b/4:1 c#/5:1 d/5:1 e/5:1 f#/5:1 e/5:1 d/5:1 c#/5:1",
         "d/5:1 c#/5:1 b/4:1 a#/4:1 b/4:1 c#/5:1 d/5:1 e/5:1 f#/5:1 g/5:1 a/5:1 g/5:1 f#/5:1 e/5:1 d/5:1 c#/5:1",
         "b/4:1 c#/5:1 d/5:1 e/5:1 f#/5:1 g#/5:1 a#/5:1 b/5:1 a#/5:1 g#/5:1 f#/5:1 e/5:1 d/5:1 c#/5:1 b/4:1 a#/4:1",
@@ -716,13 +520,65 @@
       ]
     },
     {
-      "id": "dont_37_6_p1",
+      "id": "dont_37_6",
       "composer": "Jakob Dont",
       "workTitle": "24 Preparatory Exercises, Op. 37 — No. 6 in D Major",
-      "sectionLabel": "Allegro · Part 1 (Bars 1–14)",
-      "barRange": "Bars 1–14",
-      "barCount": 14,
+      "sectionLabel": "Allegro (66 bars)",
+      "barRange": "Bars 1–66",
+      "barCount": 66,
+      "totalBars": 66,
+      "startBarNumber": 1,
+      "avgEventsPerBar": 3.9,
+      "cutPoints": [
+        0,
+        4,
+        8,
+        12,
+        14,
+        16,
+        20,
+        24,
+        27,
+        28,
+        32,
+        36,
+        40,
+        44,
+        48,
+        52,
+        53,
+        56,
+        60
+      ],
+      "legacySections": [
+        {
+          "id": "dont_37_6_p1",
+          "startBar": 0,
+          "barCount": 14
+        },
+        {
+          "id": "dont_37_6_p2",
+          "startBar": 14,
+          "barCount": 13
+        },
+        {
+          "id": "dont_37_6_p3",
+          "startBar": 27,
+          "barCount": 13
+        },
+        {
+          "id": "dont_37_6_p4",
+          "startBar": 40,
+          "barCount": 13
+        },
+        {
+          "id": "dont_37_6_p5",
+          "startBar": 53,
+          "barCount": 13
+        }
+      ],
       "targetStrings": [
+        "G",
         "D",
         "A",
         "E"
@@ -757,39 +613,7 @@
         "c#/5:1 e/5:1 a/5:1 e/5:1",
         "d/5:1 a/4:1 f#/4:1 d/4:1",
         "g/4:1 b/4:1 d/5:1 b/4:1",
-        "f#/4:1 a/4:1 d/5:1 a/4:1"
-      ]
-    },
-    {
-      "id": "dont_37_6_p2",
-      "composer": "Jakob Dont",
-      "workTitle": "24 Preparatory Exercises, Op. 37 — No. 6 in D Major",
-      "sectionLabel": "Allegro · Part 2 (Bars 15–27)",
-      "barRange": "Bars 15–27",
-      "barCount": 13,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "bowing",
-      "keySignature": "D",
-      "timeSignature": {
-        "beats": 2,
-        "beatValue": 8
-      },
-      "tempoBpm": 108,
-      "tempoMarking": "Allegro",
-      "difficulty": 6,
-      "lhStrain": 3,
-      "rhStrain": 4,
-      "physicalLoad": "medium",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Jakob Dont, 24 Preparatory Exercises to Kreutzer & Rode, Op. 37 (New York: G. Schirmer, 1902, Plate 12153)",
-      "publicDomainNote": "Public Domain worldwide (published 1902; composer died 1888).",
-      "coachingCue": "Use crisp half-bow slurs and light spiccato/staccato strokes in D Major (2/8); keep string crossings compact.",
-      "bars": [
+        "f#/4:1 a/4:1 d/5:1 a/4:1",
         "e/4:1 g#/4:1 b/4:1 e/5:1",
         "a/4:1 c#/5:1 e/5:1 a/5:1",
         "g#/5:1 e/5:1 b/4:1 g#/4:1",
@@ -802,39 +626,7 @@
         "e/5:1 c#/5:1 a/4:1 e/4:1",
         "f#/4:1 a/4:1 d/5:1 f#/5:1",
         "g#/4:1 b/4:1 e/5:1 g#/5:1",
-        "a/4:1 c#/5:1 e/5:1 a/5:1"
-      ]
-    },
-    {
-      "id": "dont_37_6_p3",
-      "composer": "Jakob Dont",
-      "workTitle": "24 Preparatory Exercises, Op. 37 — No. 6 in D Major",
-      "sectionLabel": "Allegro · Part 3 (Bars 28–40)",
-      "barRange": "Bars 28–40",
-      "barCount": 13,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "bowing",
-      "keySignature": "D",
-      "timeSignature": {
-        "beats": 2,
-        "beatValue": 8
-      },
-      "tempoBpm": 108,
-      "tempoMarking": "Allegro",
-      "difficulty": 6,
-      "lhStrain": 3,
-      "rhStrain": 4,
-      "physicalLoad": "medium",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Jakob Dont, 24 Preparatory Exercises to Kreutzer & Rode, Op. 37 (New York: G. Schirmer, 1902, Plate 12153)",
-      "publicDomainNote": "Public Domain worldwide (published 1902; composer died 1888).",
-      "coachingCue": "Use crisp half-bow slurs and light spiccato/staccato strokes in D Major (2/8); keep string crossings compact.",
-      "bars": [
+        "a/4:1 c#/5:1 e/5:1 a/5:1",
         "b/4:1 d/5:1 g#/5:1 b/5:1",
         "a/5:1 e/5:1 c#/5:1 a/4:1",
         "g#/5:1 e/5:1 b/4:1 g#/4:1",
@@ -847,38 +639,7 @@
         "a/3:1 c#/4:1 e/4:1 a/4:1",
         "b/3:1 d/4:1 g/4:1 b/4:1",
         "c#/4:1 e/4:1 a/4:1 c#/5:1",
-        "d/4:1 f#/4:1 a/4:1 d/5:1"
-      ]
-    },
-    {
-      "id": "dont_37_6_p4",
-      "composer": "Jakob Dont",
-      "workTitle": "24 Preparatory Exercises, Op. 37 — No. 6 in D Major",
-      "sectionLabel": "Allegro · Part 4 (Bars 41–53)",
-      "barRange": "Bars 41–53",
-      "barCount": 13,
-      "targetStrings": [
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "bowing",
-      "keySignature": "D",
-      "timeSignature": {
-        "beats": 2,
-        "beatValue": 8
-      },
-      "tempoBpm": 108,
-      "tempoMarking": "Allegro",
-      "difficulty": 6,
-      "lhStrain": 3,
-      "rhStrain": 4,
-      "physicalLoad": "medium",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Jakob Dont, 24 Preparatory Exercises to Kreutzer & Rode, Op. 37 (New York: G. Schirmer, 1902, Plate 12153)",
-      "publicDomainNote": "Public Domain worldwide (published 1902; composer died 1888).",
-      "coachingCue": "Use crisp half-bow slurs and light spiccato/staccato strokes in D Major (2/8); keep string crossings compact.",
-      "bars": [
+        "d/4:1 f#/4:1 a/4:1 d/5:1",
         "e/4:1 g/4:1 c#/5:1 e/5:1",
         "f#/4:1 a/4:1 d/5:1 f#/5:1",
         "g/4:1 b/4:1 e/5:1 g/5:1",
@@ -891,38 +652,7 @@
         "g/5:1 e/5:1 b/4:1 g/4:1",
         "a/5:1 f#/5:1 d/5:1 a/4:1",
         "b/5:1 g/5:1 d/5:1 b/4:1",
-        "a/5:1 e/5:1 c#/5:1 a/4:1"
-      ]
-    },
-    {
-      "id": "dont_37_6_p5",
-      "composer": "Jakob Dont",
-      "workTitle": "24 Preparatory Exercises, Op. 37 — No. 6 in D Major",
-      "sectionLabel": "Allegro · Part 5 (Bars 54–66)",
-      "barRange": "Bars 54–66",
-      "barCount": 13,
-      "targetStrings": [
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "bowing",
-      "keySignature": "D",
-      "timeSignature": {
-        "beats": 2,
-        "beatValue": 8
-      },
-      "tempoBpm": 108,
-      "tempoMarking": "Allegro",
-      "difficulty": 6,
-      "lhStrain": 3,
-      "rhStrain": 4,
-      "physicalLoad": "medium",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Jakob Dont, 24 Preparatory Exercises to Kreutzer & Rode, Op. 37 (New York: G. Schirmer, 1902, Plate 12153)",
-      "publicDomainNote": "Public Domain worldwide (published 1902; composer died 1888).",
-      "coachingCue": "Use crisp half-bow slurs and light spiccato/staccato strokes in D Major (2/8); keep string crossings compact.",
-      "bars": [
+        "a/5:1 e/5:1 c#/5:1 a/4:1",
         "f#/5:1 d/5:1 a/4:1 f#/4:1",
         "g/4:1 b/4:1 e/5:1 g/5:1",
         "a/4:1 c#/5:1 g/5:1 a/5:1",
@@ -939,12 +669,55 @@
       ]
     },
     {
-      "id": "dont_37_7_p1",
+      "id": "dont_37_7",
       "composer": "Jakob Dont",
       "workTitle": "24 Preparatory Exercises, Op. 37 — No. 7 in A Minor",
-      "sectionLabel": "Vivace · Part 1 (Bars 1–14)",
-      "barRange": "Bars 1–14",
-      "barCount": 14,
+      "sectionLabel": "Vivace (56 bars)",
+      "barRange": "Bars 1–56",
+      "barCount": 56,
+      "totalBars": 56,
+      "startBarNumber": 1,
+      "avgEventsPerBar": 7.9,
+      "cutPoints": [
+        0,
+        4,
+        8,
+        12,
+        14,
+        16,
+        20,
+        24,
+        28,
+        32,
+        36,
+        40,
+        42,
+        44,
+        48,
+        52
+      ],
+      "legacySections": [
+        {
+          "id": "dont_37_7_p1",
+          "startBar": 0,
+          "barCount": 14
+        },
+        {
+          "id": "dont_37_7_p2",
+          "startBar": 14,
+          "barCount": 14
+        },
+        {
+          "id": "dont_37_7_p3",
+          "startBar": 28,
+          "barCount": 14
+        },
+        {
+          "id": "dont_37_7_p4",
+          "startBar": 42,
+          "barCount": 14
+        }
+      ],
       "targetStrings": [
         "G",
         "D",
@@ -981,39 +754,7 @@
         "b/4:1 d/5:1 f/5:1 d/5:1 e/5:1 d/5:1 c/5:1 b/4:1",
         "c/5:1 a/4:1 e/4:1 c/4:1 a/4:1 c/5:1 e/5:1 c/5:1",
         "b/4:1 d/5:1 f/5:1 d/5:1 e/5:1 d/5:1 c/5:1 b/4:1",
-        "c/5:1 e/5:1 g/5:1 e/5:1 c/5:1 g/4:1 e/4:1 c/4:1"
-      ]
-    },
-    {
-      "id": "dont_37_7_p2",
-      "composer": "Jakob Dont",
-      "workTitle": "24 Preparatory Exercises, Op. 37 — No. 7 in A Minor",
-      "sectionLabel": "Vivace · Part 2 (Bars 15–28)",
-      "barRange": "Bars 15–28",
-      "barCount": 14,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "bowing",
-      "keySignature": "Am",
-      "timeSignature": {
-        "beats": 2,
-        "beatValue": 4
-      },
-      "tempoBpm": 132,
-      "tempoMarking": "Vivace",
-      "difficulty": 7,
-      "lhStrain": 3,
-      "rhStrain": 4,
-      "physicalLoad": "high",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Jakob Dont, 24 Preparatory Exercises to Kreutzer & Rode, Op. 37 (New York: G. Schirmer, 1902, Plate 12153)",
-      "publicDomainNote": "Public Domain worldwide (published 1902; composer died 1888).",
-      "coachingCue": "Drive the Vivace 2/4 pulse with buoyant two-slurred, two-detached 16ths in A Minor; stay near the middle of the bow.",
-      "bars": [
+        "c/5:1 e/5:1 g/5:1 e/5:1 c/5:1 g/4:1 e/4:1 c/4:1",
         "d/4:1 f/4:1 a/4:1 d/5:1 f/5:1 d/5:1 a/4:1 f/4:1",
         "g/4:1 b/4:1 d/5:1 g/5:1 f/5:1 d/5:1 b/4:1 g/4:1",
         "c/5:1 e/5:1 g/5:1 e/5:1 c/5:1 g/4:1 e/4:1 c/4:1",
@@ -1027,39 +768,7 @@
         "f/4:1 a/4:1 d/5:1 a/4:1 g#/4:1 b/4:1 e/5:1 b/4:1",
         "a/4:1 c/5:1 e/5:1 c/5:1 d/5:1 b/4:1 g#/4:1 e/4:1",
         "c/5:1 a/4:1 e/4:1 c/4:1 d/5:1 b/4:1 g#/4:1 e/4:1",
-        "c/5:1 a/4:1 e/4:1 c/4:1 b/3:1 d/4:1 g#/4:1 d/4:1"
-      ]
-    },
-    {
-      "id": "dont_37_7_p3",
-      "composer": "Jakob Dont",
-      "workTitle": "24 Preparatory Exercises, Op. 37 — No. 7 in A Minor",
-      "sectionLabel": "Vivace · Part 3 (Bars 29–42)",
-      "barRange": "Bars 29–42",
-      "barCount": 14,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "bowing",
-      "keySignature": "Am",
-      "timeSignature": {
-        "beats": 2,
-        "beatValue": 4
-      },
-      "tempoBpm": 132,
-      "tempoMarking": "Vivace",
-      "difficulty": 7,
-      "lhStrain": 3,
-      "rhStrain": 4,
-      "physicalLoad": "high",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Jakob Dont, 24 Preparatory Exercises to Kreutzer & Rode, Op. 37 (New York: G. Schirmer, 1902, Plate 12153)",
-      "publicDomainNote": "Public Domain worldwide (published 1902; composer died 1888).",
-      "coachingCue": "Drive the Vivace 2/4 pulse with buoyant two-slurred, two-detached 16ths in A Minor; stay near the middle of the bow.",
-      "bars": [
+        "c/5:1 a/4:1 e/4:1 c/4:1 b/3:1 d/4:1 g#/4:1 d/4:1",
         "c/4:1 e/4:1 a/4:1 e/4:1 d/4:1 f/4:1 b/4:1 f/4:1",
         "e/4:1 g#/4:1 b/4:1 g#/4:1 a/4:1 c/5:1 e/5:1 c/5:1",
         "d/5:1 b/4:1 g#/4:1 e/4:1 c/5:1 a/4:1 e/4:1 c/4:1",
@@ -1073,39 +782,7 @@
         "a/4:1 c/5:1 e/5:1 a/5:1 e/5:1 c/5:1 a/4:1 e/4:1",
         "g#/4:1 b/4:1 e/5:1 g#/5:1 e/5:1 b/4:1 g#/4:1 e/4:1",
         "a/4:1 c/5:1 e/5:1 a/5:1 g#/5:1 e/5:1 b/4:1 g#/4:1",
-        "a/5:1 e/5:1 c/5:1 a/4:1 g/5:1 e/5:1 c/5:1 g/4:1"
-      ]
-    },
-    {
-      "id": "dont_37_7_p4",
-      "composer": "Jakob Dont",
-      "workTitle": "24 Preparatory Exercises, Op. 37 — No. 7 in A Minor",
-      "sectionLabel": "Vivace · Part 4 (Bars 43–56)",
-      "barRange": "Bars 43–56",
-      "barCount": 14,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "bowing",
-      "keySignature": "Am",
-      "timeSignature": {
-        "beats": 2,
-        "beatValue": 4
-      },
-      "tempoBpm": 132,
-      "tempoMarking": "Vivace",
-      "difficulty": 7,
-      "lhStrain": 3,
-      "rhStrain": 4,
-      "physicalLoad": "high",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Jakob Dont, 24 Preparatory Exercises to Kreutzer & Rode, Op. 37 (New York: G. Schirmer, 1902, Plate 12153)",
-      "publicDomainNote": "Public Domain worldwide (published 1902; composer died 1888).",
-      "coachingCue": "Drive the Vivace 2/4 pulse with buoyant two-slurred, two-detached 16ths in A Minor; stay near the middle of the bow.",
-      "bars": [
+        "a/5:1 e/5:1 c/5:1 a/4:1 g/5:1 e/5:1 c/5:1 g/4:1",
         "f/5:1 d/5:1 bb/4:1 f/4:1 e/5:1 c/5:1 g/4:1 e/4:1",
         "d/5:1 bb/4:1 f/4:1 d/4:1 c/5:1 a/4:1 f/4:1 c/4:1",
         "bb/4:1 g/4:1 e/4:1 bb/3:1 a/4:1 f/4:1 c/4:1 a/3:1",
@@ -1123,12 +800,51 @@
       ]
     },
     {
-      "id": "dont_37_8_p1",
+      "id": "dont_37_8",
       "composer": "Jakob Dont",
       "workTitle": "24 Preparatory Exercises, Op. 37 — No. 8 in A Major",
-      "sectionLabel": "Part 1 (Bars 1–12)",
-      "barRange": "Bars 1–12",
-      "barCount": 12,
+      "sectionLabel": "Complete Study (45 bars)",
+      "barRange": "Bars 1–45",
+      "barCount": 45,
+      "totalBars": 45,
+      "startBarNumber": 1,
+      "avgEventsPerBar": 11.6,
+      "cutPoints": [
+        0,
+        4,
+        8,
+        12,
+        16,
+        20,
+        24,
+        28,
+        32,
+        33,
+        36,
+        40
+      ],
+      "legacySections": [
+        {
+          "id": "dont_37_8_p1",
+          "startBar": 0,
+          "barCount": 12
+        },
+        {
+          "id": "dont_37_8_p2",
+          "startBar": 12,
+          "barCount": 12
+        },
+        {
+          "id": "dont_37_8_p3",
+          "startBar": 24,
+          "barCount": 12
+        },
+        {
+          "id": "dont_37_8_p4",
+          "startBar": 33,
+          "barCount": 12
+        }
+      ],
       "targetStrings": [
         "G",
         "D",
@@ -1163,39 +879,7 @@
         "f#/4:1 g#/4:1 a/4:1 a#/4:1 b/4:1 c#/5:1 d/5:1 c#/5:1 b/4:1 a#/4:1 b/4:1 c#/5:1",
         "d/5:1 d#/5:1 e/5:1 f/5:1 f#/5:1 g#/5:1 a/5:1 g#/5:1 f#/5:1 e/5:1 d#/5:1 e/5:1",
         "c#/5:1 d/5:1 d#/5:1 e/5:1 f/5:1 f#/5:1 g/5:1 f#/5:1 e/5:1 d#/5:1 d/5:1 c#/5:1",
-        "b/4:1 c/5:1 c#/5:1 d/5:1 d#/5:1 e/5:1 f#/5:1 g/5:1 g#/5:1 a/5:1 g#/5:1 f#/5:1"
-      ]
-    },
-    {
-      "id": "dont_37_8_p2",
-      "composer": "Jakob Dont",
-      "workTitle": "24 Preparatory Exercises, Op. 37 — No. 8 in A Major",
-      "sectionLabel": "Part 2 (Bars 13–24)",
-      "barRange": "Bars 13–24",
-      "barCount": 12,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "shifting",
-      "keySignature": "A",
-      "timeSignature": {
-        "beats": 6,
-        "beatValue": 8
-      },
-      "tempoBpm": 68,
-      "tempoMarking": "Andante con moto",
-      "difficulty": 7,
-      "lhStrain": 4,
-      "rhStrain": 3,
-      "physicalLoad": "medium",
-      "supportsBowingVariants": false,
-      "sourceAttribution": "Jakob Dont, 24 Preparatory Exercises to Kreutzer & Rode, Op. 37 (New York: G. Schirmer, 1902, Plate 12153)",
-      "publicDomainNote": "Public Domain worldwide (published 1902; composer died 1888).",
-      "coachingCue": "Play ben legato with seamless chromatic half-steps and smooth position shifts in A Major (6/8); sustain warm tone across full-bar slurs.",
-      "bars": [
+        "b/4:1 c/5:1 c#/5:1 d/5:1 d#/5:1 e/5:1 f#/5:1 g/5:1 g#/5:1 a/5:1 g#/5:1 f#/5:1",
         "e/5:1 f/5:1 f#/5:1 g/5:1 g#/5:1 a/5:1 g#/5:1 g/5:1 f#/5:1 f/5:1 e/5:1 d#/5:1",
         "e/5:1 d#/5:1 d/5:1 c#/5:1 c/5:1 b/4:1 a#/4:1 b/4:1 c#/5:1 b/4:1 a/4:1 g#/4:1",
         "a/4:1 a#/4:1 b/4:1 c/5:1 c#/5:1 d/5:1 c#/5:1 c/5:1 b/4:1 a#/4:1 a/4:1 g#/4:1",
@@ -1207,39 +891,7 @@
         "e/5:1 d#/5:1 d/5:1 c#/5:1 c/5:1 b/4:1 a#/4:1 b/4:1 c#/5:1 b/4:1 a#/4:1 a/4:1",
         "g#/4:1 g/4:1 f#/4:1 f/4:1 e/4:1 d#/4:1 e/4:1 f#/4:1 g#/4:1 a/4:1 b/4:1 c#/5:1",
         "a/5:1 g#/5:1 g/5:1 f#/5:1 f/5:1 e/5:1 d#/5:1 d/5:1 c#/5:1 c/5:1 b/4:1 a#/4:1",
-        "b/4:1 a#/4:1 a/4:1 g#/4:1 g/4:1 f#/4:1 f/4:1 e/4:1 d#/4:1 d/4:1 c#/4:1 c/4:1"
-      ]
-    },
-    {
-      "id": "dont_37_8_p3",
-      "composer": "Jakob Dont",
-      "workTitle": "24 Preparatory Exercises, Op. 37 — No. 8 in A Major",
-      "sectionLabel": "Part 3 (Bars 25–36)",
-      "barRange": "Bars 25–36",
-      "barCount": 12,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "shifting",
-      "keySignature": "A",
-      "timeSignature": {
-        "beats": 6,
-        "beatValue": 8
-      },
-      "tempoBpm": 68,
-      "tempoMarking": "Andante con moto",
-      "difficulty": 7,
-      "lhStrain": 4,
-      "rhStrain": 3,
-      "physicalLoad": "medium",
-      "supportsBowingVariants": false,
-      "sourceAttribution": "Jakob Dont, 24 Preparatory Exercises to Kreutzer & Rode, Op. 37 (New York: G. Schirmer, 1902, Plate 12153)",
-      "publicDomainNote": "Public Domain worldwide (published 1902; composer died 1888).",
-      "coachingCue": "Play ben legato with seamless chromatic half-steps and smooth position shifts in A Major (6/8); sustain warm tone across full-bar slurs.",
-      "bars": [
+        "b/4:1 a#/4:1 a/4:1 g#/4:1 g/4:1 f#/4:1 f/4:1 e/4:1 d#/4:1 d/4:1 c#/4:1 c/4:1",
         "b/3:1 c/4:1 c#/4:1 d/4:1 d#/4:1 e/4:1 f/4:1 f#/4:1 g/4:1 g#/4:1 a/4:1 a#/4:1",
         "b/4:1 c/5:1 c#/5:1 d/5:1 d#/5:1 e/5:1 f/5:1 f#/5:1 g/5:1 g#/5:1 a/5:1 b/5:1",
         "c#/6:1 b/5:1 a#/5:1 a/5:1 g#/5:1 g/5:1 f#/5:1 g#/5:1 a/5:1 b/5:1 c#/6:1 d/6:1",
@@ -1249,41 +901,6 @@
         "d/4:4 e/4:2 f#/4:1 g#/4:1 a/4:1 b/4:1 c#/5:1 d/5:1",
         "f#/5:1 e/5:1 d#/5:1 d/5:1 c#/5:1 b/4:1 a/4:1 b/4:1 c#/5:1 b/4:1 a/4:1 g#/4:1",
         "g/4:4 g#/4:2 a/4:1 b/4:1 c#/5:1 d/5:1 e/5:1 f#/5:1",
-        "e/5:1 d#/5:1 d/5:1 c#/5:1 c/5:1 b/4:1 a#/4:1 b/4:1 a/4:1 g#/4:1 f#/4:1 e/4:1",
-        "f#/5:1 e/5:1 d#/5:1 d/5:1 c#/5:1 b/4:1 a/4:1 g#/4:1 f#/4:1 e/4:1 d/4:1 c#/4:1",
-        "e/5:1 d#/5:1 d/5:1 c#/5:1 c/5:1 b/4:1 a/5:1 g#/5:1 f#/5:1 e/5:1 d/5:1 c#/5:1"
-      ]
-    },
-    {
-      "id": "dont_37_8_p4",
-      "composer": "Jakob Dont",
-      "workTitle": "24 Preparatory Exercises, Op. 37 — No. 8 in A Major",
-      "sectionLabel": "Part 4 (Bars 34–45)",
-      "barRange": "Bars 34–45",
-      "barCount": 12,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "shifting",
-      "keySignature": "A",
-      "timeSignature": {
-        "beats": 6,
-        "beatValue": 8
-      },
-      "tempoBpm": 68,
-      "tempoMarking": "Andante con moto",
-      "difficulty": 7,
-      "lhStrain": 4,
-      "rhStrain": 3,
-      "physicalLoad": "medium",
-      "supportsBowingVariants": false,
-      "sourceAttribution": "Jakob Dont, 24 Preparatory Exercises to Kreutzer & Rode, Op. 37 (New York: G. Schirmer, 1902, Plate 12153)",
-      "publicDomainNote": "Public Domain worldwide (published 1902; composer died 1888).",
-      "coachingCue": "Play ben legato with seamless chromatic half-steps and smooth position shifts in A Major (6/8); sustain warm tone across full-bar slurs.",
-      "bars": [
         "e/5:1 d#/5:1 d/5:1 c#/5:1 c/5:1 b/4:1 a#/4:1 b/4:1 a/4:1 g#/4:1 f#/4:1 e/4:1",
         "f#/5:1 e/5:1 d#/5:1 d/5:1 c#/5:1 b/4:1 a/4:1 g#/4:1 f#/4:1 e/4:1 d/4:1 c#/4:1",
         "e/5:1 d#/5:1 d/5:1 c#/5:1 c/5:1 b/4:1 a/5:1 g#/5:1 f#/5:1 e/5:1 d/5:1 c#/5:1",
@@ -1299,12 +916,47 @@
       ]
     },
     {
-      "id": "dont_37_9_p1",
+      "id": "dont_37_9",
       "composer": "Jakob Dont",
       "workTitle": "24 Preparatory Exercises, Op. 37 — No. 9 in D Major",
-      "sectionLabel": "Allegretto vivace. Scherzoso · Part 1 (Bars 1–15)",
-      "barRange": "Bars 1–15",
-      "barCount": 15,
+      "sectionLabel": "Allegretto vivace. Scherzoso (45 bars)",
+      "barRange": "Bars 1–45",
+      "barCount": 45,
+      "totalBars": 45,
+      "startBarNumber": 1,
+      "avgEventsPerBar": 5.9,
+      "cutPoints": [
+        0,
+        4,
+        8,
+        12,
+        15,
+        16,
+        20,
+        24,
+        28,
+        30,
+        32,
+        36,
+        40
+      ],
+      "legacySections": [
+        {
+          "id": "dont_37_9_p1",
+          "startBar": 0,
+          "barCount": 15
+        },
+        {
+          "id": "dont_37_9_p2",
+          "startBar": 15,
+          "barCount": 15
+        },
+        {
+          "id": "dont_37_9_p3",
+          "startBar": 30,
+          "barCount": 15
+        }
+      ],
       "targetStrings": [
         "G",
         "D",
@@ -1342,39 +994,7 @@
         "b/4:1 c#/5:1 d/5:1 f#/5:1 a/5:1 R:1",
         "g#/5:1 f#/5:1 e/5:1 d/5:1 b/4:1 R:1",
         "c#/4:1 e/4:1 a/4:1 c#/5:1 e/5:1 R:1",
-        "a/4:1 c#/5:1 e/5:1 a/5:1 c#/6:1 R:1"
-      ]
-    },
-    {
-      "id": "dont_37_9_p2",
-      "composer": "Jakob Dont",
-      "workTitle": "24 Preparatory Exercises, Op. 37 — No. 9 in D Major",
-      "sectionLabel": "Allegretto vivace. Scherzoso · Part 2 (Bars 16–30)",
-      "barRange": "Bars 16–30",
-      "barCount": 15,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "bowing",
-      "keySignature": "D",
-      "timeSignature": {
-        "beats": 3,
-        "beatValue": 8
-      },
-      "tempoBpm": 112,
-      "tempoMarking": "Allegretto vivace. Scherzoso",
-      "difficulty": 7,
-      "lhStrain": 3,
-      "rhStrain": 4,
-      "physicalLoad": "medium",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Jakob Dont, 24 Preparatory Exercises to Kreutzer & Rode, Op. 37 (New York: G. Schirmer, 1902, Plate 12153)",
-      "publicDomainNote": "Public Domain worldwide (published 1902; composer died 1888).",
-      "coachingCue": "Follow Dont's bow-division markings: point (A–B), middle (B–C), and frog (C–D); lift crisply on every final rest in D Major (3/8).",
-      "bars": [
+        "a/4:1 c#/5:1 e/5:1 a/5:1 c#/6:1 R:1",
         "e/5:1 d#/5:1 e/5:1 c#/5:1 a/4:1 R:1",
         "d/4:1 f#/4:1 a/4:1 d/5:1 f#/5:1 R:1",
         "g/5:1 f#/5:1 e/5:1 d/5:1 c#/5:1 R:1",
@@ -1389,39 +1009,7 @@
         "c#/4:1 e/4:1 g/4:1 b/4:1 e/5:1 R:1",
         "d/4:1 f#/4:1 a/4:1 d/5:1 f#/5:1 R:1",
         "e/5:1 d/5:1 c#/5:1 b/4:1 a/4:1 R:1",
-        "g/5:1 e/5:1 c#/5:1 a/4:1 g/4:1 R:1"
-      ]
-    },
-    {
-      "id": "dont_37_9_p3",
-      "composer": "Jakob Dont",
-      "workTitle": "24 Preparatory Exercises, Op. 37 — No. 9 in D Major",
-      "sectionLabel": "Allegretto vivace. Scherzoso · Part 3 (Bars 31–45)",
-      "barRange": "Bars 31–45",
-      "barCount": 15,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "bowing",
-      "keySignature": "D",
-      "timeSignature": {
-        "beats": 3,
-        "beatValue": 8
-      },
-      "tempoBpm": 112,
-      "tempoMarking": "Allegretto vivace. Scherzoso",
-      "difficulty": 7,
-      "lhStrain": 3,
-      "rhStrain": 4,
-      "physicalLoad": "medium",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Jakob Dont, 24 Preparatory Exercises to Kreutzer & Rode, Op. 37 (New York: G. Schirmer, 1902, Plate 12153)",
-      "publicDomainNote": "Public Domain worldwide (published 1902; composer died 1888).",
-      "coachingCue": "Follow Dont's bow-division markings: point (A–B), middle (B–C), and frog (C–D); lift crisply on every final rest in D Major (3/8).",
-      "bars": [
+        "g/5:1 e/5:1 c#/5:1 a/4:1 g/4:1 R:1",
         "f#/4:1 a/4:1 d/5:1 a/4:1 f#/4:1 R:1",
         "a/4:1 b/4:1 a/4:1 g/4:1 f#/4:1 R:1",
         "d/4:1 f#/4:1 a/4:1 d/5:1 f#/5:1 R:1",
@@ -1440,12 +1028,44 @@
       ]
     },
     {
-      "id": "dont_37_10_p1",
+      "id": "dont_37_10",
       "composer": "Jakob Dont",
       "workTitle": "24 Preparatory Exercises, Op. 37 — No. 10 in G Major",
-      "sectionLabel": "Allegro moderato · Part 1 (Bars 1–11)",
-      "barRange": "Bars 1–11",
-      "barCount": 11,
+      "sectionLabel": "Allegro moderato (33 bars)",
+      "barRange": "Bars 1–33",
+      "barCount": 33,
+      "totalBars": 33,
+      "startBarNumber": 1,
+      "avgEventsPerBar": 15.5,
+      "cutPoints": [
+        0,
+        4,
+        8,
+        11,
+        12,
+        16,
+        20,
+        22,
+        24,
+        28
+      ],
+      "legacySections": [
+        {
+          "id": "dont_37_10_p1",
+          "startBar": 0,
+          "barCount": 11
+        },
+        {
+          "id": "dont_37_10_p2",
+          "startBar": 11,
+          "barCount": 11
+        },
+        {
+          "id": "dont_37_10_p3",
+          "startBar": 22,
+          "barCount": 11
+        }
+      ],
       "targetStrings": [
         "G",
         "D",
@@ -1479,39 +1099,7 @@
         "c/4:1 e/4:1 g/4:1 c/5:1 b/4:1 g/4:1 d/4:1 b/3:1 a/3:1 d/4:1 f#/4:1 a/4:1 g/4:1 b/4:1 d/5:1 g/4:1",
         "a/4:1 c/5:1 e/5:1 c/5:1 f#/4:1 a/4:1 d/5:1 a/4:1 g/4:1 b/4:1 e/5:1 b/4:1 a/4:1 c#/5:1 e/5:1 c#/5:1",
         "d/4+a/4:1 f#/5:1 d/5:1 a/4:1 f#/4:1 a/4:1 d/4:1 f#/4:1 a/3:1 d/4:1 f#/4:1 a/4:1 d/4:1 f#/4:1 a/4:1 d/5:1",
-        "e/5:1 g/5:1 c#/5:1 e/5:1 d/5:1 f#/5:1 b/4:1 d/5:1 c#/5:1 e/5:1 a/4:1 c#/5:1 d/5:1 f#/5:1 a/4:1 d/5:1"
-      ]
-    },
-    {
-      "id": "dont_37_10_p2",
-      "composer": "Jakob Dont",
-      "workTitle": "24 Preparatory Exercises, Op. 37 — No. 10 in G Major",
-      "sectionLabel": "Allegro moderato · Part 2 (Bars 12–22)",
-      "barRange": "Bars 12–22",
-      "barCount": 11,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "bowing",
-      "keySignature": "G",
-      "timeSignature": {
-        "beats": 4,
-        "beatValue": 4
-      },
-      "tempoBpm": 104,
-      "tempoMarking": "Allegro moderato",
-      "difficulty": 7,
-      "lhStrain": 3,
-      "rhStrain": 4,
-      "physicalLoad": "high",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Jakob Dont, 24 Preparatory Exercises to Kreutzer & Rode, Op. 37 (New York: G. Schirmer, 1902, Plate 12153)",
-      "publicDomainNote": "Public Domain worldwide (published 1902; composer died 1888).",
-      "coachingCue": "Pair crisp two-note slurs with articulated staccato 16ths across all four strings in G Major (4/4); keep string crossings centered.",
-      "bars": [
+        "e/5:1 g/5:1 c#/5:1 e/5:1 d/5:1 f#/5:1 b/4:1 d/5:1 c#/5:1 e/5:1 a/4:1 c#/5:1 d/5:1 f#/5:1 a/4:1 d/5:1",
         "e/5:1 g/5:1 c#/5:1 e/5:1 d/5:1 f#/5:1 b/4:1 d/5:1 c#/5:1 e/5:1 a/4:1 c#/5:1 d/5:1 a/4:1 f#/4:1 d/4:1",
         "g/4:1 bb/4:1 e/5:1 bb/4:1 a/4:1 c#/5:1 g/5:1 c#/5:1 f#/4:1 a/4:1 d/5:1 a/4:1 e/4:1 g/4:1 c#/5:1 g/4:1",
         "f#/4:1 a/4:1 d/5:1 f#/5:1 e/5:1 c#/5:1 a/4:1 g/4:1 f#/4:1 a/4:1 d/5:1 f#/5:1 e/5:1 g/5:1 c#/5:1 e/5:1",
@@ -1522,39 +1110,7 @@
         "g/4:1 b/4:1 d/5:1 g/5:1 d/5:1 b/4:1 g/4:1 d/4:1 c/4:1 e/4:1 g/4:1 c/5:1 g/4:1 e/4:1 c/4:1 g/3:1",
         "a/3:1 d/4:1 f#/4:1 a/4:1 d/5:1 a/4:1 f#/4:1 d/4:1 b/3:1 d/4:1 g/4:1 b/4:1 d/5:1 b/4:1 g/4:1 d/4:1",
         "c#/4:1 e/4:1 g/4:1 c#/5:1 e/5:1 g/5:1 bb/5:1 g/5:1 e/5:1 c#/5:1 g/4:1 e/4:1 d/4:1 f#/4:1 a/4:1 d/5:1",
-        "f#/5:1 a/5:1 d/6:1 a/5:1 f#/5:1 d/5:1 a/4:1 f#/4:1 g/4:1 b/4:1 d/5:1 g/5:1 d/5:1 b/4:1 g/4:1 d/4:1"
-      ]
-    },
-    {
-      "id": "dont_37_10_p3",
-      "composer": "Jakob Dont",
-      "workTitle": "24 Preparatory Exercises, Op. 37 — No. 10 in G Major",
-      "sectionLabel": "Allegro moderato · Part 3 (Bars 23–33)",
-      "barRange": "Bars 23–33",
-      "barCount": 11,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "bowing",
-      "keySignature": "G",
-      "timeSignature": {
-        "beats": 4,
-        "beatValue": 4
-      },
-      "tempoBpm": 104,
-      "tempoMarking": "Allegro moderato",
-      "difficulty": 7,
-      "lhStrain": 3,
-      "rhStrain": 4,
-      "physicalLoad": "high",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Jakob Dont, 24 Preparatory Exercises to Kreutzer & Rode, Op. 37 (New York: G. Schirmer, 1902, Plate 12153)",
-      "publicDomainNote": "Public Domain worldwide (published 1902; composer died 1888).",
-      "coachingCue": "Pair crisp two-note slurs with articulated staccato 16ths across all four strings in G Major (4/4); keep string crossings centered.",
-      "bars": [
+        "f#/5:1 a/5:1 d/6:1 a/5:1 f#/5:1 d/5:1 a/4:1 f#/4:1 g/4:1 b/4:1 d/5:1 g/5:1 d/5:1 b/4:1 g/4:1 d/4:1",
         "c/4:1 e/4:1 g/4:1 c/5:1 b/4:1 g/4:1 d/4:1 b/3:1 a/3:1 c/4:1 f#/4:1 a/4:1 g/4:1 b/4:1 d/5:1 g/4:1",
         "a/4:1 c/5:1 f#/5:1 c/5:1 b/4:1 d/5:1 g/5:1 d/5:1 c/5:1 e/5:1 a/5:1 e/5:1 d/5:1 f#/5:1 c/6:1 f#/5:1",
         "b/5:1 g/5:1 d/5:1 b/4:1 a/5:1 f#/5:1 c/5:1 a/4:1 g/5:1 d/5:1 b/4:1 g/4:1 f#/5:1 c/5:1 a/4:1 f#/4:1",
@@ -1569,12 +1125,65 @@
       ]
     },
     {
-      "id": "dont_37_11_p1",
+      "id": "dont_37_11",
       "composer": "Jakob Dont",
       "workTitle": "24 Preparatory Exercises, Op. 37 — No. 11 in G Major",
-      "sectionLabel": "Allegro commodo · Part 1 (Bars 1–15)",
-      "barRange": "Bars 1–15",
-      "barCount": 15,
+      "sectionLabel": "Allegro commodo (74 bars)",
+      "barRange": "Bars 1–74",
+      "barCount": 74,
+      "totalBars": 74,
+      "startBarNumber": 1,
+      "avgEventsPerBar": 7.9,
+      "cutPoints": [
+        0,
+        4,
+        8,
+        12,
+        15,
+        16,
+        20,
+        24,
+        28,
+        30,
+        32,
+        36,
+        40,
+        44,
+        45,
+        48,
+        52,
+        56,
+        60,
+        64,
+        68
+      ],
+      "legacySections": [
+        {
+          "id": "dont_37_11_p1",
+          "startBar": 0,
+          "barCount": 15
+        },
+        {
+          "id": "dont_37_11_p2",
+          "startBar": 15,
+          "barCount": 15
+        },
+        {
+          "id": "dont_37_11_p3",
+          "startBar": 30,
+          "barCount": 15
+        },
+        {
+          "id": "dont_37_11_p4",
+          "startBar": 45,
+          "barCount": 15
+        },
+        {
+          "id": "dont_37_11_p5",
+          "startBar": 60,
+          "barCount": 14
+        }
+      ],
       "targetStrings": [
         "G",
         "D",
@@ -1612,39 +1221,7 @@
         "d/5:1 c#/5:1 b/4:1 c#/5:1 b/4:1 a/4:1 g/4:1 f#/4:1",
         "e/4:1 f#/4:1 g/4:1 a/4:1 b/4:1 c#/5:1 d/5:1 e/5:1",
         "f#/5:1 e/5:1 d/5:1 e/5:1 d/5:1 c#/5:1 b/4:1 a/4:1",
-        "g/4:1 a/4:1 b/4:1 c#/5:1 d/5:1 c#/5:1 b/4:1 a/4:1"
-      ]
-    },
-    {
-      "id": "dont_37_11_p2",
-      "composer": "Jakob Dont",
-      "workTitle": "24 Preparatory Exercises, Op. 37 — No. 11 in G Major",
-      "sectionLabel": "Allegro commodo · Part 2 (Bars 16–30)",
-      "barRange": "Bars 16–30",
-      "barCount": 15,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "agility",
-      "keySignature": "G",
-      "timeSignature": {
-        "beats": 2,
-        "beatValue": 4
-      },
-      "tempoBpm": 100,
-      "tempoMarking": "Allegro commodo",
-      "difficulty": 7,
-      "lhStrain": 4,
-      "rhStrain": 2,
-      "physicalLoad": "medium",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Jakob Dont, 24 Preparatory Exercises to Kreutzer & Rode, Op. 37 (New York: G. Schirmer, 1902, Plate 12153)",
-      "publicDomainNote": "Public Domain worldwide (published 1902; composer died 1888).",
-      "coachingCue": "Keep the left hand relaxed and agile for clean mordents and appoggiaturas in G Major (2/4); sustain smooth ben legato bow strokes.",
-      "bars": [
+        "g/4:1 a/4:1 b/4:1 c#/5:1 d/5:1 c#/5:1 b/4:1 a/4:1",
         "b/4:1 a/4:1 g/4:1 a/4:1 g/4:1 f#/4:1 e/4:1 d/4:1",
         "a/4:1 b/4:1 c#/5:1 d/5:1 e/5:1 d/5:1 c#/5:1 b/4:1",
         "a/4:1 b/4:1 c#/5:1 d/5:1 e/5:1 f#/5:1 g/5:1 e/5:1",
@@ -1659,39 +1236,7 @@
         "c#/4:1 d/4:1 e/4:1 f#/4:1 g/4:1 a/4:1 b/4:1 c#/5:1",
         "d/5:1 c#/5:1 b/4:1 c#/5:1 b/4:1 a/4:1 g/4:1 f#/4:1",
         "g/4:1 a/4:1 b/4:1 c/5:1 d/5:1 c/5:1 b/4:1 a/4:1",
-        "b/4:1 c/5:1 d/5:1 e/5:1 f#/5:1 e/5:1 d/5:1 c/5:1"
-      ]
-    },
-    {
-      "id": "dont_37_11_p3",
-      "composer": "Jakob Dont",
-      "workTitle": "24 Preparatory Exercises, Op. 37 — No. 11 in G Major",
-      "sectionLabel": "Allegro commodo · Part 3 (Bars 31–45)",
-      "barRange": "Bars 31–45",
-      "barCount": 15,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "agility",
-      "keySignature": "G",
-      "timeSignature": {
-        "beats": 2,
-        "beatValue": 4
-      },
-      "tempoBpm": 100,
-      "tempoMarking": "Allegro commodo",
-      "difficulty": 7,
-      "lhStrain": 4,
-      "rhStrain": 2,
-      "physicalLoad": "medium",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Jakob Dont, 24 Preparatory Exercises to Kreutzer & Rode, Op. 37 (New York: G. Schirmer, 1902, Plate 12153)",
-      "publicDomainNote": "Public Domain worldwide (published 1902; composer died 1888).",
-      "coachingCue": "Keep the left hand relaxed and agile for clean mordents and appoggiaturas in G Major (2/4); sustain smooth ben legato bow strokes.",
-      "bars": [
+        "b/4:1 c/5:1 d/5:1 e/5:1 f#/5:1 e/5:1 d/5:1 c/5:1",
         "b/4:1 a/4:1 g/4:1 a/4:1 g/4:1 f#/4:1 e/4:1 d/4:1",
         "c/4:1 d/4:1 e/4:1 f#/4:1 g/4:1 a/4:1 b/4:1 c/5:1",
         "d/5:1 c/5:1 b/4:1 c/5:1 d/5:1 c/5:1 b/4:1 a/4:1",
@@ -1706,39 +1251,7 @@
         "bb/4:1 a/4:1 g/4:1 a/4:1 g/4:1 f/4:1 e/4:1 d/4:1",
         "c#/4:1 d/4:1 e/4:1 f/4:1 g/4:1 f/4:1 e/4:1 d/4:1",
         "c/4:1 d/4:1 e/4:1 f#/4:1 g/4:1 f#/4:1 e/4:1 d/4:1",
-        "g/3:1 a/3:1 b/3:1 c/4:1 d/4:1 e/4:1 f#/4:1 g/4:1"
-      ]
-    },
-    {
-      "id": "dont_37_11_p4",
-      "composer": "Jakob Dont",
-      "workTitle": "24 Preparatory Exercises, Op. 37 — No. 11 in G Major",
-      "sectionLabel": "Allegro commodo · Part 4 (Bars 46–60)",
-      "barRange": "Bars 46–60",
-      "barCount": 15,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "agility",
-      "keySignature": "G",
-      "timeSignature": {
-        "beats": 2,
-        "beatValue": 4
-      },
-      "tempoBpm": 100,
-      "tempoMarking": "Allegro commodo",
-      "difficulty": 7,
-      "lhStrain": 4,
-      "rhStrain": 2,
-      "physicalLoad": "medium",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Jakob Dont, 24 Preparatory Exercises to Kreutzer & Rode, Op. 37 (New York: G. Schirmer, 1902, Plate 12153)",
-      "publicDomainNote": "Public Domain worldwide (published 1902; composer died 1888).",
-      "coachingCue": "Keep the left hand relaxed and agile for clean mordents and appoggiaturas in G Major (2/4); sustain smooth ben legato bow strokes.",
-      "bars": [
+        "g/3:1 a/3:1 b/3:1 c/4:1 d/4:1 e/4:1 f#/4:1 g/4:1",
         "a/4:1 g/4:1 f#/4:1 g/4:1 f#/4:1 e/4:1 d/4:1 c/4:1",
         "b/3:1 c/4:1 d/4:1 e/4:1 f#/4:1 g/4:1 a/4:1 b/4:1",
         "c/5:1 b/4:1 a/4:1 b/4:1 a/4:1 g/4:1 f#/4:1 e/4:1",
@@ -1753,39 +1266,7 @@
         "a/4:1 b/4:1 c/5:1 d/5:1 e/5:1 f#/5:1 g/5:1 e/5:1",
         "f#/5:1 e/5:1 d/5:1 e/5:1 d/5:1 c/5:1 b/4:1 a/4:1",
         "g/4:1 a/4:1 b/4:1 c/5:1 d/5:1 c/5:1 b/4:1 a/4:1",
-        "b/4:1 c/5:1 d/5:1 e/5:1 d/5:1 c/5:1 b/4:1 a/4:1"
-      ]
-    },
-    {
-      "id": "dont_37_11_p5",
-      "composer": "Jakob Dont",
-      "workTitle": "24 Preparatory Exercises, Op. 37 — No. 11 in G Major",
-      "sectionLabel": "Allegro commodo · Part 5 (Bars 61–74)",
-      "barRange": "Bars 61–74",
-      "barCount": 14,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "agility",
-      "keySignature": "G",
-      "timeSignature": {
-        "beats": 2,
-        "beatValue": 4
-      },
-      "tempoBpm": 100,
-      "tempoMarking": "Allegro commodo",
-      "difficulty": 7,
-      "lhStrain": 4,
-      "rhStrain": 2,
-      "physicalLoad": "medium",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Jakob Dont, 24 Preparatory Exercises to Kreutzer & Rode, Op. 37 (New York: G. Schirmer, 1902, Plate 12153)",
-      "publicDomainNote": "Public Domain worldwide (published 1902; composer died 1888).",
-      "coachingCue": "Keep the left hand relaxed and agile for clean mordents and appoggiaturas in G Major (2/4); sustain smooth ben legato bow strokes.",
-      "bars": [
+        "b/4:1 c/5:1 d/5:1 e/5:1 d/5:1 c/5:1 b/4:1 a/4:1",
         "g/4:1 a/4:1 b/4:1 c/5:1 b/4:1 a/4:1 g/4:1 f#/4:1",
         "e/4:1 f#/4:1 g/4:1 a/4:1 g/4:1 f#/4:1 e/4:1 d/4:1",
         "c/4:1 d/4:1 e/4:1 f#/4:1 g/4:1 a/4:1 b/4:1 c/5:1",
@@ -1803,12 +1284,42 @@
       ]
     },
     {
-      "id": "dont_37_12_p1",
+      "id": "dont_37_12",
       "composer": "Jakob Dont",
       "workTitle": "24 Preparatory Exercises, Op. 37 — No. 12 in B Minor",
-      "sectionLabel": "Part 1 (Bars 1–12)",
-      "barRange": "Bars 1–12",
-      "barCount": 12,
+      "sectionLabel": "Complete Study (30 bars)",
+      "barRange": "Bars 1–30",
+      "barCount": 30,
+      "totalBars": 30,
+      "startBarNumber": 1,
+      "avgEventsPerBar": 11.8,
+      "cutPoints": [
+        0,
+        4,
+        8,
+        12,
+        16,
+        18,
+        20,
+        24
+      ],
+      "legacySections": [
+        {
+          "id": "dont_37_12_p1",
+          "startBar": 0,
+          "barCount": 12
+        },
+        {
+          "id": "dont_37_12_p2",
+          "startBar": 12,
+          "barCount": 12
+        },
+        {
+          "id": "dont_37_12_p3",
+          "startBar": 18,
+          "barCount": 12
+        }
+      ],
       "targetStrings": [
         "G",
         "D",
@@ -1843,83 +1354,13 @@
         "f#/4:1 a#/4:1 c#/5:1 f#/5:1 g#/5:1 a#/5:1 b/5:1@1 c#/6:1 d/6:1 c#/6:1 b/5:1 a#/5:1",
         "b/4:1 d/5:1 f#/5:1 b/5:1 c#/6:1 d/6:1@1 e/6:1 f#/6:1 g/6:1 f#/6:1 e/6:1 d/6:1",
         "c#/6:1 b/5:1 a#/5:1 g/5:1 f#/5:1 e/5:1 d/5:1 c#/5:1 b/4:1 a#/4:1 g/4:1 f#/4:1",
-        "e/4:1 g/4:1 b/4:1 e/5:1 f#/5:1 g/5:1 a#/5:1 b/5:1 c#/6:1 d/6:1 e/6:1 f#/6:1"
-      ]
-    },
-    {
-      "id": "dont_37_12_p2",
-      "composer": "Jakob Dont",
-      "workTitle": "24 Preparatory Exercises, Op. 37 — No. 12 in B Minor",
-      "sectionLabel": "Part 2 (Bars 13–24)",
-      "barRange": "Bars 13–24",
-      "barCount": 12,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "shifting",
-      "keySignature": "Bm",
-      "timeSignature": {
-        "beats": 3,
-        "beatValue": 4
-      },
-      "tempoBpm": 116,
-      "tempoMarking": "Vivace",
-      "difficulty": 8,
-      "lhStrain": 4,
-      "rhStrain": 3,
-      "physicalLoad": "high",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Jakob Dont, 24 Preparatory Exercises to Kreutzer & Rode, Op. 37 (New York: G. Schirmer, 1902, Plate 12153)",
-      "publicDomainNote": "Public Domain worldwide (published 1902; composer died 1888).",
-      "coachingCue": "Execute same-finger chromatic shifts (1–1, 2–2, 3–3, 4–4) cleanly with a light thumb and buoyant Vivace detaché in B Minor (3/4).",
-      "bars": [
+        "e/4:1 g/4:1 b/4:1 e/5:1 f#/5:1 g/5:1 a#/5:1 b/5:1 c#/6:1 d/6:1 e/6:1 f#/6:1",
         "g/6:1 e/6:1 c#/6:1 a#/5:1 g/5:1 e/5:1 c#/5:1 a#/4:1 g/4:1 e/4:1 c#/4:1 a#/3:1",
         "b/3:1 d/4:1 f#/4:1 b/4:1 c#/5:1 d/5:1 e/5:1 f#/5:1 g/5:1 a#/5:1 b/5:1 c#/6:1",
         "d/6:1 b/5:1 f#/5:1 d/5:1 c#/5:1 b/4:1 a/4:1 g/4:1 f#/4:1 e/4:1 d/4:1 c#/4:1",
         "d/5:1 b/4:1 g/4:1 d/4:1 c#/4:1 b/3:1 a#/3:1 c#/4:1 f#/4:1 a#/4:1 c#/5:1 f#/5:1",
         "g/5:1 f#/5:1 e/5:1 d/5:1 c#/5:1 b/4:1 a#/4:1 b/4:1 c#/5:1 d/5:1 e/5:1 f#/5:1",
         "g/5:1 f#/5:1 e/5:1 d/5:1 c#/5:1 b/4:1 a#/4:1 g/4:1 f#/4:1 e/4:1 d/4:1 c#/4:1",
-        "b/4:1 a/4:1 g/4:1 f#/4:1 e/4:1 d/4:1 c#/4:1 b/3:1 a#/3:1 c#/4:1 f#/4:1 a#/4:1",
-        "b/4:1 a/4:1 g/4:1 f#/4:1 e/4:1 d/4:1 c#/4:1 d/4:1 e/4:1 f#/4:1 g/4:1 a/4:1",
-        "b/4:1 a/4:1 g/4:1 f#/4:1 e/4:1 d/4:1 c#/4:1 d/4:1 e/4:1 f#/4:1 g/4:1 a#/4:1",
-        "b/4:1 a/4:1 g/4:1 f#/4:1 e/4:1 d/4:1 c#/4:1 b/3:1 a#/3:1 c#/4:1 f#/4:1 a#/4:1",
-        "b/3:1 d/4:1 f#/4:1 b/4:1 c#/5:1 d/5:1 e/5:1 f#/5:1 g/5:1 f#/5:1 e/5:1 d/5:1",
-        "c#/4:1 e/4:1 a#/4:1 c#/5:1 d/5:1 e/5:1 f#/5:1 g/5:1 a#/5:1 g/5:1 f#/5:1 e/5:1"
-      ]
-    },
-    {
-      "id": "dont_37_12_p3",
-      "composer": "Jakob Dont",
-      "workTitle": "24 Preparatory Exercises, Op. 37 — No. 12 in B Minor",
-      "sectionLabel": "Part 3 (Bars 19–30)",
-      "barRange": "Bars 19–30",
-      "barCount": 12,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "shifting",
-      "keySignature": "Bm",
-      "timeSignature": {
-        "beats": 3,
-        "beatValue": 4
-      },
-      "tempoBpm": 116,
-      "tempoMarking": "Vivace",
-      "difficulty": 8,
-      "lhStrain": 4,
-      "rhStrain": 3,
-      "physicalLoad": "high",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Jakob Dont, 24 Preparatory Exercises to Kreutzer & Rode, Op. 37 (New York: G. Schirmer, 1902, Plate 12153)",
-      "publicDomainNote": "Public Domain worldwide (published 1902; composer died 1888).",
-      "coachingCue": "Execute same-finger chromatic shifts (1–1, 2–2, 3–3, 4–4) cleanly with a light thumb and buoyant Vivace detaché in B Minor (3/4).",
-      "bars": [
         "b/4:1 a/4:1 g/4:1 f#/4:1 e/4:1 d/4:1 c#/4:1 b/3:1 a#/3:1 c#/4:1 f#/4:1 a#/4:1",
         "b/4:1 a/4:1 g/4:1 f#/4:1 e/4:1 d/4:1 c#/4:1 d/4:1 e/4:1 f#/4:1 g/4:1 a/4:1",
         "b/4:1 a/4:1 g/4:1 f#/4:1 e/4:1 d/4:1 c#/4:1 d/4:1 e/4:1 f#/4:1 g/4:1 a#/4:1",
@@ -1935,12 +1376,65 @@
       ]
     },
     {
-      "id": "dont_37_13_p1",
+      "id": "dont_37_13",
       "composer": "Jakob Dont",
       "workTitle": "24 Preparatory Exercises, Op. 37 — No. 13 in G Major",
-      "sectionLabel": "Part 1 (Bars 1–12)",
-      "barRange": "Bars 1–12",
-      "barCount": 12,
+      "sectionLabel": "Complete Study (61 bars)",
+      "barRange": "Bars 1–61",
+      "barCount": 61,
+      "totalBars": 61,
+      "startBarNumber": 1,
+      "avgEventsPerBar": 11.6,
+      "cutPoints": [
+        0,
+        4,
+        8,
+        12,
+        16,
+        20,
+        24,
+        28,
+        32,
+        36,
+        40,
+        44,
+        48,
+        49,
+        52,
+        56
+      ],
+      "legacySections": [
+        {
+          "id": "dont_37_13_p1",
+          "startBar": 0,
+          "barCount": 12
+        },
+        {
+          "id": "dont_37_13_p2",
+          "startBar": 12,
+          "barCount": 12
+        },
+        {
+          "id": "dont_37_13_p3",
+          "startBar": 24,
+          "barCount": 12
+        },
+        {
+          "id": "dont_37_13_p4",
+          "startBar": 36,
+          "barCount": 12
+        },
+        {
+          "id": "dont_37_13_p5",
+          "startBar": 48,
+          "barCount": 12
+        },
+        {
+          "id": "dont_37_13_p6",
+          "startBar": 49,
+          "barCount": 12
+        }
+      ],
       "targetStrings": [
         "G",
         "D",
@@ -1975,39 +1469,7 @@
         "g/3:1 d/4:1 b/4:1 g/5:1 d/5:1 e/5:1 b/4:1 c/5:1 g/4:1 d/4:1 b/3:1 d/4:1",
         "a/3:1 e/4:1 c#/5:1 a/5:1 e/5:1 f#/5:1 c#/5:1 d/5:1 a/4:1 e/4:1 c#/4:1 e/4:1",
         "d/4:1 a/4:1 f#/5:1 d/6:1 a/5:1 b/5:1 f#/5:1 g/5:1 d/5:1 a/4:1 f#/4:1 a/4:1",
-        "c#/4:1 a/4:1 e/5:1 c#/6:1 g/5:1 a/5:1 e/5:1 f#/5:1 c#/5:1 a/4:1 g/4:1 e/4:1"
-      ]
-    },
-    {
-      "id": "dont_37_13_p2",
-      "composer": "Jakob Dont",
-      "workTitle": "24 Preparatory Exercises, Op. 37 — No. 13 in G Major",
-      "sectionLabel": "Part 2 (Bars 13–24)",
-      "barRange": "Bars 13–24",
-      "barCount": 12,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "arpeggios",
-      "keySignature": "G",
-      "timeSignature": {
-        "beats": 3,
-        "beatValue": 4
-      },
-      "tempoBpm": 88,
-      "tempoMarking": "Moderato",
-      "difficulty": 7,
-      "lhStrain": 3,
-      "rhStrain": 4,
-      "physicalLoad": "high",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Jakob Dont, 24 Preparatory Exercises to Kreutzer & Rode, Op. 37 (New York: G. Schirmer, 1902, Plate 12153)",
-      "publicDomainNote": "Public Domain worldwide (published 1902; composer died 1888).",
-      "coachingCue": "Sweep smoothly across G–D–A–E in single-bow 12-note arpeggios in G Major (3/4); lean gently into the accented upper turning note.",
-      "bars": [
+        "c#/4:1 a/4:1 e/5:1 c#/6:1 g/5:1 a/5:1 e/5:1 f#/5:1 c#/5:1 a/4:1 g/4:1 e/4:1",
         "d/4:1 a/4:1 f#/5:1 d/6:1 a/5:1 b/5:1 f#/5:1 g/5:1 d/5:1 a/4:1 f#/4:1 a/4:1",
         "c#/4:1 g/4:1 e/5:1 bb/5:1 g/5:1 a/5:1 e/5:1 f#/5:1 c#/5:1 g/4:1 e/4:1 g/4:1",
         "d/4:1 a/4:1 f#/5:1 d/6:1 a/5:1 b/5:1 f#/5:1 g/5:1 d/5:1 a/4:1 f#/4:1 a/4:1",
@@ -2019,39 +1481,7 @@
         "bb/3:1 f/4:1 d/4:1 bb/4:1 f/4:1 d/5:1 bb/4:1 f/5:1 d/5:1 bb/5:1 f/5:1 d/5:1",
         "c/5:1 g/5:1 eb/5:1 c/5:1 g/4:1 eb/5:1 c/5:1 g/4:1 eb/4:1 c/5:1 g/4:1 eb/4:1",
         "bb/3:1 f/4:1 d/5:1 bb/5:1 f/5:1 g/5:1 d/5:1 eb/5:1 bb/4:1 f/4:1 d/4:1 f/4:1",
-        "bb/3:1 f/4:1 d/5:1 bb/5:1 f/5:1 g/5:1 d/5:1 eb/5:1 bb/4:1 f/4:1 d/4:1 f/4:1"
-      ]
-    },
-    {
-      "id": "dont_37_13_p3",
-      "composer": "Jakob Dont",
-      "workTitle": "24 Preparatory Exercises, Op. 37 — No. 13 in G Major",
-      "sectionLabel": "Part 3 (Bars 25–36)",
-      "barRange": "Bars 25–36",
-      "barCount": 12,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "arpeggios",
-      "keySignature": "G",
-      "timeSignature": {
-        "beats": 3,
-        "beatValue": 4
-      },
-      "tempoBpm": 88,
-      "tempoMarking": "Moderato",
-      "difficulty": 7,
-      "lhStrain": 3,
-      "rhStrain": 4,
-      "physicalLoad": "high",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Jakob Dont, 24 Preparatory Exercises to Kreutzer & Rode, Op. 37 (New York: G. Schirmer, 1902, Plate 12153)",
-      "publicDomainNote": "Public Domain worldwide (published 1902; composer died 1888).",
-      "coachingCue": "Sweep smoothly across G–D–A–E in single-bow 12-note arpeggios in G Major (3/4); lean gently into the accented upper turning note.",
-      "bars": [
+        "bb/3:1 f/4:1 d/5:1 bb/5:1 f/5:1 g/5:1 d/5:1 eb/5:1 bb/4:1 f/4:1 d/4:1 f/4:1",
         "bb/3:1 f/4:1 d/4:1 bb/4:1 f/4:1 d/5:1 bb/4:1 f/5:1 d/5:1 bb/5:1 f/5:1 d/5:1",
         "c/5:1 g/5:1 eb/5:1 c/5:1 g/4:1 eb/5:1 c/5:1 g/4:1 eb/4:1 c/5:1 g/4:1 eb/4:1",
         "g/3:1 d/4:1 bb/4:1 g/5:1 d/5:1 eb/5:1 bb/4:1 c/5:1 g/4:1 d/4:1 bb/3:1 d/4:1",
@@ -2063,39 +1493,7 @@
         "a/3:1 e/4:1 c/5:1 a/5:1 e/5:1 f#/5:1 c/5:1 d/5:1 a/4:1 e/4:1 c/4:1 e/4:1",
         "g/3:1 d/4:1 bb/4:1 g/5:1 d/5:1 eb/5:1 bb/4:1 c/5:1 g/4:1 d/4:1 bb/3:1 d/4:1",
         "a/3:1 d/4:1 f#/4:1 d/5:1 a/4:1 b/4:1 f#/4:1 g/4:1 d/4:1 a/3:1 f#/4:1 a/4:1",
-        "d/4:1 c/4:1 b/3:1 a/3:1 g/4:1 f#/4:1 e/4:1 d/4:1 c/4:1 b/3:1 a/3:1 g/3:1"
-      ]
-    },
-    {
-      "id": "dont_37_13_p4",
-      "composer": "Jakob Dont",
-      "workTitle": "24 Preparatory Exercises, Op. 37 — No. 13 in G Major",
-      "sectionLabel": "Part 4 (Bars 37–48)",
-      "barRange": "Bars 37–48",
-      "barCount": 12,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "arpeggios",
-      "keySignature": "G",
-      "timeSignature": {
-        "beats": 3,
-        "beatValue": 4
-      },
-      "tempoBpm": 88,
-      "tempoMarking": "Moderato",
-      "difficulty": 7,
-      "lhStrain": 3,
-      "rhStrain": 4,
-      "physicalLoad": "high",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Jakob Dont, 24 Preparatory Exercises to Kreutzer & Rode, Op. 37 (New York: G. Schirmer, 1902, Plate 12153)",
-      "publicDomainNote": "Public Domain worldwide (published 1902; composer died 1888).",
-      "coachingCue": "Sweep smoothly across G–D–A–E in single-bow 12-note arpeggios in G Major (3/4); lean gently into the accented upper turning note.",
-      "bars": [
+        "d/4:1 c/4:1 b/3:1 a/3:1 g/4:1 f#/4:1 e/4:1 d/4:1 c/4:1 b/3:1 a/3:1 g/3:1",
         "g/3:1 d/4:1 b/4:1 g/5:1 d/5:1 e/5:1 b/4:1 c/5:1 g/4:1 d/4:1 b/3:1 d/4:1",
         "g/3:1 d/4:1 b/4:1 g/5:1 d/5:1 e/5:1 b/4:1 c/5:1 g/4:1 d/4:1 b/3:1 d/4:1",
         "g/3:1 d/4:1 b/3:1 g/4:1 d/4:1 b/4:1 g/4:1 d/5:1 b/4:1 g/5:1 d/5:1 b/4:1",
@@ -2107,83 +1505,8 @@
         "g/3:1 d/4:1 b/4:1 g/5:1 d/5:1 e/5:1 b/4:1 c/5:1 g/4:1 d/4:1 b/3:1 d/4:1",
         "g#/3:1 e/4:1 b/4:1 g#/5:1 d/5:1 e/5:1 b/4:1 c/5:1 g#/4:1 d/4:1 b/3:1 d/4:1",
         "a/3:1 e/4:1 c/5:1 a/5:1 e/5:1 f#/5:1 c/5:1 d/5:1 a/4:1 e/4:1 c/4:1 e/4:1",
-        "a#/3:1 e/4:1 c#/5:1 g/5:1 e/5:1 f#/5:1 c#/5:1 d/5:1 a#/4:1 e/4:1 c#/4:1 e/4:1"
-      ]
-    },
-    {
-      "id": "dont_37_13_p5",
-      "composer": "Jakob Dont",
-      "workTitle": "24 Preparatory Exercises, Op. 37 — No. 13 in G Major",
-      "sectionLabel": "Part 5 (Bars 49–60)",
-      "barRange": "Bars 49–60",
-      "barCount": 12,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "arpeggios",
-      "keySignature": "G",
-      "timeSignature": {
-        "beats": 3,
-        "beatValue": 4
-      },
-      "tempoBpm": 88,
-      "tempoMarking": "Moderato",
-      "difficulty": 7,
-      "lhStrain": 3,
-      "rhStrain": 4,
-      "physicalLoad": "high",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Jakob Dont, 24 Preparatory Exercises to Kreutzer & Rode, Op. 37 (New York: G. Schirmer, 1902, Plate 12153)",
-      "publicDomainNote": "Public Domain worldwide (published 1902; composer died 1888).",
-      "coachingCue": "Sweep smoothly across G–D–A–E in single-bow 12-note arpeggios in G Major (3/4); lean gently into the accented upper turning note.",
-      "bars": [
+        "a#/3:1 e/4:1 c#/5:1 g/5:1 e/5:1 f#/5:1 c#/5:1 d/5:1 a#/4:1 e/4:1 c#/4:1 e/4:1",
         "b/3:1 f#/4:1 d/5:1 b/5:1 f#/5:1 g/5:1 d/5:1 e/5:1 b/4:1 f#/4:1 d/4:1 f#/4:1",
-        "c/4:1 g/4:1 e/5:1 c/6:1 g/5:1 a/5:1 e/5:1 f#/5:1 c/5:1 g/4:1 e/4:1 g/4:1",
-        "g/3:1 d/4:1 b/4:1 g/5:1 d/5:1 e/5:1 b/4:1 c/5:1 g/4:1 d/4:1 b/3:1 d/4:1",
-        "a/3:1 d/4:1 c/5:1 f#/5:1 d/5:1 e/5:1 c/5:1 d/5:1 a/4:1 d/4:1 c/4:1 d/4:1",
-        "g/3:1 d/4:1 b/4:1 g/5:1 d/5:1 e/5:1 b/4:1 c/5:1 g/4:1 d/4:1 b/3:1 d/4:1",
-        "a/3:1 eb/4:1 c/5:1 f#/5:1 d/5:1 eb/5:1 c/5:1 d/5:1 a/4:1 eb/4:1 c/4:1 eb/4:1",
-        "g/3:1 d/4:1 b/4:1 g/5:1 d/5:1 e/5:1 b/4:1 c/5:1 g/4:1 d/4:1 b/3:1 d/4:1",
-        "a/3:1 d/4:1 c/5:1 f#/5:1 d/5:1 e/5:1 c/5:1 d/5:1 a/4:1 d/4:1 c/4:1 d/4:1",
-        "g/3:1 d/4:1 b/4:1 g/5:1 d/5:1 e/5:1 b/4:1 c/5:1 g/4:1 d/4:1 b/3:1 d/4:1",
-        "a/3:1 eb/4:1 c/5:1 f#/5:1 d/5:1 eb/5:1 c/5:1 d/5:1 a/4:1 eb/4:1 c/4:1 eb/4:1",
-        "g/3:1 d/4:1 b/4:1 g/5:1 d/5:1 e/5:1 b/4:1 c/5:1 g/4:1 d/4:1 b/3:1 d/4:1",
-        "g/3:1 d/4:1 b/4:1 g/5:1 d/5:1 e/5:1 b/4:1 c/5:1 g/4:1 d/4:1 b/3:1 d/4:1"
-      ]
-    },
-    {
-      "id": "dont_37_13_p6",
-      "composer": "Jakob Dont",
-      "workTitle": "24 Preparatory Exercises, Op. 37 — No. 13 in G Major",
-      "sectionLabel": "Part 6 (Bars 50–61)",
-      "barRange": "Bars 50–61",
-      "barCount": 12,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "arpeggios",
-      "keySignature": "G",
-      "timeSignature": {
-        "beats": 3,
-        "beatValue": 4
-      },
-      "tempoBpm": 88,
-      "tempoMarking": "Moderato",
-      "difficulty": 7,
-      "lhStrain": 3,
-      "rhStrain": 4,
-      "physicalLoad": "high",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Jakob Dont, 24 Preparatory Exercises to Kreutzer & Rode, Op. 37 (New York: G. Schirmer, 1902, Plate 12153)",
-      "publicDomainNote": "Public Domain worldwide (published 1902; composer died 1888).",
-      "coachingCue": "Sweep smoothly across G–D–A–E in single-bow 12-note arpeggios in G Major (3/4); lean gently into the accented upper turning note.",
-      "bars": [
         "c/4:1 g/4:1 e/5:1 c/6:1 g/5:1 a/5:1 e/5:1 f#/5:1 c/5:1 g/4:1 e/4:1 g/4:1",
         "g/3:1 d/4:1 b/4:1 g/5:1 d/5:1 e/5:1 b/4:1 c/5:1 g/4:1 d/4:1 b/3:1 d/4:1",
         "a/3:1 d/4:1 c/5:1 f#/5:1 d/5:1 e/5:1 c/5:1 d/5:1 a/4:1 d/4:1 c/4:1 d/4:1",
@@ -2199,12 +1522,44 @@
       ]
     },
     {
-      "id": "dont_37_14_p1",
+      "id": "dont_37_14",
       "composer": "Jakob Dont",
       "workTitle": "24 Preparatory Exercises, Op. 37 — No. 14 in C Minor",
-      "sectionLabel": "Allegro · Part 1 (Bars 1–11)",
-      "barRange": "Bars 1–11",
-      "barCount": 11,
+      "sectionLabel": "Allegro (33 bars)",
+      "barRange": "Bars 1–33",
+      "barCount": 33,
+      "totalBars": 33,
+      "startBarNumber": 1,
+      "avgEventsPerBar": 15.5,
+      "cutPoints": [
+        0,
+        4,
+        8,
+        11,
+        12,
+        16,
+        20,
+        22,
+        24,
+        28
+      ],
+      "legacySections": [
+        {
+          "id": "dont_37_14_p1",
+          "startBar": 0,
+          "barCount": 11
+        },
+        {
+          "id": "dont_37_14_p2",
+          "startBar": 11,
+          "barCount": 11
+        },
+        {
+          "id": "dont_37_14_p3",
+          "startBar": 22,
+          "barCount": 11
+        }
+      ],
       "targetStrings": [
         "G",
         "D",
@@ -2238,39 +1593,7 @@
         "bb/3:1 eb/4:1 g/4:1 bb/4:1 eb/5:1 g/5:1 bb/5:1 g/5:1 ab/5:1 f/5:1 d/5:1 bb/4:1 f/4:1 ab/4:1 bb/4:1 g/3:1",
         "ab/3:1 eb/4:1 c/4:1 ab/4:1 f/4:1 db/4:1 f/4:1 b/3:1 c/4:1 eb/4:1 g/4:1 ab/4:1 gb/4:1 eb/4:1 db/4:1 c/4:1",
         "f/4:1 ab/4:1 c/5:1 f/5:1 g/4:1 eb/5:1 d/5:1 eb/5:1 ab/4:1 f/5:1 eb/5:1 f/5:1 a/4:1 g/5:1 f/5:1 eb/5:1",
-        "d/5:1 f/5:1 bb/5:1 c/5:1 db/5:1 f/5:1 ab/5:1 c/5:1 d/5:1 f/5:1 g/5:1 bb/4:1 c/5:1 eb/5:1 g/5:1 g/4:1"
-      ]
-    },
-    {
-      "id": "dont_37_14_p2",
-      "composer": "Jakob Dont",
-      "workTitle": "24 Preparatory Exercises, Op. 37 — No. 14 in C Minor",
-      "sectionLabel": "Allegro · Part 2 (Bars 12–22)",
-      "barRange": "Bars 12–22",
-      "barCount": 11,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "bowing",
-      "keySignature": "Cm",
-      "timeSignature": {
-        "beats": 4,
-        "beatValue": 4
-      },
-      "tempoBpm": 120,
-      "tempoMarking": "Allegro",
-      "difficulty": 6,
-      "lhStrain": 3,
-      "rhStrain": 3,
-      "physicalLoad": "medium",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Jakob Dont, 24 Preparatory Exercises to Kreutzer & Rode, Op. 37 (New York: G. Schirmer, 1902, Plate 12153)",
-      "publicDomainNote": "Public Domain worldwide (published 1902; composer died 1888).",
-      "coachingCue": "Keep 16th-note arpeggios and mixed slurs crisp in C minor (4/4); prepare left-hand fingers on string crossings and maintain a poised wrist.",
-      "bars": [
+        "d/5:1 f/5:1 bb/5:1 c/5:1 db/5:1 f/5:1 ab/5:1 c/5:1 d/5:1 f/5:1 g/5:1 bb/4:1 c/5:1 eb/5:1 g/5:1 g/4:1",
         "f/4:1 ab/4:1 c/5:1 f/5:1 g/4:1 eb/5:1 d/5:1 eb/5:1 ab/4:1 f/5:1 eb/5:1 f/5:1 a/4:1 g/5:1 f/5:1 eb/5:1",
         "d/5:1 f/5:1 bb/5:1 c/5:1 db/5:1 f/5:1 ab/5:1 c/5:1 d/5:1 f/5:1 g/5:1 bb/4:1 c/5:1 eb/5:1 g/5:1 g/4:1",
         "ab/4:1 c/5:1 f/5:1 g/4:1 ab/4:1 c/5:1 eb/5:1 gb/4:1 f/4:1 ab/4:1 c/5:1 eb/4:1 d/4:1 f/4:1 ab/4:1 g/3:1",
@@ -2281,39 +1604,7 @@
         "c/4:1 eb/4:1 g/4:1 c/5:1 eb/5:1 g/5:1 c/6:1 g/5:1 ab/5:1 f/5:1 d/5:1 c/5:1 b/4:1 d/5:1 g/4:1 f/5:1",
         "eb/5:1 c/5:1 g/4:1 eb/4:1 f/4:1 ab/4:1 d/5:1 c/5:1 bb/4:1 g/4:1 f/4:1 eb/4:1 d/4:1 a/4:1 d/5:1 f#/5:1",
         "g/5:1 d/5:1 bb/4:1 g/4:1 ab/4:1 c/5:1 eb/5:1 a/3:1 a/3:1 b/3:1 d/4:1 g/4:1 bb/4:1 d/5:1 f/5:1 g/3:1",
-        "a/3:1 b/3:1 d/4:1 g/4:1 ab/4:1 c/5:1 eb/5:1 g/4:1 ab/4:1 c/5:1 f/5:1 g/4:1 g/4:1 b/4:1 d/5:1 g/3:1"
-      ]
-    },
-    {
-      "id": "dont_37_14_p3",
-      "composer": "Jakob Dont",
-      "workTitle": "24 Preparatory Exercises, Op. 37 — No. 14 in C Minor",
-      "sectionLabel": "Allegro · Part 3 (Bars 23–33)",
-      "barRange": "Bars 23–33",
-      "barCount": 11,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "bowing",
-      "keySignature": "Cm",
-      "timeSignature": {
-        "beats": 4,
-        "beatValue": 4
-      },
-      "tempoBpm": 120,
-      "tempoMarking": "Allegro",
-      "difficulty": 6,
-      "lhStrain": 3,
-      "rhStrain": 3,
-      "physicalLoad": "medium",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Jakob Dont, 24 Preparatory Exercises to Kreutzer & Rode, Op. 37 (New York: G. Schirmer, 1902, Plate 12153)",
-      "publicDomainNote": "Public Domain worldwide (published 1902; composer died 1888).",
-      "coachingCue": "Keep 16th-note arpeggios and mixed slurs crisp in C minor (4/4); prepare left-hand fingers on string crossings and maintain a poised wrist.",
-      "bars": [
+        "a/3:1 b/3:1 d/4:1 g/4:1 ab/4:1 c/5:1 eb/5:1 g/4:1 ab/4:1 c/5:1 f/5:1 g/4:1 g/4:1 b/4:1 d/5:1 g/3:1",
         "c/4:1 eb/4:1 g/4:1 c/5:1 eb/5:1 g/5:1 c/6:1 g/5:1 ab/5:1 f/5:1 c/5:1 ab/4:1 f/4:1 ab/4:1 c/5:1 ab/3:1",
         "bb/3:1 eb/4:1 g/4:1 bb/4:1 eb/5:1 g/5:1 bb/5:1 g/5:1 ab/5:1 f/5:1 d/5:1 bb/4:1 f/4:1 ab/4:1 bb/4:1 g/3:1",
         "ab/3:1 c/4:1 f/4:1 ab/4:1 c/5:1 f#/4:1 a/4:1 c/5:1 g/3:1 c/4:1 eb/4:1 g/4:1 e/4:1 g/3:1 c/4:1 b/3:1",
@@ -2328,12 +1619,58 @@
       ]
     },
     {
-      "id": "dont_37_15_p1",
+      "id": "dont_37_15",
       "composer": "Jakob Dont",
       "workTitle": "24 Preparatory Exercises, Op. 37 — No. 15 in F Major",
-      "sectionLabel": "Part 1 (Bars 1–12)",
-      "barRange": "Bars 1–12",
-      "barCount": 12,
+      "sectionLabel": "Complete Study (53 bars)",
+      "barRange": "Bars 1–53",
+      "barCount": 53,
+      "totalBars": 53,
+      "startBarNumber": 1,
+      "avgEventsPerBar": 11.6,
+      "cutPoints": [
+        0,
+        4,
+        8,
+        12,
+        16,
+        20,
+        24,
+        28,
+        32,
+        36,
+        40,
+        41,
+        44,
+        48
+      ],
+      "legacySections": [
+        {
+          "id": "dont_37_15_p1",
+          "startBar": 0,
+          "barCount": 12
+        },
+        {
+          "id": "dont_37_15_p2",
+          "startBar": 12,
+          "barCount": 12
+        },
+        {
+          "id": "dont_37_15_p3",
+          "startBar": 24,
+          "barCount": 12
+        },
+        {
+          "id": "dont_37_15_p4",
+          "startBar": 36,
+          "barCount": 12
+        },
+        {
+          "id": "dont_37_15_p5",
+          "startBar": 41,
+          "barCount": 12
+        }
+      ],
       "targetStrings": [
         "G",
         "D",
@@ -2368,39 +1705,7 @@
         "c/4:1 e/4:1 g/4:1 c/5:1 e/5:1 c/5:1 g/5:1 e/5:1 c/5:1 g/4:1 e/4:1 c/4:1",
         "b/3:1 d/4:1 g/5:1 f/5:1 e/5:1 d/5:1 c/5:1 b/4:1 a/4:1 g/4:1 f/4:1 e/4:1",
         "c/4:1 e/4:1 g/4:1 c/5:1 e/5:1 c/5:1 g/5:1 e/5:1 c/5:1 g/4:1 e/4:1 c/4:1",
-        "d/4:1 f/4:1 a/4:1 d/5:1 f/5:1 d/5:1 a/5:1 f/5:1 d/5:1 a/4:1 f/4:1 d/4:1"
-      ]
-    },
-    {
-      "id": "dont_37_15_p2",
-      "composer": "Jakob Dont",
-      "workTitle": "24 Preparatory Exercises, Op. 37 — No. 15 in F Major",
-      "sectionLabel": "Part 2 (Bars 13–24)",
-      "barRange": "Bars 13–24",
-      "barCount": 12,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "agility",
-      "keySignature": "F",
-      "timeSignature": {
-        "beats": 3,
-        "beatValue": 4
-      },
-      "tempoBpm": 108,
-      "tempoMarking": "Allegro moderato",
-      "difficulty": 6,
-      "lhStrain": 3,
-      "rhStrain": 3,
-      "physicalLoad": "medium",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Jakob Dont, 24 Preparatory Exercises to Kreutzer & Rode, Op. 37 (New York: G. Schirmer, 1902, Plate 12153)",
-      "publicDomainNote": "Public Domain worldwide (published 1902; composer died 1888).",
-      "coachingCue": "Articulate sweeping F-major arpeggios and crisp trill resolutions in 3/4; shift smoothly into 3rd and 5th positions without thumb tension.",
-      "bars": [
+        "d/4:1 f/4:1 a/4:1 d/5:1 f/5:1 d/5:1 a/5:1 f/5:1 d/5:1 a/4:1 f/4:1 d/4:1",
         "b/3:1 d/4:1 g/4:1 b/4:1 d/5:1 b/4:1 g/5:1 d/5:1 b/4:1 g/4:1 d/4:1 b/3:1",
         "c/4:1 e/4:1 g/4:1 c/5:1 e/5:1 c/5:1 b/5:1 g/5:1 e/5:1 c/5:1 g/4:1 e/4:1",
         "a/3:1 c/4:1 f/4:1 a/4:1 c/5:1 a/4:1 f/5:1 c/5:1 a/4:1 f/4:1 c/4:1 a/3:1",
@@ -2412,39 +1717,7 @@
         "c/6:12",
         "c/4:1 eb/4:1 g/4:1 c/5:1 eb/5:1 c/5:1 g/5:1 eb/5:1 c/5:1 g/4:1 eb/4:1 c/4:1",
         "g/3:1 bb/3:1 d/4:1 g/4:1 f#/5:1 eb/5:1 d/5:1 c/5:1 bb/4:1 a/4:1 g/4:1 f#/4:1",
-        "g/4:1 bb/4:1 d/5:1 g/5:1 bb/5:1 g/5:1 d/6:1 bb/5:1 g/5:1 d/5:1 bb/4:1 g/4:1"
-      ]
-    },
-    {
-      "id": "dont_37_15_p3",
-      "composer": "Jakob Dont",
-      "workTitle": "24 Preparatory Exercises, Op. 37 — No. 15 in F Major",
-      "sectionLabel": "Part 3 (Bars 25–36)",
-      "barRange": "Bars 25–36",
-      "barCount": 12,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "agility",
-      "keySignature": "F",
-      "timeSignature": {
-        "beats": 3,
-        "beatValue": 4
-      },
-      "tempoBpm": 108,
-      "tempoMarking": "Allegro moderato",
-      "difficulty": 6,
-      "lhStrain": 3,
-      "rhStrain": 3,
-      "physicalLoad": "medium",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Jakob Dont, 24 Preparatory Exercises to Kreutzer & Rode, Op. 37 (New York: G. Schirmer, 1902, Plate 12153)",
-      "publicDomainNote": "Public Domain worldwide (published 1902; composer died 1888).",
-      "coachingCue": "Articulate sweeping F-major arpeggios and crisp trill resolutions in 3/4; shift smoothly into 3rd and 5th positions without thumb tension.",
-      "bars": [
+        "g/4:1 bb/4:1 d/5:1 g/5:1 bb/5:1 g/5:1 d/6:1 bb/5:1 g/5:1 d/5:1 bb/4:1 g/4:1",
         "a/3:1 c/4:1 e/4:1 a/4:1 g#/5:1 f/5:1 e/5:1 d/5:1 c/5:1 b/4:1 a/4:1 g#/4:1",
         "a/4:1 c/5:1 e/5:1 a/5:1 c/6:1 a/5:1 e/5:1 c/5:1 a/4:1 e/4:1 c#/4:1 a/3:1",
         "d/4:1 f/4:1 a/4:1 d/5:1 f/5:1 d/5:1 a/5:1 f/5:1 c#/4:1 a/4:1 e/5:1 g/5:1",
@@ -2456,83 +1729,12 @@
         "a/4:1 c/5:1 e/5:1 a/5:1 c/6:1 a/5:1 e/5:1 c/5:1 a/4:1 e/4:1 c/4:1 a/3:1",
         "d/4:1 f/4:1 a/4:1 d/5:1 f/5:1 d/5:1 a/5:1 f/5:1 d/5:1 a/4:1 f/4:1 d/4:1",
         "g/4:1 b/4:1 d/5:1 g/5:1 b/5:1 g/5:1 d/5:1 b/4:1 g/4:1 d/4:1 b/3:1 g/3:1",
-        "c#/4:1 e/4:1 g/4:1 bb/4:1 c#/5:1 bb/4:1 g/5:1 e/5:1 c#/5:1 bb/4:1 g/4:1 e/4:1"
-      ]
-    },
-    {
-      "id": "dont_37_15_p4",
-      "composer": "Jakob Dont",
-      "workTitle": "24 Preparatory Exercises, Op. 37 — No. 15 in F Major",
-      "sectionLabel": "Part 4 (Bars 37–48)",
-      "barRange": "Bars 37–48",
-      "barCount": 12,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "agility",
-      "keySignature": "F",
-      "timeSignature": {
-        "beats": 3,
-        "beatValue": 4
-      },
-      "tempoBpm": 108,
-      "tempoMarking": "Allegro moderato",
-      "difficulty": 6,
-      "lhStrain": 3,
-      "rhStrain": 3,
-      "physicalLoad": "medium",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Jakob Dont, 24 Preparatory Exercises to Kreutzer & Rode, Op. 37 (New York: G. Schirmer, 1902, Plate 12153)",
-      "publicDomainNote": "Public Domain worldwide (published 1902; composer died 1888).",
-      "coachingCue": "Articulate sweeping F-major arpeggios and crisp trill resolutions in 3/4; shift smoothly into 3rd and 5th positions without thumb tension.",
-      "bars": [
+        "c#/4:1 e/4:1 g/4:1 bb/4:1 c#/5:1 bb/4:1 g/5:1 e/5:1 c#/5:1 bb/4:1 g/4:1 e/4:1",
         "d/4:1 f/4:1 a/4:1 d/5:1 f/5:1 d/5:1 a/5:1 f/5:1 d/5:1 a/4:1 f/4:1 d/4:1",
         "f/4:1 a/4:1 c/5:1 f/5:1 a/5:1 f/5:1 c/6:1 a/5:1 f/5:1 c/5:1 a/4:1 f/4:1",
         "g/4:1 c/5:1 bb/5:1 a/5:1 g/5:1 f/5:1 e/5:1 d/5:1 c/5:1 bb/4:1 a/4:1 g/4:1",
         "a/4:1 c/5:1 f/5:1 a/5:1 c/6:1 a/5:1 c/6:1 a/5:1 f/5:1 c/5:1 a/4:1 f/4:1",
         "g/4:1 c/5:1 bb/5:1 a/5:1 g/5:1 f/5:1 e/5:1 d/5:1 c/5:1 bb/4:1 a/4:1 g/4:1",
-        "f/4:1 a/4:1 c/5:1 f/5:1 a/5:1 f/5:1 c/6:1 a/5:1 f/5:1 c/5:1 a/4:1 f/4:1",
-        "g/4:1 bb/4:1 d/5:1 g/5:1 bb/5:1 g/5:1 d/6:1 bb/5:1 g/5:1 d/5:1 bb/4:1 g/4:1",
-        "c/4:1 e/4:1 g/4:1 bb/4:1 c/5:1 bb/4:1 g/5:1 e/5:1 c/5:1 bb/4:1 g/4:1 e/4:1",
-        "f/4:1 a/4:1 c/5:1 f/5:1 a/5:1 f/5:1 c/6:1 a/5:1 f/5:1 c/5:1 a/4:1 f/4:1",
-        "bb/3:1 d/4:1 f/4:1 bb/4:1 d/5:1 bb/4:1 f/5:1 d/5:1 bb/4:1 f/4:1 d/4:1 bb/3:1",
-        "g/4:1 bb/4:1 d/5:1 g/5:1 bb/5:1 g/5:1 d/6:1 bb/5:1 g/5:1 d/5:1 bb/4:1 g/4:1",
-        "c/4:1 e/4:1 g/4:1 bb/4:1 c/5:1 bb/4:1 g/5:1 e/5:1 c/5:1 bb/4:1 g/4:1 e/4:1"
-      ]
-    },
-    {
-      "id": "dont_37_15_p5",
-      "composer": "Jakob Dont",
-      "workTitle": "24 Preparatory Exercises, Op. 37 — No. 15 in F Major",
-      "sectionLabel": "Part 5 (Bars 42–53)",
-      "barRange": "Bars 42–53",
-      "barCount": 12,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "agility",
-      "keySignature": "F",
-      "timeSignature": {
-        "beats": 3,
-        "beatValue": 4
-      },
-      "tempoBpm": 108,
-      "tempoMarking": "Allegro moderato",
-      "difficulty": 6,
-      "lhStrain": 3,
-      "rhStrain": 3,
-      "physicalLoad": "medium",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Jakob Dont, 24 Preparatory Exercises to Kreutzer & Rode, Op. 37 (New York: G. Schirmer, 1902, Plate 12153)",
-      "publicDomainNote": "Public Domain worldwide (published 1902; composer died 1888).",
-      "coachingCue": "Articulate sweeping F-major arpeggios and crisp trill resolutions in 3/4; shift smoothly into 3rd and 5th positions without thumb tension.",
-      "bars": [
         "f/4:1 a/4:1 c/5:1 f/5:1 a/5:1 f/5:1 c/6:1 a/5:1 f/5:1 c/5:1 a/4:1 f/4:1",
         "g/4:1 bb/4:1 d/5:1 g/5:1 bb/5:1 g/5:1 d/6:1 bb/5:1 g/5:1 d/5:1 bb/4:1 g/4:1",
         "c/4:1 e/4:1 g/4:1 bb/4:1 c/5:1 bb/4:1 g/5:1 e/5:1 c/5:1 bb/4:1 g/4:1 e/4:1",
@@ -2548,12 +1750,57 @@
       ]
     },
     {
-      "id": "dont_37_16_p1",
+      "id": "dont_37_16",
       "composer": "Jakob Dont",
       "workTitle": "24 Preparatory Exercises, Op. 37 — No. 16 in G Minor",
-      "sectionLabel": "Part 1 (Bars 1–12)",
-      "barRange": "Bars 1–12",
-      "barCount": 12,
+      "sectionLabel": "Complete Study (50 bars)",
+      "barRange": "Bars 1–50",
+      "barCount": 50,
+      "totalBars": 50,
+      "startBarNumber": 1,
+      "avgEventsPerBar": 11.8,
+      "cutPoints": [
+        0,
+        4,
+        8,
+        12,
+        16,
+        20,
+        24,
+        28,
+        32,
+        36,
+        38,
+        40,
+        44
+      ],
+      "legacySections": [
+        {
+          "id": "dont_37_16_p1",
+          "startBar": 0,
+          "barCount": 12
+        },
+        {
+          "id": "dont_37_16_p2",
+          "startBar": 12,
+          "barCount": 12
+        },
+        {
+          "id": "dont_37_16_p3",
+          "startBar": 24,
+          "barCount": 12
+        },
+        {
+          "id": "dont_37_16_p4",
+          "startBar": 36,
+          "barCount": 12
+        },
+        {
+          "id": "dont_37_16_p5",
+          "startBar": 38,
+          "barCount": 12
+        }
+      ],
       "targetStrings": [
         "G",
         "D",
@@ -2588,39 +1835,7 @@
         "d/5:1 g/5:1 f/5:1 d/5:1 bb/4:1 d/5:1 e/5:1 a/5:1 g/5:1 e/5:1 c#/5:1 e/5:1",
         "d/5:1 a/5:1 f/5:1 d/5:1 a/4:1 d/5:1 e/5:1 a/5:1 g/5:1 e/5:1 c#/5:1 e/5:1",
         "d/5:1 a/5:1 f/5:1 d/5:1 a/4:1 d/5:1 f/5:1 ab/5:1 f/5:1 d/5:1 ab/4:1 d/5:1",
-        "c/5:1 e/5:1 f#/5:1 a/5:1 g/5:1 e/5:1 d/5:1 f#/5:1 c/5:1 a/4:1 d/5:1 a/4:1"
-      ]
-    },
-    {
-      "id": "dont_37_16_p2",
-      "composer": "Jakob Dont",
-      "workTitle": "24 Preparatory Exercises, Op. 37 — No. 16 in G Minor",
-      "sectionLabel": "Part 2 (Bars 13–24)",
-      "barRange": "Bars 13–24",
-      "barCount": 12,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "agility",
-      "keySignature": "Gm",
-      "timeSignature": {
-        "beats": 6,
-        "beatValue": 8
-      },
-      "tempoBpm": 116,
-      "tempoMarking": "Allegretto agitato",
-      "difficulty": 7,
-      "lhStrain": 4,
-      "rhStrain": 3,
-      "physicalLoad": "high",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Jakob Dont, 24 Preparatory Exercises to Kreutzer & Rode, Op. 37 (New York: G. Schirmer, 1902, Plate 12153)",
-      "publicDomainNote": "Public Domain worldwide (published 1902; composer died 1888).",
-      "coachingCue": "Keep the 4th finger anchored during string-crossing patterns in G minor (6/8) per Dont's footnote; maintain an even, agitated 16th-note pulse.",
-      "bars": [
+        "c/5:1 e/5:1 f#/5:1 a/5:1 g/5:1 e/5:1 d/5:1 f#/5:1 c/5:1 a/4:1 d/5:1 a/4:1",
         "d/5:1 bb/4:1 g/5:1 d/5:1 eb/5:1 bb/4:1 f/5:1 c/5:1 eb/5:1 c/5:1 d/5:1 bb/4:1",
         "a/5:1 f#/5:1 g/5:1 d/5:1 eb/5:1 c/5:1 d/5:1 bb/4:1 c/5:1 a/4:1 bb/4:1 g/4:1",
         "bb/4:1 g/4:1 c/5:1 g/4:1 bb/4:1 g/4:1 c/5:1 a/4:1 bb/4:1 g/4:1 a/4:1 f#/4:1",
@@ -2632,39 +1847,7 @@
         "c#/5:1 f#/5:1 a/5:1 f#/5:1 d/5:1 c#/5:1 d/5:1 a/5:1 c#/6:1 a/5:1 f#/5:1 c#/5:1",
         "c#/5:1 f#/5:1 a/5:1 f#/5:1 d/5:1 c#/5:1 d/5:1 a/5:1 c#/6:1 a/5:1 f#/5:1 c#/5:1",
         "c#/5:1 f#/5:1 a/5:1 f#/5:1 d/5:1 c#/5:1 c/5:1 a/5:1 f#/5:1 d/5:1 a/5:1 f#/5:1",
-        "b/5:1 g/5:1 d/5:1 b/4:1 g/4:1 d/5:1 g/4:1 d/5:1 f/5:1 d/5:1 b/4:1 g/5:1"
-      ]
-    },
-    {
-      "id": "dont_37_16_p3",
-      "composer": "Jakob Dont",
-      "workTitle": "24 Preparatory Exercises, Op. 37 — No. 16 in G Minor",
-      "sectionLabel": "Part 3 (Bars 25–36)",
-      "barRange": "Bars 25–36",
-      "barCount": 12,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "agility",
-      "keySignature": "Gm",
-      "timeSignature": {
-        "beats": 6,
-        "beatValue": 8
-      },
-      "tempoBpm": 116,
-      "tempoMarking": "Allegretto agitato",
-      "difficulty": 7,
-      "lhStrain": 4,
-      "rhStrain": 3,
-      "physicalLoad": "high",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Jakob Dont, 24 Preparatory Exercises to Kreutzer & Rode, Op. 37 (New York: G. Schirmer, 1902, Plate 12153)",
-      "publicDomainNote": "Public Domain worldwide (published 1902; composer died 1888).",
-      "coachingCue": "Keep the 4th finger anchored during string-crossing patterns in G minor (6/8) per Dont's footnote; maintain an even, agitated 16th-note pulse.",
-      "bars": [
+        "b/5:1 g/5:1 d/5:1 b/4:1 g/4:1 d/5:1 g/4:1 d/5:1 f/5:1 d/5:1 b/4:1 g/5:1",
         "e/5:1 g/5:1 c/6:1 g/5:1 e/5:1 c/5:1 d/5:1 b/5:1 g/5:1 d/5:1 b/5:1 g/4:1",
         "e/5:1 g/5:1 c/6:1 g/5:1 e/5:1 c/5:1 d/5:1 b/5:1 g/5:1 d/5:1 b/5:1 g/4:1",
         "e/5:1 g/5:1 c/6:1 g/5:1 e/5:1 c/5:1 eb/5:1 bb/5:1 g/5:1 eb/5:1 bb/5:1 g/5:1",
@@ -2676,83 +1859,9 @@
         "g/4:1 d/5:1 bb/4:1 g/4:1 d/4:1 bb/3:1 c/4:1 d/5:1 c/5:1 a/4:1 d/5:1 f#/4:1",
         "g/4:1 d/5:1 bb/4:1 g/4:1 d/4:1 bb/3:1 c/4:1 d/5:1 c/5:1 a/4:1 d/5:1 f#/4:1",
         "g/4:1 d/5:1 bb/4:1 g/4:1 d/4:1 g/4:1 a/4:1 d/5:1 c/5:1 a/4:1 d/5:1 a/4:1",
-        "bb/4:1 g/5:1 d/5:1 bb/4:1 d/5:1 g/5:1 c/5:1 a/5:1 eb/5:1 c/5:1 eb/5:1 a/5:1"
-      ]
-    },
-    {
-      "id": "dont_37_16_p4",
-      "composer": "Jakob Dont",
-      "workTitle": "24 Preparatory Exercises, Op. 37 — No. 16 in G Minor",
-      "sectionLabel": "Part 4 (Bars 37–48)",
-      "barRange": "Bars 37–48",
-      "barCount": 12,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "agility",
-      "keySignature": "Gm",
-      "timeSignature": {
-        "beats": 6,
-        "beatValue": 8
-      },
-      "tempoBpm": 116,
-      "tempoMarking": "Allegretto agitato",
-      "difficulty": 7,
-      "lhStrain": 4,
-      "rhStrain": 3,
-      "physicalLoad": "high",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Jakob Dont, 24 Preparatory Exercises to Kreutzer & Rode, Op. 37 (New York: G. Schirmer, 1902, Plate 12153)",
-      "publicDomainNote": "Public Domain worldwide (published 1902; composer died 1888).",
-      "coachingCue": "Keep the 4th finger anchored during string-crossing patterns in G minor (6/8) per Dont's footnote; maintain an even, agitated 16th-note pulse.",
-      "bars": [
+        "bb/4:1 g/5:1 d/5:1 bb/4:1 d/5:1 g/5:1 c/5:1 a/5:1 eb/5:1 c/5:1 eb/5:1 a/5:1",
         "d/5:1 bb/5:1 g/5:1 d/5:1 bb/4:1 d/5:1 eb/5:1 c/6:1 a/5:1 eb/5:1 c/5:1 eb/5:1",
         "d/5:1 bb/5:1 g/5:1 d/5:1 bb/4:1 d/5:1 c/5:1 a/5:1 f#/5:1 c/5:1 a/4:1 c/5:1",
-        "bb/4:1 g/5:1 d/5:1 bb/4:1 g/4:1 d/4:1 a/4:1 f#/5:1 c/5:1 a/4:1 f#/4:1 d/4:1",
-        "g/4:1 d/5:1 bb/4:1 g/4:1 d/4:1 bb/3:1 a/4:1 f#/5:1 c/5:1 a/4:1 f#/4:1 d/4:1",
-        "g/4:1 d/5:1 bb/4:1 g/4:1 d/4:1 bb/3:1 f#/4:1 d/5:1 c/5:1 a/4:1 d/4:1 g/3:1",
-        "g/4:1 bb/4:1 d/5:1 g/5:1 d/5:1 bb/4:1 ab/4:1 c/5:1 eb/5:1 ab/5:1 eb/5:1 c/5:1",
-        "g/4:1 bb/4:1 d/5:1 g/5:1 d/5:1 bb/4:1 f#/4:1 a/4:1 c/5:1 f#/5:1 c/5:1 a/4:1",
-        "g/4:1 d/4:1 bb/4:1 g/4:1 d/4:1 bb/3:1 a/4:1 f#/4:1 d/4:1 c/4:1 a/3:1 d/4:1",
-        "g/5:1 f/5:1 eb/5:1 d/5:1 c/5:1 bb/4:1 a/4:1 g/4:1 f#/4:1 g/4:1 d/4:1 bb/3:1",
-        "a/5:1 g/5:1 f#/5:1 eb/5:1 d/5:1 c/5:1 bb/4:1 a/4:1 g/4:1 f#/4:1 g/4:1 d/4:1",
-        "bb/5:1 a/5:1 g/5:1 f/5:1 eb/5:1 d/5:1 c/5:1 bb/4:1 a/4:1 g/4:1 f#/4:1 d/4:1",
-        "g/5:1 f/5:1 eb/5:1 d/5:1 c/5:1 bb/4:1 a/4:1 g/4:1 f/4:1 eb/4:1 d/4:1 c/4:1"
-      ]
-    },
-    {
-      "id": "dont_37_16_p5",
-      "composer": "Jakob Dont",
-      "workTitle": "24 Preparatory Exercises, Op. 37 — No. 16 in G Minor",
-      "sectionLabel": "Part 5 (Bars 39–50)",
-      "barRange": "Bars 39–50",
-      "barCount": 12,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "agility",
-      "keySignature": "Gm",
-      "timeSignature": {
-        "beats": 6,
-        "beatValue": 8
-      },
-      "tempoBpm": 116,
-      "tempoMarking": "Allegretto agitato",
-      "difficulty": 7,
-      "lhStrain": 4,
-      "rhStrain": 3,
-      "physicalLoad": "high",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Jakob Dont, 24 Preparatory Exercises to Kreutzer & Rode, Op. 37 (New York: G. Schirmer, 1902, Plate 12153)",
-      "publicDomainNote": "Public Domain worldwide (published 1902; composer died 1888).",
-      "coachingCue": "Keep the 4th finger anchored during string-crossing patterns in G minor (6/8) per Dont's footnote; maintain an even, agitated 16th-note pulse.",
-      "bars": [
         "bb/4:1 g/5:1 d/5:1 bb/4:1 g/4:1 d/4:1 a/4:1 f#/5:1 c/5:1 a/4:1 f#/4:1 d/4:1",
         "g/4:1 d/5:1 bb/4:1 g/4:1 d/4:1 bb/3:1 a/4:1 f#/5:1 c/5:1 a/4:1 f#/4:1 d/4:1",
         "g/4:1 d/5:1 bb/4:1 g/4:1 d/4:1 bb/3:1 f#/4:1 d/5:1 c/5:1 a/4:1 d/4:1 g/3:1",
@@ -2768,12 +1877,66 @@
       ]
     },
     {
-      "id": "dont_37_17_p1",
+      "id": "dont_37_17",
       "composer": "Jakob Dont",
       "workTitle": "24 Preparatory Exercises, Op. 37 — No. 17 in D Minor",
-      "sectionLabel": "Part 1 (Bars 1–12)",
-      "barRange": "Bars 1–12",
-      "barCount": 12,
+      "sectionLabel": "Complete Study (65 bars)",
+      "barRange": "Bars 1–65",
+      "barCount": 65,
+      "totalBars": 65,
+      "startBarNumber": 1,
+      "avgEventsPerBar": 15.8,
+      "cutPoints": [
+        0,
+        4,
+        8,
+        12,
+        16,
+        20,
+        24,
+        28,
+        32,
+        36,
+        40,
+        44,
+        48,
+        52,
+        53,
+        56,
+        60
+      ],
+      "legacySections": [
+        {
+          "id": "dont_37_17_p1",
+          "startBar": 0,
+          "barCount": 12
+        },
+        {
+          "id": "dont_37_17_p2",
+          "startBar": 12,
+          "barCount": 12
+        },
+        {
+          "id": "dont_37_17_p3",
+          "startBar": 24,
+          "barCount": 12
+        },
+        {
+          "id": "dont_37_17_p4",
+          "startBar": 36,
+          "barCount": 12
+        },
+        {
+          "id": "dont_37_17_p5",
+          "startBar": 48,
+          "barCount": 12
+        },
+        {
+          "id": "dont_37_17_p6",
+          "startBar": 53,
+          "barCount": 12
+        }
+      ],
       "targetStrings": [
         "D",
         "A",
@@ -2795,6 +1958,7 @@
       "sourceAttribution": "Jakob Dont, 24 Preparatory Exercises to Kreutzer & Rode, Op. 37 (New York: G. Schirmer, 1902, Plate 12153)",
       "publicDomainNote": "Public Domain worldwide (published 1902; composer died 1888).",
       "coachingCue": "Keep the right wrist supple for continuous bariolage oscillations in D minor (4/4); bring out the accented half-bar melody notes cleanly.",
+      "bariolage": true,
       "bars": [
         "d/4:1 a/4:1 bb/4:1 a/4:1 bb/4:1 a/4:1 bb/4:1 a/4:1 bb/4:1 a/4:1 bb/4:1 a/4:1 bb/4:1 a/4:1 bb/4:1 a/4:1",
         "d/5:1 a/4:1 bb/4:1 a/4:1 bb/4:1 a/4:1 bb/4:1 a/4:1 f/5:1 a/4:1 bb/4:1 a/4:1 bb/4:1 a/4:1 bb/4:1 a/4:1",
@@ -2807,39 +1971,7 @@
         "a/4:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1",
         "g/5:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1 a/5:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1",
         "bb/5:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1 g/5:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1",
-        "a/4:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1 c/6:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1"
-      ],
-      "bariolage": true
-    },
-    {
-      "id": "dont_37_17_p2",
-      "composer": "Jakob Dont",
-      "workTitle": "24 Preparatory Exercises, Op. 37 — No. 17 in D Minor",
-      "sectionLabel": "Part 2 (Bars 13–24)",
-      "barRange": "Bars 13–24",
-      "barCount": 12,
-      "targetStrings": [
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "bowing",
-      "keySignature": "Dm",
-      "timeSignature": {
-        "beats": 4,
-        "beatValue": 4
-      },
-      "tempoBpm": 72,
-      "tempoMarking": "Andante con moto",
-      "difficulty": 7,
-      "lhStrain": 3,
-      "rhStrain": 4,
-      "physicalLoad": "high",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Jakob Dont, 24 Preparatory Exercises to Kreutzer & Rode, Op. 37 (New York: G. Schirmer, 1902, Plate 12153)",
-      "publicDomainNote": "Public Domain worldwide (published 1902; composer died 1888).",
-      "coachingCue": "Keep the right wrist supple for continuous bariolage oscillations in D minor (4/4); bring out the accented half-bar melody notes cleanly.",
-      "bars": [
+        "a/4:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1 c/6:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1",
         "bb/5:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1 a/5:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1",
         "g/4:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1 bb/5:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1",
         "a/5:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1 g/4:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1",
@@ -2851,39 +1983,7 @@
         "e/4:1 a/4:1 b/4:1 a/4:1 b/4:1 a/4:1 b/4:1 a/4:1 c/5:1 a/4:1 b/4:1 a/4:1 b/4:1 a/4:1 b/4:1 a/4:1",
         "e/4:1 a/4:1 b/4:1 a/4:1 b/4:1 a/4:1 b/4:1 a/4:1 g#/5:1 a/4:1 b/4:1 a/4:1 b/4:1 a/4:1 b/4:1 a/4:1",
         "d/4:1 a/4:1 bb/4:1 a/4:1 bb/4:1 a/4:1 bb/4:1 a/4:1 bb/4:1 a/4:1 bb/4:1 a/4:1 bb/4:1 a/4:1 bb/4:1 a/4:1",
-        "f/5:1 c/5:1 d/5:1 c/5:1 d/5:1 c/5:1 d/5:1 c/5:1 g/5:1 c/5:1 d/5:1 c/5:1 d/5:1 c/5:1 d/5:1 c/5:1"
-      ],
-      "bariolage": true
-    },
-    {
-      "id": "dont_37_17_p3",
-      "composer": "Jakob Dont",
-      "workTitle": "24 Preparatory Exercises, Op. 37 — No. 17 in D Minor",
-      "sectionLabel": "Part 3 (Bars 25–36)",
-      "barRange": "Bars 25–36",
-      "barCount": 12,
-      "targetStrings": [
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "bowing",
-      "keySignature": "Dm",
-      "timeSignature": {
-        "beats": 4,
-        "beatValue": 4
-      },
-      "tempoBpm": 72,
-      "tempoMarking": "Andante con moto",
-      "difficulty": 7,
-      "lhStrain": 3,
-      "rhStrain": 4,
-      "physicalLoad": "high",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Jakob Dont, 24 Preparatory Exercises to Kreutzer & Rode, Op. 37 (New York: G. Schirmer, 1902, Plate 12153)",
-      "publicDomainNote": "Public Domain worldwide (published 1902; composer died 1888).",
-      "coachingCue": "Keep the right wrist supple for continuous bariolage oscillations in D minor (4/4); bring out the accented half-bar melody notes cleanly.",
-      "bars": [
+        "f/5:1 c/5:1 d/5:1 c/5:1 d/5:1 c/5:1 d/5:1 c/5:1 g/5:1 c/5:1 d/5:1 c/5:1 d/5:1 c/5:1 d/5:1 c/5:1",
         "a/4:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1",
         "a/5:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1 c/6:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1",
         "a/5:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1 g/5:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1",
@@ -2895,39 +1995,7 @@
         "c/5:1 g/5:1 a/5:1 g/5:1 a/5:1 g/5:1 a/5:1 g/5:1 bb/5:1 g/5:1 a/5:1 g/5:1 a/5:1 g/5:1 a/5:1 g/5:1",
         "a/5:1 f/5:1 g/5:1 f/5:1 g/5:1 f/5:1 g/5:1 f/5:1 g/5:1 f/5:1 g/5:1 f/5:1 g/5:1 f/5:1 g/5:1 f/5:1",
         "c/5:1 f/5:1 g/5:1 f/5:1 g/5:1 f/5:1 g/5:1 f/5:1 e/5:1 f/5:1 g/5:1 f/5:1 g/5:1 f/5:1 g/5:1 f/5:1",
-        "d/5:1 g/4:1 a/4:1 g/4:1 a/4:1 g/4:1 a/4:1 g/4:1 f/5:1 g/4:1 a/4:1 g/4:1 a/4:1 g/4:1 a/4:1 g/4:1"
-      ],
-      "bariolage": true
-    },
-    {
-      "id": "dont_37_17_p4",
-      "composer": "Jakob Dont",
-      "workTitle": "24 Preparatory Exercises, Op. 37 — No. 17 in D Minor",
-      "sectionLabel": "Part 4 (Bars 37–48)",
-      "barRange": "Bars 37–48",
-      "barCount": 12,
-      "targetStrings": [
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "bowing",
-      "keySignature": "Dm",
-      "timeSignature": {
-        "beats": 4,
-        "beatValue": 4
-      },
-      "tempoBpm": 72,
-      "tempoMarking": "Andante con moto",
-      "difficulty": 7,
-      "lhStrain": 3,
-      "rhStrain": 4,
-      "physicalLoad": "high",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Jakob Dont, 24 Preparatory Exercises to Kreutzer & Rode, Op. 37 (New York: G. Schirmer, 1902, Plate 12153)",
-      "publicDomainNote": "Public Domain worldwide (published 1902; composer died 1888).",
-      "coachingCue": "Keep the right wrist supple for continuous bariolage oscillations in D minor (4/4); bring out the accented half-bar melody notes cleanly.",
-      "bars": [
+        "d/5:1 g/4:1 a/4:1 g/4:1 a/4:1 g/4:1 a/4:1 g/4:1 f/5:1 g/4:1 a/4:1 g/4:1 a/4:1 g/4:1 a/4:1 g/4:1",
         "e/4:1 g/4:1 a/4:1 g/4:1 a/4:1 g/4:1 a/4:1 g/4:1 f/4:1 g/4:1 a/4:1 g/4:1 a/4:1 g/4:1 a/4:1 g/4:1",
         "e/4:1 g/4:1 a/4:1 g/4:1 a/4:1 g/4:1 a/4:1 g/4:1 d/4:1 g/4:1 a/4:1 g/4:1 a/4:1 g/4:1 a/4:1 g/4:1",
         "a/4:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1 g/5:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1",
@@ -2939,83 +2007,12 @@
         "eb/5:1 a/4:1 bb/4:1 a/4:1 bb/4:1 a/4:1 bb/4:1 a/4:1 bb/4:1 a/4:1 bb/4:1 a/4:1 bb/4:1 a/4:1 bb/4:1 a/4:1",
         "d/4:1 a/4:1 bb/4:1 a/4:1 bb/4:1 a/4:1 bb/4:1 a/4:1 c/4:1 a/4:1 bb/4:1 a/4:1 bb/4:1 a/4:1 bb/4:1 a/4:1",
         "bb/4:1 f/5:1 g/5:1 f/5:1 g/5:1 f/5:1 g/5:1 f/5:1 f/5:1 g/5:1 f/5:1 g/5:1 f/5:1 g/5:1 f/5:1 g/5:1",
-        "a/5:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1 c/6:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1"
-      ],
-      "bariolage": true
-    },
-    {
-      "id": "dont_37_17_p5",
-      "composer": "Jakob Dont",
-      "workTitle": "24 Preparatory Exercises, Op. 37 — No. 17 in D Minor",
-      "sectionLabel": "Part 5 (Bars 49–60)",
-      "barRange": "Bars 49–60",
-      "barCount": 12,
-      "targetStrings": [
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "bowing",
-      "keySignature": "Dm",
-      "timeSignature": {
-        "beats": 4,
-        "beatValue": 4
-      },
-      "tempoBpm": 72,
-      "tempoMarking": "Andante con moto",
-      "difficulty": 7,
-      "lhStrain": 3,
-      "rhStrain": 4,
-      "physicalLoad": "high",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Jakob Dont, 24 Preparatory Exercises to Kreutzer & Rode, Op. 37 (New York: G. Schirmer, 1902, Plate 12153)",
-      "publicDomainNote": "Public Domain worldwide (published 1902; composer died 1888).",
-      "coachingCue": "Keep the right wrist supple for continuous bariolage oscillations in D minor (4/4); bring out the accented half-bar melody notes cleanly.",
-      "bars": [
+        "a/5:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1 c/6:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1",
         "d/6:1 eb/5:1 f/5:1 eb/5:1 f/5:1 eb/5:1 f/5:1 eb/5:1 bb/5:1 eb/5:1 f/5:1 eb/5:1 f/5:1 eb/5:1 f/5:1 eb/5:1",
         "a/4:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1 g#/4:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1",
         "a/4:1 eb/5:1 f/5:1 eb/5:1 f/5:1 eb/5:1 f/5:1 eb/5:1 f/5:1 eb/5:1 f/5:1 eb/5:1 f/5:1 eb/5:1 f/5:1 eb/5:1",
         "c/6:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1 bb/4:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1",
         "a/4:1 f#/5:1 g/5:1 f#/5:1 g/5:1 f#/5:1 g/5:1 f#/5:1 g/5:1 f#/5:1 g/5:1 f#/5:1 g/5:1 f#/5:1 g/5:1 f#/5:1",
-        "a/5:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1 g/4:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1",
-        "g#/5:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1 f/4:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1",
-        "a/4:1 d#/5:1 e/5:1 d#/5:1 e/5:1 d#/5:1 e/5:1 d#/5:1 a/5:1 d#/5:1 e/5:1 d#/5:1 e/5:1 d#/5:1 e/5:1 d#/5:1",
-        "g/5:1 d/5:1 e/5:1 d/5:1 e/5:1 d/5:1 e/5:1 d/5:1 f/4:1 d/5:1 e/5:1 d/5:1 e/5:1 d/5:1 e/5:1 d/5:1",
-        "e/5:1 c/5:1 d/5:1 c/5:1 d/5:1 c/5:1 d/5:1 c/5:1 e/4:1 c/5:1 d/5:1 c/5:1 d/5:1 c/5:1 d/5:1 c/5:1",
-        "d/4:1 a/4:1 bb/4:1 a/4:1 bb/4:1 a/4:1 bb/4:1 a/4:1 bb/4:1 a/4:1 bb/4:1 a/4:1 bb/4:1 a/4:1 bb/4:1 a/4:1",
-        "d/5:1 a/4:1 bb/4:1 a/4:1 bb/4:1 a/4:1 bb/4:1 a/4:1 f/4:1 a/4:1 bb/4:1 a/4:1 bb/4:1 a/4:1 bb/4:1 a/4:1"
-      ],
-      "bariolage": true
-    },
-    {
-      "id": "dont_37_17_p6",
-      "composer": "Jakob Dont",
-      "workTitle": "24 Preparatory Exercises, Op. 37 — No. 17 in D Minor",
-      "sectionLabel": "Part 6 (Bars 54–65)",
-      "barRange": "Bars 54–65",
-      "barCount": 12,
-      "targetStrings": [
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "bowing",
-      "keySignature": "Dm",
-      "timeSignature": {
-        "beats": 4,
-        "beatValue": 4
-      },
-      "tempoBpm": 72,
-      "tempoMarking": "Andante con moto",
-      "difficulty": 7,
-      "lhStrain": 3,
-      "rhStrain": 4,
-      "physicalLoad": "high",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Jakob Dont, 24 Preparatory Exercises to Kreutzer & Rode, Op. 37 (New York: G. Schirmer, 1902, Plate 12153)",
-      "publicDomainNote": "Public Domain worldwide (published 1902; composer died 1888).",
-      "coachingCue": "Keep the right wrist supple for continuous bariolage oscillations in D minor (4/4); bring out the accented half-bar melody notes cleanly.",
-      "bars": [
         "a/5:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1 g/4:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1",
         "g#/5:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1 f/4:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1 f/5:1 e/5:1",
         "a/4:1 d#/5:1 e/5:1 d#/5:1 e/5:1 d#/5:1 e/5:1 d#/5:1 a/5:1 d#/5:1 e/5:1 d#/5:1 e/5:1 d#/5:1 e/5:1 d#/5:1",
@@ -3028,16 +2025,66 @@
         "d/4:1 a/4:1 bb/4:1 a/4:1 bb/4:1 a/4:1 bb/4:1 a/4:1 bb/4:1 a/4:1 bb/4:1 a/4:1 bb/4:1 a/4:1 bb/4:1 a/4:1",
         "f/4:1 a/4:1 bb/4:1 a/4:1 bb/4:1 a/4:1 bb/4:1 a/4:1 a/4:1 bb/4:1 a/4:1 bb/4:1 a/4:1 bb/4:1 a/4:1 bb/4:1",
         "d/4:16"
-      ],
-      "bariolage": true
+      ]
     },
     {
-      "id": "dont_37_18_p1",
+      "id": "dont_37_18",
       "composer": "Jakob Dont",
       "workTitle": "24 Preparatory Exercises, Op. 37 — No. 18 in A Major",
-      "sectionLabel": "Allegro · Part 1 (Bars 1–13)",
-      "barRange": "Bars 1–13",
-      "barCount": 13,
+      "sectionLabel": "Allegro (66 bars)",
+      "barRange": "Bars 1–66",
+      "barCount": 66,
+      "totalBars": 66,
+      "startBarNumber": 1,
+      "avgEventsPerBar": 7.8,
+      "cutPoints": [
+        0,
+        4,
+        8,
+        12,
+        13,
+        16,
+        20,
+        24,
+        26,
+        28,
+        32,
+        36,
+        39,
+        40,
+        44,
+        48,
+        52,
+        56,
+        60
+      ],
+      "legacySections": [
+        {
+          "id": "dont_37_18_p1",
+          "startBar": 0,
+          "barCount": 13
+        },
+        {
+          "id": "dont_37_18_p2",
+          "startBar": 13,
+          "barCount": 13
+        },
+        {
+          "id": "dont_37_18_p3",
+          "startBar": 26,
+          "barCount": 13
+        },
+        {
+          "id": "dont_37_18_p4",
+          "startBar": 39,
+          "barCount": 13
+        },
+        {
+          "id": "dont_37_18_p5",
+          "startBar": 52,
+          "barCount": 14
+        }
+      ],
       "targetStrings": [
         "G",
         "D",
@@ -3073,39 +2120,7 @@
         "a#/4:1 g#/5:1 e/5:1 g#/5:1 b/4:1 f#/5:1 d/5:1 f#/5:1",
         "b/4:1 a/5:1 f#/5:1 a/5:1 b/4:1 g#/5:1 e/5:1 g#/5:1",
         "b/4:1 f#/5:1 d/5:1 f#/5:1 b/4:1 e/5:1 c#/5:1 e/5:1",
-        "e#/4:1 c#/5:1 a/4:1 c#/5:1 f#/4:1 c#/5:1 a/4:1 c#/5:1"
-      ]
-    },
-    {
-      "id": "dont_37_18_p2",
-      "composer": "Jakob Dont",
-      "workTitle": "24 Preparatory Exercises, Op. 37 — No. 18 in A Major",
-      "sectionLabel": "Allegro · Part 2 (Bars 14–26)",
-      "barRange": "Bars 14–26",
-      "barCount": 13,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "bowing",
-      "keySignature": "A",
-      "timeSignature": {
-        "beats": 2,
-        "beatValue": 4
-      },
-      "tempoBpm": 112,
-      "tempoMarking": "Allegro",
-      "difficulty": 7,
-      "lhStrain": 3,
-      "rhStrain": 4,
-      "physicalLoad": "high",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Jakob Dont, 24 Preparatory Exercises to Kreutzer & Rode, Op. 37 (New York: G. Schirmer, 1902, Plate 12153)",
-      "publicDomainNote": "Public Domain worldwide (published 1902; composer died 1888).",
-      "coachingCue": "Keep left-hand fingers down in double-stop frames while playing crisp broken 16ths in A major (2/4); practice both détaché and martelé.",
-      "bars": [
+        "e#/4:1 c#/5:1 a/4:1 c#/5:1 f#/4:1 c#/5:1 a/4:1 c#/5:1",
         "d/4:1 b/4:1 f#/4:1 b/4:1 d/4:1 a/4:1 f#/4:1 g#/4:1",
         "c#/4:1 a/4:1 e/4:1 a/4:1 d/4:1 b/4:1 f#/4:1 b/4:1",
         "e/4:1 b/4:1 g#/4:1 b/4:1 e/4:1 a/4:1 f#/4:1 g#/4:1",
@@ -3118,39 +2133,7 @@
         "e/5:1 g#/5:1 b/4:1 g#/5:1 d/5:1 f#/5:1 b/4:1 f#/5:1",
         "c#/5:1 e/5:1 a/4:1 e/5:1 b/4:1 d#/5:1 a/4:1 d#/5:1",
         "e/5:1 g#/5:1 b/4:1 g#/5:1 e/5:1 a/5:1 c#/5:1 a/5:1",
-        "d#/5:1 f#/5:1 b/4:1 f#/5:1 d#/5:1 a/5:1 b/4:1 f#/5:1"
-      ]
-    },
-    {
-      "id": "dont_37_18_p3",
-      "composer": "Jakob Dont",
-      "workTitle": "24 Preparatory Exercises, Op. 37 — No. 18 in A Major",
-      "sectionLabel": "Allegro · Part 3 (Bars 27–39)",
-      "barRange": "Bars 27–39",
-      "barCount": 13,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "bowing",
-      "keySignature": "A",
-      "timeSignature": {
-        "beats": 2,
-        "beatValue": 4
-      },
-      "tempoBpm": 112,
-      "tempoMarking": "Allegro",
-      "difficulty": 7,
-      "lhStrain": 3,
-      "rhStrain": 4,
-      "physicalLoad": "high",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Jakob Dont, 24 Preparatory Exercises to Kreutzer & Rode, Op. 37 (New York: G. Schirmer, 1902, Plate 12153)",
-      "publicDomainNote": "Public Domain worldwide (published 1902; composer died 1888).",
-      "coachingCue": "Keep left-hand fingers down in double-stop frames while playing crisp broken 16ths in A major (2/4); practice both détaché and martelé.",
-      "bars": [
+        "d#/5:1 f#/5:1 b/4:1 f#/5:1 d#/5:1 a/5:1 b/4:1 f#/5:1",
         "e/5:1 g#/5:1 b/4:1 g#/5:1 d/5:1 f#/5:1 b/4:1 f#/5:1",
         "c#/5:1 e/5:1 a/4:1 e/5:1 b/4:1 d/5:1 g#/4:1 d/5:1",
         "c#/5:1 e/5:1 a/4:1 e/5:1 b/4:1 d/5:1 g#/4:1 d/5:1",
@@ -3163,39 +2146,7 @@
         "c/5:1 g/5:1 e/5:1 g/5:1 c/5:1 f/5:1 d/5:1 f/5:1",
         "c/5:1 g/5:1 e/5:1 g/5:1 c/5:1 f/5:1 d/5:1 g/5:1",
         "g/4:1 e/5:1 c/5:1 e/5:1 g/4:1 d/5:1 b/4:1 d/5:1",
-        "c/5:1 g/5:1 e/5:1 g/5:1 c/5:1 f/5:1 d/5:1 f/5:1"
-      ]
-    },
-    {
-      "id": "dont_37_18_p4",
-      "composer": "Jakob Dont",
-      "workTitle": "24 Preparatory Exercises, Op. 37 — No. 18 in A Major",
-      "sectionLabel": "Allegro · Part 4 (Bars 40–52)",
-      "barRange": "Bars 40–52",
-      "barCount": 13,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "bowing",
-      "keySignature": "A",
-      "timeSignature": {
-        "beats": 2,
-        "beatValue": 4
-      },
-      "tempoBpm": 112,
-      "tempoMarking": "Allegro",
-      "difficulty": 7,
-      "lhStrain": 3,
-      "rhStrain": 4,
-      "physicalLoad": "high",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Jakob Dont, 24 Preparatory Exercises to Kreutzer & Rode, Op. 37 (New York: G. Schirmer, 1902, Plate 12153)",
-      "publicDomainNote": "Public Domain worldwide (published 1902; composer died 1888).",
-      "coachingCue": "Keep left-hand fingers down in double-stop frames while playing crisp broken 16ths in A major (2/4); practice both détaché and martelé.",
-      "bars": [
+        "c/5:1 g/5:1 e/5:1 g/5:1 c/5:1 f/5:1 d/5:1 f/5:1",
         "c/5:1 g/5:1 e/5:1 g/5:1 c/5:1 f/5:1 d/5:1 f/5:1",
         "c/5:1 g/5:1 e/5:1 g/5:1 c/5:1 f/5:1 d/5:1 g/5:1",
         "g/4:1 e/5:1 c/5:1 e/5:1 g/4:1 d/5:1 b/4:1 d/5:1",
@@ -3208,39 +2159,7 @@
         "c#/4:1 a/4:1 e/4:1 a/4:1 d/4:1 b/4:1 f#/4:1 b/4:1",
         "e/4:1 c#/5:1 a/4:1 c#/5:1 f#/4:1 d/5:1 b/4:1 d/5:1",
         "g#/4:1 e/5:1 c#/5:1 e/5:1 a/4:1 f#/5:1 d/5:1 f#/5:1",
-        "b/4:1 g#/5:1 e/5:1 g#/5:1 a/4:1 f#/5:1 d/5:1 f#/5:1"
-      ]
-    },
-    {
-      "id": "dont_37_18_p5",
-      "composer": "Jakob Dont",
-      "workTitle": "24 Preparatory Exercises, Op. 37 — No. 18 in A Major",
-      "sectionLabel": "Allegro · Part 5 (Bars 53–66)",
-      "barRange": "Bars 53–66",
-      "barCount": 14,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "bowing",
-      "keySignature": "A",
-      "timeSignature": {
-        "beats": 2,
-        "beatValue": 4
-      },
-      "tempoBpm": 112,
-      "tempoMarking": "Allegro",
-      "difficulty": 7,
-      "lhStrain": 3,
-      "rhStrain": 4,
-      "physicalLoad": "high",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Jakob Dont, 24 Preparatory Exercises to Kreutzer & Rode, Op. 37 (New York: G. Schirmer, 1902, Plate 12153)",
-      "publicDomainNote": "Public Domain worldwide (published 1902; composer died 1888).",
-      "coachingCue": "Keep left-hand fingers down in double-stop frames while playing crisp broken 16ths in A major (2/4); practice both détaché and martelé.",
-      "bars": [
+        "b/4:1 g#/5:1 e/5:1 g#/5:1 a/4:1 f#/5:1 d/5:1 f#/5:1",
         "e/5:1 c#/5:1 a/4:1 e/4:1 d/5:1 b/4:1 g#/4:1 e/4:1",
         "c#/5:1 a/4:1 e/4:1 c#/4:1 b/4:1 g#/4:1 e/4:1 b/3:1",
         "a/4:1 e/5:1 c#/5:1 e/5:1 b/4:1 d/5:1 g#/4:1 d/5:1",
@@ -3258,12 +2177,44 @@
       ]
     },
     {
-      "id": "dont_37_19_p1",
+      "id": "dont_37_19",
       "composer": "Jakob Dont",
       "workTitle": "24 Preparatory Exercises, Op. 37 — No. 19 in D Minor",
-      "sectionLabel": "Andante · Part 1 (Bars 1–11)",
-      "barRange": "Bars 1–11",
-      "barCount": 11,
+      "sectionLabel": "Andante (33 bars)",
+      "barRange": "Bars 1–33",
+      "barCount": 33,
+      "totalBars": 33,
+      "startBarNumber": 1,
+      "avgEventsPerBar": 5.3,
+      "cutPoints": [
+        0,
+        4,
+        8,
+        11,
+        12,
+        16,
+        20,
+        22,
+        24,
+        28
+      ],
+      "legacySections": [
+        {
+          "id": "dont_37_19_p1",
+          "startBar": 0,
+          "barCount": 11
+        },
+        {
+          "id": "dont_37_19_p2",
+          "startBar": 11,
+          "barCount": 11
+        },
+        {
+          "id": "dont_37_19_p3",
+          "startBar": 22,
+          "barCount": 11
+        }
+      ],
       "targetStrings": [
         "G",
         "D",
@@ -3297,39 +2248,7 @@
         "a/4+f/5:4 g/4+e/5:2 a/4+f/5:2 bb/4+g/5:2 a/4+f/5:2 g/4+e/5:2 f/4+d/5:2",
         "e/4+c/5:2 f/4+d/5:2 g/4+e/5:2 f/4+d/5:2 e/4+c/5:4 c/4+c/5:4",
         "c/4+a/4:2 d/4+bb/4:2 e/4+c/5:2 d/4+bb/4:2 c/4+a/4:2 d/4+bb/4:2 e/4+c/5:2 f/4+d/5:2",
-        "g/4+e/5:4 f/4+d/5:2 e/4+c/5:2 d/4+bb/4:2 c/4+a/4:2 d/4+bb/4:2 e/4+c/5:2"
-      ]
-    },
-    {
-      "id": "dont_37_19_p2",
-      "composer": "Jakob Dont",
-      "workTitle": "24 Preparatory Exercises, Op. 37 — No. 19 in D Minor",
-      "sectionLabel": "Andante · Part 2 (Bars 12–22)",
-      "barRange": "Bars 12–22",
-      "barCount": 11,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "double_stops",
-      "keySignature": "Dm",
-      "timeSignature": {
-        "beats": 4,
-        "beatValue": 4
-      },
-      "tempoBpm": 66,
-      "tempoMarking": "Andante",
-      "difficulty": 7,
-      "lhStrain": 4,
-      "rhStrain": 3,
-      "physicalLoad": "high",
-      "supportsBowingVariants": false,
-      "sourceAttribution": "Jakob Dont, 24 Preparatory Exercises to Kreutzer & Rode, Op. 37 (New York: G. Schirmer, 1902, Plate 12153)",
-      "publicDomainNote": "Public Domain worldwide (published 1902; composer died 1888).",
-      "coachingCue": "Balance both voices evenly in D-minor double stops (4/4); listen for pure thirds, sixths, and octaves with relaxed left-hand thumb contact.",
-      "bars": [
+        "g/4+e/5:4 f/4+d/5:2 e/4+c/5:2 d/4+bb/4:2 c/4+a/4:2 d/4+bb/4:2 e/4+c/5:2",
         "f/4+a/4:8 R:2 c/5+a/5:2 bb/4+g/5:2 g/4+e/5:2",
         "f/4+a/4:8 a/4+f/5:2 g/4+e/5:2 f/4+d/5:2 e/4+c#/5:2",
         "d/4+f/4:4 e/4+g/4:2 f/4+a/4:2 g/4+bb/4:2 f/4+a/4:2 e/4+g/4:2 d/4+f/4:2",
@@ -3340,39 +2259,7 @@
         "d/4+f/4:2 e/4+g/4:2 f/4+a/4:2 g/4+bb/4:2 a/4+c/5:2 g/4+bb/4:2 f/4+a/4:2 e/4+g/4:2",
         "f/4+a/4:4 e/4+g/4:4 d/4+f/4:4 c#/4+e/4:4",
         "d/4+f/4:4 a/4+f/5:4 bb/4+g/5:4 a/4+f/5:4",
-        "g/4+e/5:2 a/4+f/5:2 bb/4+g/5:2 a/4+f/5:2 g/4+e/5:2 f/4+d/5:2 e/4+c#/5:2 d/4+b/4:2"
-      ]
-    },
-    {
-      "id": "dont_37_19_p3",
-      "composer": "Jakob Dont",
-      "workTitle": "24 Preparatory Exercises, Op. 37 — No. 19 in D Minor",
-      "sectionLabel": "Andante · Part 3 (Bars 23–33)",
-      "barRange": "Bars 23–33",
-      "barCount": 11,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "double_stops",
-      "keySignature": "Dm",
-      "timeSignature": {
-        "beats": 4,
-        "beatValue": 4
-      },
-      "tempoBpm": 66,
-      "tempoMarking": "Andante",
-      "difficulty": 7,
-      "lhStrain": 4,
-      "rhStrain": 3,
-      "physicalLoad": "high",
-      "supportsBowingVariants": false,
-      "sourceAttribution": "Jakob Dont, 24 Preparatory Exercises to Kreutzer & Rode, Op. 37 (New York: G. Schirmer, 1902, Plate 12153)",
-      "publicDomainNote": "Public Domain worldwide (published 1902; composer died 1888).",
-      "coachingCue": "Balance both voices evenly in D-minor double stops (4/4); listen for pure thirds, sixths, and octaves with relaxed left-hand thumb contact.",
-      "bars": [
+        "g/4+e/5:2 a/4+f/5:2 bb/4+g/5:2 a/4+f/5:2 g/4+e/5:2 f/4+d/5:2 e/4+c#/5:2 d/4+b/4:2",
         "c#/4+a/4:4 R:2 d/4+f/4:2 e/4+g/4:2 f/4+a/4:2 g/4+bb/4:2 f/4+a/4:2",
         "e/4+g/4:4 R:2 g/4+bb/4:2 a/4+c/5:2 bb/4+d/5:2 a/4+c/5:2 g/4+bb/4:2",
         "f/4+a/4:4 e/4+g/4:2 f/4+a/4:2 g/4+bb/4:2 f/4+a/4:2 e/4+g/4:2 d/4+f/4:2",
@@ -3387,12 +2274,43 @@
       ]
     },
     {
-      "id": "dont_37_20_p1",
+      "id": "dont_37_20",
       "composer": "Jakob Dont",
       "workTitle": "24 Preparatory Exercises, Op. 37 — No. 20 in D Major",
-      "sectionLabel": "Allegretto vivo · Part 1 (Bars 1–11)",
-      "barRange": "Bars 1–11",
-      "barCount": 11,
+      "sectionLabel": "Allegretto vivo (28 bars)",
+      "barRange": "Bars 1–28",
+      "barCount": 28,
+      "totalBars": 28,
+      "startBarNumber": 1,
+      "avgEventsPerBar": 17.8,
+      "cutPoints": [
+        0,
+        4,
+        8,
+        11,
+        12,
+        16,
+        17,
+        20,
+        24
+      ],
+      "legacySections": [
+        {
+          "id": "dont_37_20_p1",
+          "startBar": 0,
+          "barCount": 11
+        },
+        {
+          "id": "dont_37_20_p2",
+          "startBar": 11,
+          "barCount": 11
+        },
+        {
+          "id": "dont_37_20_p3",
+          "startBar": 17,
+          "barCount": 11
+        }
+      ],
       "targetStrings": [
         "G",
         "D",
@@ -3426,82 +2344,13 @@
         "a/5:1 c#/6:1 a/5:1 e/5:1 c#/5:1 a/4:1 e/5:1 c#/5:1 a/4:1 e/4:1 c#/4:1 a/3:1 e/4:1 g#/4:1 b/4:1 d/5:1 f#/5:1 e/5:1",
         "e/5:1 g#/5:1 a/5:1 b/5:1 c#/6:1 b/5:1 a/5:1 g#/5:1 f#/5:1 e/5:1 d#/5:1 c#/5:1 b/4:1 d#/5:1 f#/5:1 a/5:1 b/5:1 d#/6:1",
         "e/5:1 g#/5:1 a/5:1 b/5:1 c#/6:1 b/5:1 a/5:1 g#/5:1 f#/5:1 e/5:1 d/5:1 c#/5:1 b/4:1 d/5:1 f#/5:1 a/5:1 d/6:1 b/5:1",
-        "g#/5:1 b/5:1 e/6:1 b/5:1 g#/5:1 e/5:1 a/5:1 c#/6:1 e/6:1 c#/6:1 a/5:1 e/5:1 b/4:1 d#/5:1 f#/5:1 a/5:1 b/5:1 d#/6:1"
-      ]
-    },
-    {
-      "id": "dont_37_20_p2",
-      "composer": "Jakob Dont",
-      "workTitle": "24 Preparatory Exercises, Op. 37 — No. 20 in D Major",
-      "sectionLabel": "Allegretto vivo · Part 2 (Bars 12–22)",
-      "barRange": "Bars 12–22",
-      "barCount": 11,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "agility",
-      "keySignature": "D",
-      "timeSignature": {
-        "beats": 9,
-        "beatValue": 8
-      },
-      "tempoBpm": 112,
-      "tempoMarking": "Allegretto vivo",
-      "difficulty": 8,
-      "lhStrain": 4,
-      "rhStrain": 4,
-      "physicalLoad": "high",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Jakob Dont, 24 Preparatory Exercises to Kreutzer & Rode, Op. 37 (New York: G. Schirmer, 1902, Plate 12153)",
-      "publicDomainNote": "Public Domain worldwide (published 1902; composer died 1888).",
-      "coachingCue": "Keep 16th-note sextuplet groupings light and buoyant in D major (9/8); pivot cleanly across strings on every compound beat.",
-      "bars": [
+        "g#/5:1 b/5:1 e/6:1 b/5:1 g#/5:1 e/5:1 a/5:1 c#/6:1 e/6:1 c#/6:1 a/5:1 e/5:1 b/4:1 d#/5:1 f#/5:1 a/5:1 b/5:1 d#/6:1",
         "e/6:1 b/5:1 g#/5:1 e/5:1 b/4:1 g#/4:1 e/5:1 b/4:1 g#/4:1 e/4:1 b/3:1 g#/3:1 a/4:1 c#/5:1 e/5:1 g/5:1 a/5:1 c#/6:1",
         "d/6:1 a/5:1 f#/5:1 d/5:1 a/4:1 f#/4:1 d/5:1 a/4:1 f#/4:1 d/4:1 a/3:1 g/3:1 g/4:1 b/4:1 d/5:1 f#/5:1 g/5:1 b/5:1",
         "c#/6:1 a/5:1 e/5:1 c#/5:1 a/4:1 e/4:1 b/5:1 g/5:1 e/5:1 b/4:1 g/4:1 e/4:1 a/4:1 c#/5:1 e/5:1 g/5:1 a/5:1 c#/6:1",
         "d/5:1 f#/5:1 a/5:1 d/6:1 f#/6:1 d/6:1 e/5:1 g/5:1 b/5:1 e/6:1 g/6:1 e/6:1 f#/4:1 a/4:1 c#/5:1 e/5:1 f#/5:1 a/5:1",
         "b/5:1 a/5:1 g/5:1 f#/5:1 e/5:1 d/5:1 c#/5:1 b/4:1 a/4:1 g/4:1 f#/4:1 e/4:1 d/4:1 e/4:1 f#/4:1 g/4:1 a/4:1 b/4:1",
         "c#/5:1 d/5:1 e/5:1 f#/5:1 g/5:1 a/5:1 b/5:1 a/5:1 g/5:1 f#/5:1 e/5:1 d/5:1 c#/5:1 d/5:1 e/5:1 f#/5:1 g/5:1 a/5:1",
-        "d/5:1 f#/5:1 g#/5:1 a/5:1 b/5:1 a/5:1 g/5:1 f#/5:1 e/5:1 d/5:1 c#/5:1 b/4:1 a/4:1 d/5:1 f#/5:1 a/5:1 d/6:1 a/5:1",
-        "d/5:1 f#/5:1 g#/5:1 a/5:1 b/5:1 a/5:1 g/5:1 f#/5:1 e/5:1 d/5:1 c#/5:1 b/4:1 a/4:1 c#/5:1 e/5:1 g/5:1 c#/6:1 g/5:1",
-        "f#/5:1 a/5:1 g/5:1 f#/5:1 e/5:1 d/5:1 c#/5:1 e/5:1 a/5:1 c#/6:1 e/6:1 a/5:1 g#/4:1 b/4:1 d/5:1 f#/5:1 g#/5:1 b/5:1",
-        "a/5:1 b/5:1 a/5:1 g#/5:1 f#/5:1 e/5:1 d/5:1 f#/5:1 a/5:1 d/6:1 f#/6:1 d/6:1 g#/4:1 b/4:1 d/5:1 f#/5:1 g#/5:1 b/5:1",
-        "a/5:1 b/5:1 a/5:1 g/5:1 f#/5:1 e/5:1 g/5:1 a/5:1 g/5:1 f#/5:1 e/5:1 d/5:1 f#/5:1 g/5:1 f#/5:1 e/5:1 d/5:1 c#/5:1"
-      ]
-    },
-    {
-      "id": "dont_37_20_p3",
-      "composer": "Jakob Dont",
-      "workTitle": "24 Preparatory Exercises, Op. 37 — No. 20 in D Major",
-      "sectionLabel": "Allegretto vivo · Part 3 (Bars 18–28)",
-      "barRange": "Bars 18–28",
-      "barCount": 11,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "agility",
-      "keySignature": "D",
-      "timeSignature": {
-        "beats": 9,
-        "beatValue": 8
-      },
-      "tempoBpm": 112,
-      "tempoMarking": "Allegretto vivo",
-      "difficulty": 8,
-      "lhStrain": 4,
-      "rhStrain": 4,
-      "physicalLoad": "high",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Jakob Dont, 24 Preparatory Exercises to Kreutzer & Rode, Op. 37 (New York: G. Schirmer, 1902, Plate 12153)",
-      "publicDomainNote": "Public Domain worldwide (published 1902; composer died 1888).",
-      "coachingCue": "Keep 16th-note sextuplet groupings light and buoyant in D major (9/8); pivot cleanly across strings on every compound beat.",
-      "bars": [
         "d/5:1 f#/5:1 g#/5:1 a/5:1 b/5:1 a/5:1 g/5:1 f#/5:1 e/5:1 d/5:1 c#/5:1 b/4:1 a/4:1 d/5:1 f#/5:1 a/5:1 d/6:1 a/5:1",
         "d/5:1 f#/5:1 g#/5:1 a/5:1 b/5:1 a/5:1 g/5:1 f#/5:1 e/5:1 d/5:1 c#/5:1 b/4:1 a/4:1 c#/5:1 e/5:1 g/5:1 c#/6:1 g/5:1",
         "f#/5:1 a/5:1 g/5:1 f#/5:1 e/5:1 d/5:1 c#/5:1 e/5:1 a/5:1 c#/6:1 e/6:1 a/5:1 g#/4:1 b/4:1 d/5:1 f#/5:1 g#/5:1 b/5:1",
@@ -3516,12 +2365,43 @@
       ]
     },
     {
-      "id": "dont_37_21_p1",
+      "id": "dont_37_21",
       "composer": "Jakob Dont",
       "workTitle": "24 Preparatory Exercises, Op. 37 — No. 21 in E Minor",
-      "sectionLabel": "Allegro assai · Part 1 (Bars 1–12)",
-      "barRange": "Bars 1–12",
-      "barCount": 12,
+      "sectionLabel": "Allegro assai (36 bars)",
+      "barRange": "Bars 1–36",
+      "barCount": 36,
+      "totalBars": 36,
+      "startBarNumber": 1,
+      "avgEventsPerBar": 11.6,
+      "cutPoints": [
+        0,
+        4,
+        8,
+        12,
+        16,
+        20,
+        24,
+        28,
+        32
+      ],
+      "legacySections": [
+        {
+          "id": "dont_37_21_p1",
+          "startBar": 0,
+          "barCount": 12
+        },
+        {
+          "id": "dont_37_21_p2",
+          "startBar": 12,
+          "barCount": 12
+        },
+        {
+          "id": "dont_37_21_p3",
+          "startBar": 24,
+          "barCount": 12
+        }
+      ],
       "targetStrings": [
         "G",
         "D",
@@ -3556,39 +2436,7 @@
         "f#/5:2 g/5:2 e/5:2 c#/5:2 a/4:2 b/4:2 g/4:2 e/4:2 a#/5:2 b/5:2 g/5:2 e/5:2",
         "f#/5:2 g/5:2 e/5:2 c#/5:2 d#/5:2 e/5:2 c#/5:2 a#/4:2 b/4:2 c#/5:2 a#/4:2 f#/4:2",
         "f#/5:2 g/5:2 e/5:2 c#/5:2 a/4:2 b/4:2 g/4:2 e/4:2 a#/5:2 b/5:2 g/5:2 e/5:2",
-        "f#/5:2 g/5:2 e/5:2 c#/5:2 d#/5:2 e/5:2 c#/5:2 a#/4:2 b/4:2 c#/5:2 a#/4:2 f#/4:2"
-      ]
-    },
-    {
-      "id": "dont_37_21_p2",
-      "composer": "Jakob Dont",
-      "workTitle": "24 Preparatory Exercises, Op. 37 — No. 21 in E Minor",
-      "sectionLabel": "Allegro assai · Part 2 (Bars 13–24)",
-      "barRange": "Bars 13–24",
-      "barCount": 12,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "shifting",
-      "keySignature": "Em",
-      "timeSignature": {
-        "beats": 3,
-        "beatValue": 2
-      },
-      "tempoBpm": 132,
-      "tempoMarking": "Allegro assai",
-      "difficulty": 7,
-      "lhStrain": 4,
-      "rhStrain": 3,
-      "physicalLoad": "high",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Jakob Dont, 24 Preparatory Exercises to Kreutzer & Rode, Op. 37 (New York: G. Schirmer, 1902, Plate 12153)",
-      "publicDomainNote": "Public Domain worldwide (published 1902; composer died 1888).",
-      "coachingCue": "Release thumb pressure on wide-interval shifts in E minor (3/2); shape each 12-eighth-note phrase with one sweeping bow arc.",
-      "bars": [
+        "f#/5:2 g/5:2 e/5:2 c#/5:2 d#/5:2 e/5:2 c#/5:2 a#/4:2 b/4:2 c#/5:2 a#/4:2 f#/4:2",
         "e/5:2 f#/5:2 d/5:2 b/4:2 g/4:2 a/4:2 f#/4:2 d/4:2 g#/5:2 a/5:2 f#/5:2 d/5:2",
         "e/5:2 f#/5:2 d/5:2 b/4:2 c#/5:2 d/5:2 b/4:2 g#/4:2 a/4:2 b/4:2 g#/4:2 e/4:2",
         "d#/5:2 e/5:2 c#/5:2 a#/4:2 f#/4:2 g#/4:2 e/4:2 c#/4:2 f#/5:2 g#/5:2 e/5:2 c#/5:2",
@@ -3600,39 +2448,7 @@
         "b/4:2 c/5:2 a/4:2 f#/4:2 g/4:2 a/4:2 f#/4:2 d#/4:2 e/4:2 f#/4:2 d#/4:2 b/3:2",
         "c/5:2 d/5:2 b/4:2 g/4:2 a/4:2 b/4:2 g/4:2 e/4:2 f#/4:2 g/4:2 e/4:2 c/4:2",
         "b/4:2 c/5:2 a/4:2 f#/4:2 g/4:2 a/4:2 f#/4:2 d#/4:2 e/4:2 f#/4:2 d#/4:2 b/3:2",
-        "c/5:2 d/5:2 b/4:2 g/4:2 a/4:2 b/4:2 g/4:2 e/4:2 f#/4:2 g/4:2 e/4:2 c/4:2"
-      ]
-    },
-    {
-      "id": "dont_37_21_p3",
-      "composer": "Jakob Dont",
-      "workTitle": "24 Preparatory Exercises, Op. 37 — No. 21 in E Minor",
-      "sectionLabel": "Allegro assai · Part 3 (Bars 25–36)",
-      "barRange": "Bars 25–36",
-      "barCount": 12,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "shifting",
-      "keySignature": "Em",
-      "timeSignature": {
-        "beats": 3,
-        "beatValue": 2
-      },
-      "tempoBpm": 132,
-      "tempoMarking": "Allegro assai",
-      "difficulty": 7,
-      "lhStrain": 4,
-      "rhStrain": 3,
-      "physicalLoad": "high",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Jakob Dont, 24 Preparatory Exercises to Kreutzer & Rode, Op. 37 (New York: G. Schirmer, 1902, Plate 12153)",
-      "publicDomainNote": "Public Domain worldwide (published 1902; composer died 1888).",
-      "coachingCue": "Release thumb pressure on wide-interval shifts in E minor (3/2); shape each 12-eighth-note phrase with one sweeping bow arc.",
-      "bars": [
+        "c/5:2 d/5:2 b/4:2 g/4:2 a/4:2 b/4:2 g/4:2 e/4:2 f#/4:2 g/4:2 e/4:2 c/4:2",
         "b/4:2 c/5:2 a/4:2 f#/4:2 g/4:2 a/4:2 f#/4:2 d#/4:2 e/4:2 f#/4:2 d#/4:2 b/3:2",
         "c#/5:2 d#/5:2 b/4:2 g#/4:2 a#/4:2 b/4:2 g#/4:2 e/4:2 f#/4:2 g#/4:2 e/4:2 c#/4:2",
         "d#/5:2 e/5:2 c#/5:2 a#/4:2 b/4:2 c#/5:2 a#/4:2 f#/4:2 g#/4:2 a#/4:2 f#/4:2 d#/4:2",
@@ -3648,12 +2464,55 @@
       ]
     },
     {
-      "id": "dont_37_22_p1",
+      "id": "dont_37_22",
       "composer": "Jakob Dont",
       "workTitle": "24 Preparatory Exercises, Op. 37 — No. 22 in C Major",
-      "sectionLabel": "Andante · Part 1 (Bars 1–14)",
-      "barRange": "Bars 1–14",
-      "barCount": 14,
+      "sectionLabel": "Andante (56 bars)",
+      "barRange": "Bars 1–56",
+      "barCount": 56,
+      "totalBars": 56,
+      "startBarNumber": 1,
+      "avgEventsPerBar": 4.8,
+      "cutPoints": [
+        0,
+        4,
+        8,
+        12,
+        14,
+        16,
+        20,
+        24,
+        28,
+        32,
+        36,
+        40,
+        42,
+        44,
+        48,
+        52
+      ],
+      "legacySections": [
+        {
+          "id": "dont_37_22_p1",
+          "startBar": 0,
+          "barCount": 14
+        },
+        {
+          "id": "dont_37_22_p2",
+          "startBar": 14,
+          "barCount": 14
+        },
+        {
+          "id": "dont_37_22_p3",
+          "startBar": 28,
+          "barCount": 14
+        },
+        {
+          "id": "dont_37_22_p4",
+          "startBar": 42,
+          "barCount": 14
+        }
+      ],
       "targetStrings": [
         "G",
         "D",
@@ -3690,39 +2549,7 @@
         "g/4+e/5:1 a/4+f#/5:1 b/4+g/5:1 a/4+f#/5:1 g/4+e/5:2 f#/4+d/5:2",
         "g/4+b/4:1 a/4+c/5:1 b/4+d/5:1 c/5+e/5:1 d/5+f#/5:2 c/5+e/5:2",
         "b/4+d/5:2 a/4+c/5:2 g/4+b/4:2 f#/4+a/4:2",
-        "g/4+b/4:1 f#/4+a/4:1 g/4+b/4:1 a/4+c/5:1 b/4+d/5:2 a/4+c/5:2"
-      ]
-    },
-    {
-      "id": "dont_37_22_p2",
-      "composer": "Jakob Dont",
-      "workTitle": "24 Preparatory Exercises, Op. 37 — No. 22 in C Major",
-      "sectionLabel": "Andante · Part 2 (Bars 15–28)",
-      "barRange": "Bars 15–28",
-      "barCount": 14,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "double_stops",
-      "keySignature": "C",
-      "timeSignature": {
-        "beats": 2,
-        "beatValue": 4
-      },
-      "tempoBpm": 66,
-      "tempoMarking": "Andante",
-      "difficulty": 8,
-      "lhStrain": 4,
-      "rhStrain": 3,
-      "physicalLoad": "high",
-      "supportsBowingVariants": false,
-      "sourceAttribution": "Jakob Dont, 24 Preparatory Exercises to Kreutzer & Rode, Op. 37 (New York: G. Schirmer, 1902, Plate 12153)",
-      "publicDomainNote": "Public Domain worldwide (published 1902; composer died 1888).",
-      "coachingCue": "Voice the upper cantabile line while sustaining resonant lower harmony in C-major double stops (2/4); release left-hand fingers cleanly between shifts.",
-      "bars": [
+        "g/4+b/4:1 f#/4+a/4:1 g/4+b/4:1 a/4+c/5:1 b/4+d/5:2 a/4+c/5:2",
         "g/4+b/4:1 a/4+c/5:1 b/4+d/5:1 a/4+c/5:1 g/4+b/4:2 f#/4+a/4:2",
         "g/4+b/4:1 a/4+c/5:1 b/4+d/5:1 c/5+e/5:1 d/5+g/5:2 c/5+e/5:2",
         "b/4+d/5:1 c/5+e/5:1 d/5+f#/5:1 c/5+e/5:1 b/4+d/5:2 a/4+c/5:2",
@@ -3736,39 +2563,7 @@
         "g/3+bb/4:2 a/3+c/5:2 bb/3+d/5:2 c/4+e/5:2",
         "d/4+f/5:2 c/4+e/5:2 bb/3+d/5:2 a/3+c/5:2",
         "a/3+c/5:2 b/3+d/5:2 c/4+e/5:2 b/3+d/5:2",
-        "a/3+c/5:1 b/3+d/5:1 c/4+e/5:1 d/4+f/5:1 e/4+g/5:2 d/4+f/5:2"
-      ]
-    },
-    {
-      "id": "dont_37_22_p3",
-      "composer": "Jakob Dont",
-      "workTitle": "24 Preparatory Exercises, Op. 37 — No. 22 in C Major",
-      "sectionLabel": "Andante · Part 3 (Bars 29–42)",
-      "barRange": "Bars 29–42",
-      "barCount": 14,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "double_stops",
-      "keySignature": "C",
-      "timeSignature": {
-        "beats": 2,
-        "beatValue": 4
-      },
-      "tempoBpm": 66,
-      "tempoMarking": "Andante",
-      "difficulty": 8,
-      "lhStrain": 4,
-      "rhStrain": 3,
-      "physicalLoad": "high",
-      "supportsBowingVariants": false,
-      "sourceAttribution": "Jakob Dont, 24 Preparatory Exercises to Kreutzer & Rode, Op. 37 (New York: G. Schirmer, 1902, Plate 12153)",
-      "publicDomainNote": "Public Domain worldwide (published 1902; composer died 1888).",
-      "coachingCue": "Voice the upper cantabile line while sustaining resonant lower harmony in C-major double stops (2/4); release left-hand fingers cleanly between shifts.",
-      "bars": [
+        "a/3+c/5:1 b/3+d/5:1 c/4+e/5:1 d/4+f/5:1 e/4+g/5:2 d/4+f/5:2",
         "c/4+e/5:2 b/3+d/5:2 a/3+c/5:2 g#/3+b/4:2",
         "a/3+c/5:2 b/3+d/5:2 c/4+e/5:2 d/4+f/5:2",
         "e/4+g/5:2 d/4+f/5:2 c/4+e/5:2 b/3+d/5:2",
@@ -3782,39 +2577,7 @@
         "g/4+e/5:2 f/4+d/5:2 e/4+c/5:2 d/4+b/4:2",
         "c/4+a/4:2 d/4+b/4:2 e/4+c/5:2 f/4+d/5:2",
         "e/4+c/5:2 d/4+b/4:2 c/4+a/4:2 b/3+g/4:2",
-        "c/4+e/4:1 d/4+f/4:1 e/4+g/4:1 f/4+a/4:1 g/4+b/4:2 f/4+a/4:2"
-      ]
-    },
-    {
-      "id": "dont_37_22_p4",
-      "composer": "Jakob Dont",
-      "workTitle": "24 Preparatory Exercises, Op. 37 — No. 22 in C Major",
-      "sectionLabel": "Andante · Part 4 (Bars 43–56)",
-      "barRange": "Bars 43–56",
-      "barCount": 14,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "double_stops",
-      "keySignature": "C",
-      "timeSignature": {
-        "beats": 2,
-        "beatValue": 4
-      },
-      "tempoBpm": 66,
-      "tempoMarking": "Andante",
-      "difficulty": 8,
-      "lhStrain": 4,
-      "rhStrain": 3,
-      "physicalLoad": "high",
-      "supportsBowingVariants": false,
-      "sourceAttribution": "Jakob Dont, 24 Preparatory Exercises to Kreutzer & Rode, Op. 37 (New York: G. Schirmer, 1902, Plate 12153)",
-      "publicDomainNote": "Public Domain worldwide (published 1902; composer died 1888).",
-      "coachingCue": "Voice the upper cantabile line while sustaining resonant lower harmony in C-major double stops (2/4); release left-hand fingers cleanly between shifts.",
-      "bars": [
+        "c/4+e/4:1 d/4+f/4:1 e/4+g/4:1 f/4+a/4:1 g/4+b/4:2 f/4+a/4:2",
         "e/4+g/4:1 f/4+a/4:1 g/4+b/4:1 a/4+c/5:1 b/4+d/5:2 a/4+c/5:2",
         "g/4+b/4:1 a/4+c/5:1 b/4+d/5:1 c/5+e/5:1 d/5+f/5:2 c/5+e/5:2",
         "b/4+d/5:2 a/4+c/5:2 g/4+b/4:2 f/4+a/4:2",
@@ -3832,12 +2595,54 @@
       ]
     },
     {
-      "id": "dont_37_23_p1",
+      "id": "dont_37_23",
       "composer": "Jakob Dont",
       "workTitle": "24 Preparatory Exercises, Op. 37 — No. 23 in A Minor",
-      "sectionLabel": "Vivace · Part 1 (Bars 1–14)",
-      "barRange": "Bars 1–14",
-      "barCount": 14,
+      "sectionLabel": "Vivace (54 bars)",
+      "barRange": "Bars 1–54",
+      "barCount": 54,
+      "totalBars": 54,
+      "startBarNumber": 1,
+      "avgEventsPerBar": 7.7,
+      "cutPoints": [
+        0,
+        4,
+        8,
+        12,
+        14,
+        16,
+        20,
+        24,
+        28,
+        32,
+        36,
+        40,
+        41,
+        44,
+        48
+      ],
+      "legacySections": [
+        {
+          "id": "dont_37_23_p1",
+          "startBar": 0,
+          "barCount": 14
+        },
+        {
+          "id": "dont_37_23_p2",
+          "startBar": 14,
+          "barCount": 14
+        },
+        {
+          "id": "dont_37_23_p3",
+          "startBar": 28,
+          "barCount": 13
+        },
+        {
+          "id": "dont_37_23_p4",
+          "startBar": 41,
+          "barCount": 13
+        }
+      ],
       "targetStrings": [
         "G",
         "D",
@@ -3874,39 +2679,7 @@
         "f#/4:1 a/4:1 d#/5:1 f#/5:1 a/5:1 f#/5:1 d#/5:1 a/4:1",
         "g#/4:1 b/4:1 e/5:1 g#/5:1 b/5:1 g#/5:1 e/5:1 b/4:1",
         "e/4:1 g#/4:1 b/4:1 e/5:1 d#/5:1 c#/5:1 b/4:1 a/4:1",
-        "g#/3+e/4:8"
-      ]
-    },
-    {
-      "id": "dont_37_23_p2",
-      "composer": "Jakob Dont",
-      "workTitle": "24 Preparatory Exercises, Op. 37 — No. 23 in A Minor",
-      "sectionLabel": "Vivace · Part 2 (Bars 15–28)",
-      "barRange": "Bars 15–28",
-      "barCount": 14,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "arpeggios",
-      "keySignature": "Am",
-      "timeSignature": {
-        "beats": 2,
-        "beatValue": 4
-      },
-      "tempoBpm": 120,
-      "tempoMarking": "Vivace",
-      "difficulty": 7,
-      "lhStrain": 3,
-      "rhStrain": 4,
-      "physicalLoad": "high",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Jakob Dont, 24 Preparatory Exercises to Kreutzer & Rode, Op. 37 (New York: G. Schirmer, 1902, Plate 12153)",
-      "publicDomainNote": "Public Domain worldwide (published 1902; composer died 1888).",
-      "coachingCue": "Keep the bow close to the strings for crisp arpeggiated string crossings in A minor (2/4); anticipate each harmonic shift with the left-hand frame.",
-      "bars": [
+        "g#/3+e/4:8",
         "e/4:1 a/3:1 c/4:1 e/4:1 a/4:1 c/5:1 e/5:1 a/5:1",
         "c/6:1 a/5:1 e/5:1 c/5:1 a/4:1 g#/4:1 f/4:1 e/4:1",
         "e/4:1 a/3:1 c/4:1 e/4:1 a/4:1 c/5:1 e/5:1 a/5:1",
@@ -3920,39 +2693,7 @@
         "f/4:1 a/4:1 d/5:1 f/5:1 a/5:1 f/5:1 d/5:1 a/4:1",
         "g/4:1 bb/4:1 d/5:1 g/5:1 bb/5:1 g/5:1 d/5:1 bb/4:1",
         "a/4:1 c#/5:1 e/5:1 g/5:1 bb/5:1 g/5:1 e/5:1 c#/5:1",
-        "d/5:1 f/5:1 a/5:1 d/6:1 f/6:1 d/6:1 a/5:1 f/5:1"
-      ]
-    },
-    {
-      "id": "dont_37_23_p3",
-      "composer": "Jakob Dont",
-      "workTitle": "24 Preparatory Exercises, Op. 37 — No. 23 in A Minor",
-      "sectionLabel": "Vivace · Part 3 (Bars 29–41)",
-      "barRange": "Bars 29–41",
-      "barCount": 13,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "arpeggios",
-      "keySignature": "Am",
-      "timeSignature": {
-        "beats": 2,
-        "beatValue": 4
-      },
-      "tempoBpm": 120,
-      "tempoMarking": "Vivace",
-      "difficulty": 7,
-      "lhStrain": 3,
-      "rhStrain": 4,
-      "physicalLoad": "high",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Jakob Dont, 24 Preparatory Exercises to Kreutzer & Rode, Op. 37 (New York: G. Schirmer, 1902, Plate 12153)",
-      "publicDomainNote": "Public Domain worldwide (published 1902; composer died 1888).",
-      "coachingCue": "Keep the bow close to the strings for crisp arpeggiated string crossings in A minor (2/4); anticipate each harmonic shift with the left-hand frame.",
-      "bars": [
+        "d/5:1 f/5:1 a/5:1 d/6:1 f/6:1 d/6:1 a/5:1 f/5:1",
         "g#/4:1 b/4:1 d/5:1 f/5:1 g#/5:1 f/5:1 d/5:1 b/4:1",
         "a/4:1 c/5:1 e/5:1 a/5:1 c/6:1 a/5:1 e/5:1 c/5:1",
         "f#/4:1 a/4:1 c/5:1 eb/5:1 f#/5:1 eb/5:1 c/5:1 a/4:1",
@@ -3965,39 +2706,7 @@
         "c/5:1 e/5:1 a/5:1 c/6:1 b/5:1 a/5:1 g#/5:1 f/5:1",
         "e/5:1 c/5:1 a/4:1 e/4:1 d/5:1 b/4:1 g#/4:1 e/4:1",
         "c/5:1 a/4:1 e/4:1 c/4:1 b/4:1 g#/4:1 e/4:1 b/3:1",
-        "e/4:1 a/3:1 c/4:1 e/4:1 a/4:1 c/5:1 e/5:1 a/5:1"
-      ]
-    },
-    {
-      "id": "dont_37_23_p4",
-      "composer": "Jakob Dont",
-      "workTitle": "24 Preparatory Exercises, Op. 37 — No. 23 in A Minor",
-      "sectionLabel": "Vivace · Part 4 (Bars 42–54)",
-      "barRange": "Bars 42–54",
-      "barCount": 13,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "arpeggios",
-      "keySignature": "Am",
-      "timeSignature": {
-        "beats": 2,
-        "beatValue": 4
-      },
-      "tempoBpm": 120,
-      "tempoMarking": "Vivace",
-      "difficulty": 7,
-      "lhStrain": 3,
-      "rhStrain": 4,
-      "physicalLoad": "high",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Jakob Dont, 24 Preparatory Exercises to Kreutzer & Rode, Op. 37 (New York: G. Schirmer, 1902, Plate 12153)",
-      "publicDomainNote": "Public Domain worldwide (published 1902; composer died 1888).",
-      "coachingCue": "Keep the bow close to the strings for crisp arpeggiated string crossings in A minor (2/4); anticipate each harmonic shift with the left-hand frame.",
-      "bars": [
+        "e/4:1 a/3:1 c/4:1 e/4:1 a/4:1 c/5:1 e/5:1 a/5:1",
         "c/6:1 a/5:1 e/5:1 c/5:1 a/4:1 g#/4:1 f/4:1 e/4:1",
         "e/4:1 a/3:1 c/4:1 e/4:1 a/4:1 c/5:1 e/5:1 a/5:1",
         "c/6:1 a/5:1 e/5:1 c/5:1 a/4:1 g#/4:1 f/4:1 e/4:1",
@@ -4014,12 +2723,55 @@
       ]
     },
     {
-      "id": "dont_37_24_p1",
+      "id": "dont_37_24",
       "composer": "Jakob Dont",
       "workTitle": "24 Preparatory Exercises, Op. 37 — No. 24 in D Major",
-      "sectionLabel": "Allegretto vivo · Part 1 (Bars 1–14)",
-      "barRange": "Bars 1–14",
-      "barCount": 14,
+      "sectionLabel": "Allegretto vivo (56 bars)",
+      "barRange": "Bars 1–56",
+      "barCount": 56,
+      "totalBars": 56,
+      "startBarNumber": 1,
+      "avgEventsPerBar": 3.6,
+      "cutPoints": [
+        0,
+        4,
+        8,
+        12,
+        14,
+        16,
+        20,
+        24,
+        28,
+        32,
+        36,
+        40,
+        42,
+        44,
+        48,
+        52
+      ],
+      "legacySections": [
+        {
+          "id": "dont_37_24_p1",
+          "startBar": 0,
+          "barCount": 14
+        },
+        {
+          "id": "dont_37_24_p2",
+          "startBar": 14,
+          "barCount": 14
+        },
+        {
+          "id": "dont_37_24_p3",
+          "startBar": 28,
+          "barCount": 14
+        },
+        {
+          "id": "dont_37_24_p4",
+          "startBar": 42,
+          "barCount": 14
+        }
+      ],
       "targetStrings": [
         "G",
         "D",
@@ -4056,39 +2808,7 @@
         "g/4+e/5:2 f#/4+d/5:2 e/4+c#/5:2 g/4+e/5:2",
         "a/4+f#/5:2 g/4+e/5:2 f#/4+d/5:4",
         "f#/4+d/5:2 a/4+f#/5:2 g/4+e/5:2 f#/4+d/5:2",
-        "e/4+c#/5:2 g/4+e/5:2 f#/4+d/5:2 e/4+c#/5:2"
-      ]
-    },
-    {
-      "id": "dont_37_24_p2",
-      "composer": "Jakob Dont",
-      "workTitle": "24 Preparatory Exercises, Op. 37 — No. 24 in D Major",
-      "sectionLabel": "Allegretto vivo · Part 2 (Bars 15–28)",
-      "barRange": "Bars 15–28",
-      "barCount": 14,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "double_stops",
-      "keySignature": "D",
-      "timeSignature": {
-        "beats": 2,
-        "beatValue": 4
-      },
-      "tempoBpm": 108,
-      "tempoMarking": "Allegretto vivo",
-      "difficulty": 8,
-      "lhStrain": 4,
-      "rhStrain": 4,
-      "physicalLoad": "high",
-      "supportsBowingVariants": false,
-      "sourceAttribution": "Jakob Dont, 24 Preparatory Exercises to Kreutzer & Rode, Op. 37 (New York: G. Schirmer, 1902, Plate 12153)",
-      "publicDomainNote": "Public Domain worldwide (published 1902; composer died 1888).",
-      "coachingCue": "Release arm weight cleanly into each D-major chordal double stop (2/4); keep the bow plane steady on adjacent strings and pivot smoothly into the G-major middle section.",
-      "bars": [
+        "e/4+c#/5:2 g/4+e/5:2 f#/4+d/5:2 e/4+c#/5:2",
         "d/4+b/4:2 e/4+c#/5:2 f#/4+d/5:2 g/4+e/5:2",
         "f#/4+d/5:6 R:2",
         "b/4+g/5:2 a/4+f#/5:2 g/4+e/5:2 f#/4+d/5:2",
@@ -4102,39 +2822,7 @@
         "g/4+b/4:2 a/4+c/5:2 b/4+d/5:2 c/5+e/5:2",
         "d/5+g/5:2 c/5+e/5:2 b/4+d/5:2 a/4+c/5:2",
         "g/4+b/4:2 a/4+c/5:2 b/4+d/5:2 a/4+c/5:2",
-        "g/4+b/4:2 f#/4+a/4:2 g/4+b/4:4"
-      ]
-    },
-    {
-      "id": "dont_37_24_p3",
-      "composer": "Jakob Dont",
-      "workTitle": "24 Preparatory Exercises, Op. 37 — No. 24 in D Major",
-      "sectionLabel": "Allegretto vivo · Part 3 (Bars 29–42)",
-      "barRange": "Bars 29–42",
-      "barCount": 14,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "double_stops",
-      "keySignature": "D",
-      "timeSignature": {
-        "beats": 2,
-        "beatValue": 4
-      },
-      "tempoBpm": 108,
-      "tempoMarking": "Allegretto vivo",
-      "difficulty": 8,
-      "lhStrain": 4,
-      "rhStrain": 4,
-      "physicalLoad": "high",
-      "supportsBowingVariants": false,
-      "sourceAttribution": "Jakob Dont, 24 Preparatory Exercises to Kreutzer & Rode, Op. 37 (New York: G. Schirmer, 1902, Plate 12153)",
-      "publicDomainNote": "Public Domain worldwide (published 1902; composer died 1888).",
-      "coachingCue": "Release arm weight cleanly into each D-major chordal double stop (2/4); keep the bow plane steady on adjacent strings and pivot smoothly into the G-major middle section.",
-      "bars": [
+        "g/4+b/4:2 f#/4+a/4:2 g/4+b/4:4",
         "bb/4+g/5:2 a/4+f/5:2 g/4+eb/5:2 f/4+d/5:2",
         "eb/4+c/5:2 d/4+bb/4:2 c/4+a/4:2 d/4+bb/4:2",
         "eb/4+c/5:2 f/4+d/5:2 g/4+eb/5:2 f/4+d/5:2",
@@ -4148,39 +2836,7 @@
         "a/3+f#/4:2 b/3+g/4:2 c/4+a/4:2 d/4+b/4:2",
         "g/3+d/4:6 R:2",
         "f#/4+d/5:2 a/4+f#/5:2 g/4+e/5:2 f#/4+d/5:2",
-        "e/4+c#/5:2 g/4+e/5:2 f#/4+d/5:2 e/4+c#/5:2"
-      ]
-    },
-    {
-      "id": "dont_37_24_p4",
-      "composer": "Jakob Dont",
-      "workTitle": "24 Preparatory Exercises, Op. 37 — No. 24 in D Major",
-      "sectionLabel": "Allegretto vivo · Part 4 (Bars 43–56)",
-      "barRange": "Bars 43–56",
-      "barCount": 14,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "double_stops",
-      "keySignature": "D",
-      "timeSignature": {
-        "beats": 2,
-        "beatValue": 4
-      },
-      "tempoBpm": 108,
-      "tempoMarking": "Allegretto vivo",
-      "difficulty": 8,
-      "lhStrain": 4,
-      "rhStrain": 4,
-      "physicalLoad": "high",
-      "supportsBowingVariants": false,
-      "sourceAttribution": "Jakob Dont, 24 Preparatory Exercises to Kreutzer & Rode, Op. 37 (New York: G. Schirmer, 1902, Plate 12153)",
-      "publicDomainNote": "Public Domain worldwide (published 1902; composer died 1888).",
-      "coachingCue": "Release arm weight cleanly into each D-major chordal double stop (2/4); keep the bow plane steady on adjacent strings and pivot smoothly into the G-major middle section.",
-      "bars": [
+        "e/4+c#/5:2 g/4+e/5:2 f#/4+d/5:2 e/4+c#/5:2",
         "d/4+b/4:2 f#/4+d/5:2 e/4+c#/5:2 a/3+a/4:2",
         "a/4+f#/5:2 g/4+e/5:2 f#/4+d/5:4",
         "f#/4+d/5:2 a/4+f#/5:2 g/4+e/5:2 f#/4+d/5:2",

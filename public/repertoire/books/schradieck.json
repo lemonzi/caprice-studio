@@ -4,12 +4,51 @@
   "collectionTitle": "School of Violin Technics, Book 1",
   "excerpts": [
     {
-      "id": "schradieck_bk1_i_s1",
+      "id": "schradieck_bk1_i",
       "composer": "Henry Schradieck",
       "workTitle": "School of Violin Technics, Book 1 — Section I in A Major",
-      "sectionLabel": "Finger Agility · No. 1–6",
-      "barRange": "No. 1–6 (12 bars)",
-      "barCount": 12,
+      "sectionLabel": "Finger Agility · No. 1–6 (48 bars)",
+      "barRange": "No. 1–24 (48 bars)",
+      "barCount": 48,
+      "totalBars": 48,
+      "startBarNumber": 1,
+      "avgEventsPerBar": 16,
+      "cutPoints": [
+        0,
+        4,
+        8,
+        12,
+        16,
+        20,
+        24,
+        28,
+        32,
+        36,
+        40,
+        44
+      ],
+      "legacySections": [
+        {
+          "id": "schradieck_bk1_i_s1",
+          "startBar": 0,
+          "barCount": 12
+        },
+        {
+          "id": "schradieck_bk1_i_s2",
+          "startBar": 12,
+          "barCount": 12
+        },
+        {
+          "id": "schradieck_bk1_i_s3",
+          "startBar": 24,
+          "barCount": 12
+        },
+        {
+          "id": "schradieck_bk1_i_s4",
+          "startBar": 36,
+          "barCount": 12
+        }
+      ],
       "targetStrings": [
         "A",
         "E"
@@ -42,37 +81,7 @@
         "c#/5:1 a/4:1 c#/5:1 a/4:1 b/4:1 a/4:1 b/4:1 a/4:1 c#/5:1 a/4:1 c#/5:1 a/4:1 d/5:1 a/4:1 d/5:1 a/4:1",
         "b/4:1 a/4:1 b/4:1 a/4:1 c#/5:1 a/4:1 c#/5:1 a/4:1 d/5:1 a/4:1 d/5:1 a/4:1 b/4:1 a/4:1 b/4:1 a/4:1",
         "c#/5:1 e/5:1 c#/5:1 e/5:1 b/4:1 e/5:1 b/4:1 e/5:1 c#/5:1 e/5:1 c#/5:1 e/5:1 d/5:1 e/5:1 d/5:1 e/5:1",
-        "b/4:1 e/5:1 b/4:1 e/5:1 c#/5:1 e/5:1 c#/5:1 e/5:1 d/5:1 e/5:1 d/5:1 e/5:1 b/4:1 e/5:1 b/4:1 e/5:1"
-      ]
-    },
-    {
-      "id": "schradieck_bk1_i_s2",
-      "composer": "Henry Schradieck",
-      "workTitle": "School of Violin Technics, Book 1 — Section I in A Major",
-      "sectionLabel": "Finger Agility · No. 7–12",
-      "barRange": "No. 7–12 (12 bars)",
-      "barCount": 12,
-      "targetStrings": [
-        "A",
-        "E"
-      ],
-      "skill": "agility",
-      "keySignature": "A",
-      "timeSignature": {
-        "beats": 4,
-        "beatValue": 4
-      },
-      "tempoBpm": 84,
-      "tempoMarking": "Moderato",
-      "difficulty": 4,
-      "lhStrain": 3,
-      "rhStrain": 2,
-      "physicalLoad": "medium",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Henry Schradieck, School of Violin Technics, Book 1 (1875) — MusicXML (CC0 Public Domain)",
-      "publicDomainNote": "Public Domain worldwide (published 1875; composer died 1918).",
-      "coachingCue": "Keep left-hand fingers light and close to the fingerboard across A–E in A Major; articulate each subdivision evenly.",
-      "bars": [
+        "b/4:1 e/5:1 b/4:1 e/5:1 c#/5:1 e/5:1 c#/5:1 e/5:1 d/5:1 e/5:1 d/5:1 e/5:1 b/4:1 e/5:1 b/4:1 e/5:1",
         "c#/5:1 e/5:1 c#/5:1 e/5:1 d/5:1 e/5:1 d/5:1 e/5:1 d/5:1 e/5:1 d/5:1 e/5:1 c#/5:1 e/5:1 c#/5:1 e/5:1",
         "b/4:1 e/5:1 b/4:1 e/5:1 c#/5:1 e/5:1 c#/5:1 e/5:1 c#/5:1 e/5:1 c#/5:1 e/5:1 b/4:1 e/5:1 b/4:1 e/5:1",
         "a/4:1 e/5:1 a/4:1 e/5:1 b/4:1 e/5:1 b/4:1 e/5:1 b/4:1 e/5:1 b/4:1 e/5:1 a/4:1 e/5:1 a/4:1 e/5:1",
@@ -84,37 +93,7 @@
         "e/5:1 d/5:1 e/5:1 d/5:1 e/5:1 d/5:1 e/5:1 c#/5:1 d/5:1 c#/5:1 d/5:1 c#/5:1 d/5:1 c#/5:1 d/5:1 b/4:1",
         "c#/5:1 b/4:1 c#/5:1 b/4:1 c#/5:1 b/4:1 c#/5:1 a/4:1 d/5:1 c#/5:1 d/5:1 c#/5:1 d/5:1 c#/5:1 d/5:1 b/4:1",
         "e/5:1 d/5:1 e/5:1 d/5:1 e/5:1 d/5:1 e/5:1 c#/5:1 e/5:1 d/5:1 e/5:1 d/5:1 e/5:1 d/5:1 e/5:1 b/4:1",
-        "e/5:1 d/5:1 e/5:1 d/5:1 e/5:1 d/5:1 e/5:1 a/4:1 e/5:1 d/5:1 e/5:1 d/5:1 e/5:1 d/5:1 e/5:1 b/4:1"
-      ]
-    },
-    {
-      "id": "schradieck_bk1_i_s3",
-      "composer": "Henry Schradieck",
-      "workTitle": "School of Violin Technics, Book 1 — Section I in A Major",
-      "sectionLabel": "Finger Agility · No. 13–18",
-      "barRange": "No. 13–18 (12 bars)",
-      "barCount": 12,
-      "targetStrings": [
-        "A",
-        "E"
-      ],
-      "skill": "agility",
-      "keySignature": "A",
-      "timeSignature": {
-        "beats": 4,
-        "beatValue": 4
-      },
-      "tempoBpm": 84,
-      "tempoMarking": "Moderato",
-      "difficulty": 4,
-      "lhStrain": 3,
-      "rhStrain": 2,
-      "physicalLoad": "medium",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Henry Schradieck, School of Violin Technics, Book 1 (1875) — MusicXML (CC0 Public Domain)",
-      "publicDomainNote": "Public Domain worldwide (published 1875; composer died 1918).",
-      "coachingCue": "Keep left-hand fingers light and close to the fingerboard across A–E in A Major; articulate each subdivision evenly.",
-      "bars": [
+        "e/5:1 d/5:1 e/5:1 d/5:1 e/5:1 d/5:1 e/5:1 a/4:1 e/5:1 d/5:1 e/5:1 d/5:1 e/5:1 d/5:1 e/5:1 b/4:1",
         "c#/5:1 e/5:1 c#/5:1 e/5:1 c#/5:1 e/5:1 c#/5:1 e/5:1 d/5:1 e/5:1 c#/5:1 e/5:1 d/5:1 e/5:1 c#/5:1 e/5:1",
         "b/4:1 e/5:1 b/4:1 e/5:1 b/4:1 e/5:1 b/4:1 e/5:1 c#/5:1 e/5:1 b/4:1 e/5:1 c#/5:1 e/5:1 b/4:1 e/5:1",
         "a/4:1 e/5:1 a/4:1 e/5:1 a/4:1 e/5:1 a/4:1 e/5:1 b/4:1 e/5:1 a/4:1 e/5:1 b/4:1 e/5:1 a/4:1 e/5:1",
@@ -126,37 +105,7 @@
         "e/5:1 d/5:1 c#/5:1 e/5:1 d/5:1 c#/5:1 d/5:1 c#/5:1 d/5:1 c#/5:1 b/4:1 d/5:1 c#/5:1 b/4:1 c#/5:1 b/4:1",
         "c#/5:1 b/4:1 a/4:1 c#/5:1 b/4:1 a/4:1 b/4:1 a/4:1 d/5:1 c#/5:1 b/4:1 d/5:1 c#/5:1 b/4:1 c#/5:1 b/4:1",
         "c#/5:1 d/5:1 e/5:1 d/5:1 c#/5:1 d/5:1 c#/5:1 d/5:1 b/4:1 c#/5:1 d/5:1 c#/5:1 b/4:1 c#/5:1 b/4:1 c#/5:1",
-        "a/4:1 b/4:1 c#/5:1 b/4:1 a/4:1 b/4:1 a/4:1 c#/5:1 b/4:1 c#/5:1 d/5:1 c#/5:1 b/4:1 c#/5:1 b/4:1 d/5:1"
-      ]
-    },
-    {
-      "id": "schradieck_bk1_i_s4",
-      "composer": "Henry Schradieck",
-      "workTitle": "School of Violin Technics, Book 1 — Section I in A Major",
-      "sectionLabel": "Finger Agility · No. 19–24",
-      "barRange": "No. 19–24 (12 bars)",
-      "barCount": 12,
-      "targetStrings": [
-        "A",
-        "E"
-      ],
-      "skill": "agility",
-      "keySignature": "A",
-      "timeSignature": {
-        "beats": 4,
-        "beatValue": 4
-      },
-      "tempoBpm": 84,
-      "tempoMarking": "Moderato",
-      "difficulty": 4,
-      "lhStrain": 3,
-      "rhStrain": 2,
-      "physicalLoad": "medium",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Henry Schradieck, School of Violin Technics, Book 1 (1875) — MusicXML (CC0 Public Domain)",
-      "publicDomainNote": "Public Domain worldwide (published 1875; composer died 1918).",
-      "coachingCue": "Keep left-hand fingers light and close to the fingerboard across A–E in A Major; articulate each subdivision evenly.",
-      "bars": [
+        "a/4:1 b/4:1 c#/5:1 b/4:1 a/4:1 b/4:1 a/4:1 c#/5:1 b/4:1 c#/5:1 d/5:1 c#/5:1 b/4:1 c#/5:1 b/4:1 d/5:1",
         "c#/5:1 e/5:1 b/4:1 e/5:1 c#/5:1 e/5:1 d/5:1 e/5:1 b/4:1 e/5:1 a/4:1 e/5:1 b/4:1 e/5:1 c#/5:1 e/5:1",
         "a/4:1 e/5:1 b/4:1 e/5:1 c#/5:1 e/5:1 a/4:1 e/5:1 b/4:1 e/5:1 c#/5:1 e/5:1 d/5:1 e/5:1 b/4:1 e/5:1",
         "c#/5:1 a/4:1 b/4:1 a/4:1 c#/5:1 a/4:1 d/5:1 a/4:1 b/4:1 a/4:1 c#/5:1 a/4:1 d/5:1 a/4:1 b/4:1 a/4:1",
@@ -169,15 +118,184 @@
         "c#/5:1 e/5:1 c#/5:1 a/4:1 d/5:1 e/5:1 d/5:1 a/4:1 c#/5:1 e/5:1 c#/5:1 a/4:1 b/4:1 e/5:1 b/4:1 a/4:1",
         "c#/5:1 a/4:1 c#/5:1 a/4:1 e/5:1 d/5:1 e/5:1 d/5:1 c#/5:1 b/4:1 c#/5:1 b/4:1 d/5:1 c#/5:1 d/5:1 c#/5:1",
         "b/4:1 a/4:1 b/4:1 a/4:1 c#/5:1 b/4:1 c#/5:1 b/4:1 d/5:1 c#/5:1 d/5:1 c#/5:1 e/5:1 d/5:1 e/5:1 d/5:1"
+      ],
+      "slurs": [
+        [
+          0,
+          0,
+          1,
+          15
+        ],
+        [
+          2,
+          0,
+          3,
+          15
+        ],
+        [
+          4,
+          0,
+          5,
+          15
+        ],
+        [
+          6,
+          0,
+          7,
+          15
+        ],
+        [
+          8,
+          0,
+          9,
+          15
+        ],
+        [
+          10,
+          0,
+          11,
+          15
+        ],
+        [
+          12,
+          0,
+          13,
+          15
+        ],
+        [
+          14,
+          0,
+          15,
+          15
+        ],
+        [
+          16,
+          0,
+          17,
+          15
+        ],
+        [
+          18,
+          0,
+          19,
+          15
+        ],
+        [
+          20,
+          0,
+          21,
+          15
+        ],
+        [
+          22,
+          0,
+          23,
+          15
+        ],
+        [
+          24,
+          0,
+          25,
+          15
+        ],
+        [
+          26,
+          0,
+          27,
+          15
+        ],
+        [
+          28,
+          0,
+          29,
+          15
+        ],
+        [
+          30,
+          0,
+          31,
+          15
+        ],
+        [
+          32,
+          0,
+          33,
+          15
+        ],
+        [
+          34,
+          0,
+          35,
+          15
+        ],
+        [
+          36,
+          0,
+          37,
+          15
+        ],
+        [
+          38,
+          0,
+          39,
+          15
+        ],
+        [
+          40,
+          0,
+          41,
+          15
+        ],
+        [
+          42,
+          0,
+          43,
+          15
+        ],
+        [
+          44,
+          0,
+          45,
+          15
+        ],
+        [
+          46,
+          0,
+          47,
+          15
+        ]
       ]
     },
     {
-      "id": "schradieck_bk1_ii_s1",
+      "id": "schradieck_bk1_ii",
       "composer": "Henry Schradieck",
       "workTitle": "School of Violin Technics, Book 1 — Section II in C Major",
-      "sectionLabel": "Finger Agility · No. 1–6",
-      "barRange": "No. 1–6 (12 bars)",
-      "barCount": 12,
+      "sectionLabel": "Finger Agility · No. 1–6 (24 bars)",
+      "barRange": "No. 1–12 (24 bars)",
+      "barCount": 24,
+      "totalBars": 24,
+      "startBarNumber": 1,
+      "avgEventsPerBar": 16,
+      "cutPoints": [
+        0,
+        4,
+        8,
+        12,
+        16,
+        20
+      ],
+      "legacySections": [
+        {
+          "id": "schradieck_bk1_ii_s1",
+          "startBar": 0,
+          "barCount": 12
+        },
+        {
+          "id": "schradieck_bk1_ii_s2",
+          "startBar": 12,
+          "barCount": 12
+        }
+      ],
       "targetStrings": [
         "A",
         "E"
@@ -210,37 +328,7 @@
         "e/5:1 a/4:1 c#/5:1 d/5:1 d#/5:1 e/5:1 a/4:1 e/5:1 d/5:1 c#/5:1 d/5:1 c#/5:1 c/5:1 b/4:1 c/5:1 b/4:1",
         "d/5:1 c/5:1 d/5:1 c/5:1 b/4:1 a/4:1 b/4:1 a/4:1 c/5:1 b/4:1 a#/4:1 b/4:1 c/5:1 c#/5:1 d/5:1 d#/5:1",
         "e/5:1 a/4:1 bb/4:1 c#/5:1 e/5:1 a/4:1 bb/4:1 c#/5:1 e/5:1 a/4:1 bb/4:1 c#/5:1 e/5:1 a/4:1 bb/4:1 c#/5:1",
-        "d/5:1 f/5:1@4 d/5:1 f/5:1 b/4:1 d/5:1 b/4:1 d/5:1 c/5:1 e/5:1 c/5:1 e/5:1 b/4:1 e/5:1 b/4:1 e/5:1"
-      ]
-    },
-    {
-      "id": "schradieck_bk1_ii_s2",
-      "composer": "Henry Schradieck",
-      "workTitle": "School of Violin Technics, Book 1 — Section II in C Major",
-      "sectionLabel": "Finger Agility · No. 7–12",
-      "barRange": "No. 7–12 (12 bars)",
-      "barCount": 12,
-      "targetStrings": [
-        "A",
-        "E"
-      ],
-      "skill": "agility",
-      "keySignature": "C",
-      "timeSignature": {
-        "beats": 4,
-        "beatValue": 4
-      },
-      "tempoBpm": 84,
-      "tempoMarking": "Moderato",
-      "difficulty": 4,
-      "lhStrain": 3,
-      "rhStrain": 2,
-      "physicalLoad": "medium",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Henry Schradieck, School of Violin Technics, Book 1 (1875) — MusicXML (CC0 Public Domain)",
-      "publicDomainNote": "Public Domain worldwide (published 1875; composer died 1918).",
-      "coachingCue": "Keep left-hand fingers light and close to the fingerboard across A–E in C Major; articulate each subdivision evenly.",
-      "bars": [
+        "d/5:1 f/5:1@4 d/5:1 f/5:1 b/4:1 d/5:1 b/4:1 d/5:1 c/5:1 e/5:1 c/5:1 e/5:1 b/4:1 e/5:1 b/4:1 e/5:1",
         "c/5:1 a/4:1 c/5:1 d/5:1 d#/5:1 e/5:1 b/4:1 e/5:1 c/5:1 a/4:1 c/5:1 d/5:1 d#/5:1 e/5:1 b/4:1 e/5:1",
         "c/5:1 a/4:1 bb/4:1 d/5:1 c#/5:1 a/4:1 c#/5:1 e/5:1 d/5:1 a/4:1 d/5:1 f/5:1@4 b/4:1 a/4:1 b/4:1 d/5:1",
         "c/5:1 f/5:1@4 e/5:1 d/5:1 c/5:1 e/5:1 d/5:1 c/5:1 b/4:1 e/5:1 d/5:1 c/5:1 b/4:1 d/5:1 c/5:1 b/4:1",
@@ -253,15 +341,112 @@
         "c/5:1 e/5:1 d#/5:1 e/5:1 d/5:1 e/5:1 c#/5:1 e/5:1 c/5:1 e/5:1 b/4:1 e/5:1 bb/4:1 e/5:1 a/4:1 e/5:1",
         "d#/5:1 e/5:1 a/4:1 e/5:1 c#/5:1 d/5:1 a/4:1 d/5:1 b/4:1 c/5:1 a/4:1 c/5:1 c#/5:1 d/5:1 a/4:1 d/5:1",
         "d#/5:1 e/5:1 c/5:1 e/5:1 d#/5:1 e/5:1 b/4:1 e/5:1 d#/5:1 e/5:1 c/5:1 e/5:1 d#/5:1 e/5:1 b/4:1 e/5:1"
+      ],
+      "slurs": [
+        [
+          0,
+          1,
+          1,
+          14
+        ],
+        [
+          2,
+          0,
+          3,
+          15
+        ],
+        [
+          4,
+          0,
+          5,
+          15
+        ],
+        [
+          6,
+          0,
+          7,
+          15
+        ],
+        [
+          8,
+          0,
+          9,
+          15
+        ],
+        [
+          10,
+          0,
+          11,
+          15
+        ],
+        [
+          12,
+          0,
+          13,
+          15
+        ],
+        [
+          14,
+          0,
+          15,
+          15
+        ],
+        [
+          16,
+          0,
+          17,
+          15
+        ],
+        [
+          18,
+          0,
+          19,
+          15
+        ],
+        [
+          20,
+          0,
+          21,
+          15
+        ],
+        [
+          22,
+          0,
+          23,
+          15
+        ]
       ]
     },
     {
-      "id": "schradieck_bk1_iii_s1",
+      "id": "schradieck_bk1_iii",
       "composer": "Henry Schradieck",
       "workTitle": "School of Violin Technics, Book 1 — Section III in D Major",
-      "sectionLabel": "Finger Agility · No. 1–6",
-      "barRange": "No. 1–6 (12 bars)",
-      "barCount": 12,
+      "sectionLabel": "Finger Agility · No. 1–6 (24 bars)",
+      "barRange": "No. 1–12 (24 bars)",
+      "barCount": 24,
+      "totalBars": 24,
+      "startBarNumber": 1,
+      "avgEventsPerBar": 16,
+      "cutPoints": [
+        0,
+        4,
+        8,
+        12,
+        16,
+        20
+      ],
+      "legacySections": [
+        {
+          "id": "schradieck_bk1_iii_s1",
+          "startBar": 0,
+          "barCount": 12
+        },
+        {
+          "id": "schradieck_bk1_iii_s2",
+          "startBar": 12,
+          "barCount": 12
+        }
+      ],
       "targetStrings": [
         "D",
         "A",
@@ -295,38 +480,7 @@
         "d/4:1 a/4:1 e/4:1 a/4:1 g/4:1 a/4:1 f#/4:1 a/4:1 e/4:1 a/4:1 d/4:1 a/4:1 e/4:1 a/4:1 f#/4:1 a/4:1",
         "a/4:1 e/5:1 b/4:1 e/5:1 d/5:1 e/5:1 c#/5:1 e/5:1 b/4:1 e/5:1 a/4:1 e/5:1 b/4:1 e/5:1 c#/5:1 e/5:1",
         "d/5:1 e/5:1 c#/5:1 d/5:1 b/4:1 c#/5:1 a/4:1 c#/5:1 b/4:1 c#/5:1 a/4:1 b/4:1 g/4:1 a/4:1 f#/4:1 a/4:1",
-        "g/4:1 a/4:1 f#/4:1 g/4:1 e/4:1 f#/4:1 d/4:1 f#/4:1 e/4:1 g/4:1 f#/4:1 a/4:1 g/4:1 b/4:1 a/4:1 c#/5:1"
-      ]
-    },
-    {
-      "id": "schradieck_bk1_iii_s2",
-      "composer": "Henry Schradieck",
-      "workTitle": "School of Violin Technics, Book 1 — Section III in D Major",
-      "sectionLabel": "Finger Agility · No. 7–12",
-      "barRange": "No. 7–12 (12 bars)",
-      "barCount": 12,
-      "targetStrings": [
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "agility",
-      "keySignature": "D",
-      "timeSignature": {
-        "beats": 4,
-        "beatValue": 4
-      },
-      "tempoBpm": 84,
-      "tempoMarking": "Moderato",
-      "difficulty": 4,
-      "lhStrain": 3,
-      "rhStrain": 2,
-      "physicalLoad": "medium",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Henry Schradieck, School of Violin Technics, Book 1 (1875) — MusicXML (CC0 Public Domain)",
-      "publicDomainNote": "Public Domain worldwide (published 1875; composer died 1918).",
-      "coachingCue": "Keep left-hand fingers light and close to the fingerboard across D–A–E in D Major; articulate each subdivision evenly.",
-      "bars": [
+        "g/4:1 a/4:1 f#/4:1 g/4:1 e/4:1 f#/4:1 d/4:1 f#/4:1 e/4:1 g/4:1 f#/4:1 a/4:1 g/4:1 b/4:1 a/4:1 c#/5:1",
         "d/5:1 e/5:1 d/5:1 f#/5:1@4 c#/5:1 d/5:1 c#/5:1 e/5:1 b/4:1 c#/5:1 b/4:1 d/5:1 a/4:1 b/4:1 a/4:1 c#/5:1",
         "g/4:1 a/4:1 g/4:1 b/4:1@4 f#/4:1 g/4:1 f#/4:1 a/4:1 e/4:1 f#/4:1 e/4:1 g/4:1 a/4:1 b/4:1 a/4:1 c#/5:1",
         "d/5:1 b/4:1 e/5:1 b/4:1 c#/5:1 a/4:1 d/5:1 a/4:1 b/4:1 g/4:1 c#/5:1 g/4:1 a/4:1 f#/4:1 b/4:1 f#/4:1",
@@ -339,15 +493,120 @@
         "f/4:1 a/4:1 f#/4:1 a/4:1 g/4:1 a/4:1 g#/4:1 a/4:1@4 bb/4:1 a/4:1 b/4:1 a/4:1 c/5:1 a/4:1 c#/5:1 a/4:1",
         "d/5:1 e/5:1 d/5:1 eb/5:1 c#/5:1 eb/5:1 c#/5:1 d/5:1 c#/5:1 d/5:1 c/5:1 d/5:1 bb/4:1 d/5:1 a/4:1 d/5:1",
         "bb/4:1 d/5:1 e/4:1 g/4:1 f/4:1 a/4:1 g/4:1 bb/4:1@4 g/4:1 a/4:1 f#/4:1 a/4:1 f#/4:1 g/4:1 e/4:1 a/4:1"
+      ],
+      "slurs": [
+        [
+          0,
+          0,
+          1,
+          15
+        ],
+        [
+          2,
+          0,
+          3,
+          15
+        ],
+        [
+          4,
+          0,
+          5,
+          15
+        ],
+        [
+          6,
+          0,
+          7,
+          15
+        ],
+        [
+          8,
+          0,
+          9,
+          15
+        ],
+        [
+          10,
+          0,
+          11,
+          15
+        ],
+        [
+          12,
+          0,
+          13,
+          14
+        ],
+        [
+          14,
+          0,
+          15,
+          15
+        ],
+        [
+          16,
+          0,
+          17,
+          15
+        ],
+        [
+          18,
+          0,
+          19,
+          15
+        ],
+        [
+          20,
+          0,
+          21,
+          15
+        ],
+        [
+          22,
+          0,
+          23,
+          15
+        ]
       ]
     },
     {
-      "id": "schradieck_bk1_iv_s1",
+      "id": "schradieck_bk1_iv",
       "composer": "Henry Schradieck",
       "workTitle": "School of Violin Technics, Book 1 — Section IV in D Major",
-      "sectionLabel": "Finger Agility · No. 1–6",
-      "barRange": "No. 1–6 (12 bars)",
-      "barCount": 12,
+      "sectionLabel": "Finger Agility · No. 1–6 (36 bars)",
+      "barRange": "No. 1–16 (36 bars)",
+      "barCount": 36,
+      "totalBars": 36,
+      "startBarNumber": 1,
+      "avgEventsPerBar": 16,
+      "cutPoints": [
+        0,
+        4,
+        8,
+        12,
+        16,
+        20,
+        24,
+        28,
+        32
+      ],
+      "legacySections": [
+        {
+          "id": "schradieck_bk1_iv_s1",
+          "startBar": 0,
+          "barCount": 12
+        },
+        {
+          "id": "schradieck_bk1_iv_s2",
+          "startBar": 12,
+          "barCount": 12
+        },
+        {
+          "id": "schradieck_bk1_iv_s3",
+          "startBar": 24,
+          "barCount": 12
+        }
+      ],
       "targetStrings": [
         "D",
         "A",
@@ -381,38 +640,7 @@
         "d/5:1 d/4:1 e/5:1 d/5:1 c#/5:1 d/4:1 d/5:1 c#/5:1 c/5:1 d/4:1 d/5:1 c/5:1 b/4:1 d/4:1 c/5:1 b/4:1",
         "bb/4:1 d/4:1 c/5:1 bb/4:1 a/4:1 d/4:1 bb/4:1 a/4:1 g/4:1 f#/4:1 e/4:1 f#/4:1 g/4:1 a/4:1 b/4:1 c#/5:1",
         "d/5:1 d/4:1 c#/5:1 d/5:1 e/5:1 d/4:1 a/4:1@0 d/4:1 c/5:1 d/4:1 b/4:1 c/5:1 d/5:1 d/4:1 g/4:1 d/4:1",
-        "bb/4:1 d/4:1 g/4:1 d/4:1 e/4:1 d/4:1 g/4:1 d/4:1 bb/4:1 d/4:1 d/5:1 d/4:1 c#/5:1 d/4:1 e/5:1 d/4:1"
-      ]
-    },
-    {
-      "id": "schradieck_bk1_iv_s2",
-      "composer": "Henry Schradieck",
-      "workTitle": "School of Violin Technics, Book 1 — Section IV in D Major",
-      "sectionLabel": "Finger Agility · No. 7–11",
-      "barRange": "No. 7–11 (12 bars)",
-      "barCount": 12,
-      "targetStrings": [
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "agility",
-      "keySignature": "D",
-      "timeSignature": {
-        "beats": 4,
-        "beatValue": 4
-      },
-      "tempoBpm": 84,
-      "tempoMarking": "Moderato",
-      "difficulty": 4,
-      "lhStrain": 3,
-      "rhStrain": 2,
-      "physicalLoad": "medium",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Henry Schradieck, School of Violin Technics, Book 1 (1875) — MusicXML (CC0 Public Domain)",
-      "publicDomainNote": "Public Domain worldwide (published 1875; composer died 1918).",
-      "coachingCue": "Keep left-hand fingers light and close to the fingerboard across D–A–E in D Major; articulate each subdivision evenly.",
-      "bars": [
+        "bb/4:1 d/4:1 g/4:1 d/4:1 e/4:1 d/4:1 g/4:1 d/4:1 bb/4:1 d/4:1 d/5:1 d/4:1 c#/5:1 d/4:1 e/5:1 d/4:1",
         "d/5:1 d/4:1 f#/4:1 a/4:1 c#/5:1 d/5:1 d/4:1 d/5:1 c#/5:1 d/4:1 g/4:1 bb/4:1 c#/5:1 e/5:1 bb/4:1 c#/5:1",
         "d/5:1 d/4:1 f#/4:1 a/4:1 c#/5:1 d/5:1 d/4:1 d/5:1 c#/5:1 d/4:1 g/4:1 bb/4:1 c#/5:1 e/5:1 bb/4:1 c#/5:1",
         "d/5:1 a/4:1 f#/4:1 d/4:1 d/5:1 bb/4:1 g/4:1 d/4:1 d/5:1 b/4:1 g#/4:1 d/4:1 d/5:1 c/5:1 a/4:1 d/4:1",
@@ -424,38 +652,7 @@
         "a/4:1@4 d/5:1 e/5:1 d/5:1 f#/4:1 d/5:1 g/4:1 d/5:1 a/4:1 d/5:1 e/5:1 d/5:1 g/4:1 d/5:1 f#/4:1 d/5:1",
         "g/4:1 d/5:1 e/5:1 d/5:1 e/4:1 d/5:1 f#/4:1 d/5:1 g/4:1 d/5:1 e/5:1 d/5:1 f#/4:1 d/5:1 e/4:1 d/5:1",
         "d/4:1 d/5:1 c#/5:1 d/5:1 e/5:1 d/5:1 c#/5:1 d/5:1 d/4:1 d/5:1 e/4:1 d/5:1 f#/4:1 d/5:1 d/4:1 d/5:1",
-        "e/4:1 d/5:1 c#/5:1 d/5:1 e/5:1 d/5:1 c#/5:1 d/5:1 e/4:1 d/5:1 f#/4:1 d/5:1 g/4:1 d/5:1 e/4:1 d/5:1"
-      ]
-    },
-    {
-      "id": "schradieck_bk1_iv_s3",
-      "composer": "Henry Schradieck",
-      "workTitle": "School of Violin Technics, Book 1 — Section IV in D Major",
-      "sectionLabel": "Finger Agility · No. 12–16",
-      "barRange": "No. 12–16 (12 bars)",
-      "barCount": 12,
-      "targetStrings": [
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "agility",
-      "keySignature": "D",
-      "timeSignature": {
-        "beats": 4,
-        "beatValue": 4
-      },
-      "tempoBpm": 84,
-      "tempoMarking": "Moderato",
-      "difficulty": 4,
-      "lhStrain": 3,
-      "rhStrain": 2,
-      "physicalLoad": "medium",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Henry Schradieck, School of Violin Technics, Book 1 (1875) — MusicXML (CC0 Public Domain)",
-      "publicDomainNote": "Public Domain worldwide (published 1875; composer died 1918).",
-      "coachingCue": "Keep left-hand fingers light and close to the fingerboard across D–A–E in D Major; articulate each subdivision evenly.",
-      "bars": [
+        "e/4:1 d/5:1 c#/5:1 d/5:1 e/5:1 d/5:1 c#/5:1 d/5:1 e/4:1 d/5:1 f#/4:1 d/5:1 g/4:1 d/5:1 e/4:1 d/5:1",
         "d/4:1 d/5:1 a/4:1@4 d/5:1 ab/4:1 d/5:1 g/4:1 d/5:1 f#/4:1 d/5:1 f/4:1 d/5:1 e/4:1 d/5:1 eb/4:1 d/5:1",
         "d/4:1 d/5:1 c#/5:1 d/4:1 c/5:1 d/4:1 b/4:1 d/4:1 bb/4:1 d/4:1 a/4:1 d/4:1 b/4:1 d/4:1 c#/5:1 d/4:1",
         "d/4:1 d/5:1 eb/4:1 d/5:1 e/4:1 d/5:1 f/4:1 d/5:1 f#/4:1 d/5:1 g/4:1 d/5:1 ab/4:1 d/5:1 a/4:1@4 d/5:1",
@@ -468,15 +665,156 @@
         "e/4:1 d/5:1 f/4:1 d/5:1 f#/4:1 d/5:1 g/4:1 d/5:1 ab/4:1 d/5:1 a/4:1@4 d/5:1 eb/4:1 d/5:1 d/4:1 d/5:1",
         "g/4:1 d/4:1 d#/4:1 e/4:1 f/4:1 f#/4:1 g/4:1 a/4:1@0 bb/4:1 b/4:1 c/5:1 c#/5:1 d/5:1 d/4:1 d#/5:1 d/4:1",
         "e/5:1 d/4:1 d#/5:1 d/4:1 d/5:1 d/4:1 c#/5:1 d/4:1 c/5:1 d/4:1 b/4:1 d/4:1 bb/4:1 d/4:1 a/4:1 d/4:1"
+      ],
+      "slurs": [
+        [
+          0,
+          0,
+          1,
+          15
+        ],
+        [
+          2,
+          0,
+          3,
+          15
+        ],
+        [
+          4,
+          0,
+          5,
+          15
+        ],
+        [
+          6,
+          0,
+          7,
+          15
+        ],
+        [
+          8,
+          0,
+          9,
+          15
+        ],
+        [
+          10,
+          0,
+          11,
+          15
+        ],
+        [
+          12,
+          0,
+          13,
+          15
+        ],
+        [
+          14,
+          0,
+          15,
+          15
+        ],
+        [
+          16,
+          0,
+          17,
+          15
+        ],
+        [
+          18,
+          0,
+          19,
+          15
+        ],
+        [
+          20,
+          0,
+          21,
+          15
+        ],
+        [
+          22,
+          0,
+          23,
+          15
+        ],
+        [
+          24,
+          0,
+          25,
+          15
+        ],
+        [
+          26,
+          0,
+          27,
+          15
+        ],
+        [
+          28,
+          0,
+          29,
+          15
+        ],
+        [
+          30,
+          0,
+          31,
+          15
+        ],
+        [
+          32,
+          0,
+          33,
+          15
+        ],
+        [
+          34,
+          0,
+          35,
+          15
+        ]
       ]
     },
     {
-      "id": "schradieck_bk1_v_s1",
+      "id": "schradieck_bk1_v",
       "composer": "Henry Schradieck",
       "workTitle": "School of Violin Technics, Book 1 — Section V in E Major",
-      "sectionLabel": "Finger Agility · No. 1–3",
-      "barRange": "No. 1–3 (12 bars)",
-      "barCount": 12,
+      "sectionLabel": "Finger Agility · No. 1–3 (36 bars)",
+      "barRange": "No. 1–9 (36 bars)",
+      "barCount": 36,
+      "totalBars": 36,
+      "startBarNumber": 1,
+      "avgEventsPerBar": 16,
+      "cutPoints": [
+        0,
+        4,
+        8,
+        12,
+        16,
+        20,
+        24,
+        28,
+        32
+      ],
+      "legacySections": [
+        {
+          "id": "schradieck_bk1_v_s1",
+          "startBar": 0,
+          "barCount": 12
+        },
+        {
+          "id": "schradieck_bk1_v_s2",
+          "startBar": 12,
+          "barCount": 12
+        },
+        {
+          "id": "schradieck_bk1_v_s3",
+          "startBar": 24,
+          "barCount": 12
+        }
+      ],
       "targetStrings": [
         "D",
         "A",
@@ -510,38 +848,7 @@
         "e/4:1 g#/4:1 b/4:1@4 g#/4:1 b/4:1 g#/4:1 a/4:1 f#/4:1 g#/4:1 e/4:1 g#/4:1 b/4:1 e/5:1 d#/5:1 e/5:1 c#/5:1",
         "b/4:1 d#/5:1 f#/5:1@4 d#/5:1 f#/5:1 d#/5:1 e/5:1 c#/5:1 d#/5:1 b/4:1 d#/5:1 f#/5:1 a/5:1 g#/5:1 a/5:1 f#/5:1",
         "e/5:1 g#/5:1 b/5:1 g#/5:1 b/5:1 g#/5:1 a/5:1 f#/5:1 g#/5:1 e/5:1 f#/5:1 d#/5:1 e/5:1 c#/5:1 d#/5:1 b/4:1",
-        "c#/5:1 a/4:1 b/4:1 g#/4:1 a/4:1 f#/4:1 g#/4:1 e/4:1 b/4:1@4 g#/4:1 f#/4:1 e/4:1 a/4:1 f#/4:1 e/4:1 d#/4:1"
-      ]
-    },
-    {
-      "id": "schradieck_bk1_v_s2",
-      "composer": "Henry Schradieck",
-      "workTitle": "School of Violin Technics, Book 1 — Section V in E Major",
-      "sectionLabel": "Finger Agility · No. 4–6",
-      "barRange": "No. 4–6 (12 bars)",
-      "barCount": 12,
-      "targetStrings": [
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "agility",
-      "keySignature": "E",
-      "timeSignature": {
-        "beats": 4,
-        "beatValue": 4
-      },
-      "tempoBpm": 84,
-      "tempoMarking": "Moderato",
-      "difficulty": 5,
-      "lhStrain": 3,
-      "rhStrain": 2,
-      "physicalLoad": "medium",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Henry Schradieck, School of Violin Technics, Book 1 (1875) — MusicXML (CC0 Public Domain)",
-      "publicDomainNote": "Public Domain worldwide (published 1875; composer died 1918).",
-      "coachingCue": "Keep left-hand fingers light and close to the fingerboard across D–A–E in E Major; articulate each subdivision evenly.",
-      "bars": [
+        "c#/5:1 a/4:1 b/4:1 g#/4:1 a/4:1 f#/4:1 g#/4:1 e/4:1 b/4:1@4 g#/4:1 f#/4:1 e/4:1 a/4:1 f#/4:1 e/4:1 d#/4:1",
         "e/4:1 g#/4:1 b/4:1 e/5:1 d#/5:1 e/5:1 d/5:1 e/5:1 c#/5:1 e/5:1 c/5:1 e/5:1 b/4:1 e/5:1 bb/4:1 e/5:1",
         "a/4:1 e/5:1 g#/4:1 e/5:1 g/4:1 e/5:1 f#/4:1 e/5:1 f/4:1 e/5:1 e/4:1 e/5:1 d#/4:1 e/5:1 e/4:1 e/5:1",
         "b/4:1 d#/5:1 f#/5:1 b/5:1 a#/5:1 b/5:1 a/5:1 b/5:1 g#/5:1 b/5:1 g/5:1 b/5:1 f#/5:1 b/5:1 f/5:1 b/5:1",
@@ -553,38 +860,7 @@
         "a/5:1 g#/5:1 f#/5:1 e/5:1 g#/5:1 f#/5:1 e/5:1 d#/5:1 f#/5:1 e/5:1 d#/5:1 c#/5:1 b#/4:1 c#/5:1 d#/5:1 c#/5:1",
         "f#/5:1 e/5:1 d#/5:1 c#/5:1 e/5:1 d#/5:1 c#/5:1 b/4:1 d#/5:1 c#/5:1 b/4:1 a/4:1 g#/4:1 a/4:1 b/4:1 a/4:1",
         "d#/5:1 c#/5:1 b/4:1 a/4:1 c#/5:1 b/4:1 a/4:1 g#/4:1 b/4:1 a/4:1 g#/4:1 f#/4:1 e#/4:1 f#/4:1 g#/4:1 a/4:1",
-        "d#/4:1 e/4:1 f#/4:1 g#/4:1 a/4:1@4 g#/4:1 a/4:1@0 a#/4:1 b/4:1 c#/5:1 d#/5:1 e/5:1 f#/5:1 g#/5:1 a/5:1 b/5:1"
-      ]
-    },
-    {
-      "id": "schradieck_bk1_v_s3",
-      "composer": "Henry Schradieck",
-      "workTitle": "School of Violin Technics, Book 1 — Section V in E Major",
-      "sectionLabel": "Finger Agility · No. 7–9",
-      "barRange": "No. 7–9 (12 bars)",
-      "barCount": 12,
-      "targetStrings": [
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "agility",
-      "keySignature": "E",
-      "timeSignature": {
-        "beats": 4,
-        "beatValue": 4
-      },
-      "tempoBpm": 84,
-      "tempoMarking": "Moderato",
-      "difficulty": 5,
-      "lhStrain": 3,
-      "rhStrain": 2,
-      "physicalLoad": "medium",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Henry Schradieck, School of Violin Technics, Book 1 (1875) — MusicXML (CC0 Public Domain)",
-      "publicDomainNote": "Public Domain worldwide (published 1875; composer died 1918).",
-      "coachingCue": "Keep left-hand fingers light and close to the fingerboard across D–A–E in E Major; articulate each subdivision evenly.",
-      "bars": [
+        "d#/4:1 e/4:1 f#/4:1 g#/4:1 a/4:1@4 g#/4:1 a/4:1@0 a#/4:1 b/4:1 c#/5:1 d#/5:1 e/5:1 f#/5:1 g#/5:1 a/5:1 b/5:1",
         "e/5:1 f#/5:1 g#/5:1 a/5:1 b/5:1 a/5:1 g#/5:1 f#/5:1 e/5:1 f#/5:1 g#/5:1 a/5:1 g#/5:1 f#/5:1 e/5:1 d#/5:1",
         "c#/5:1 d#/5:1 e/5:1 f#/5:1 g#/5:1 f#/5:1 e/5:1 d#/5:1 c#/5:1 d#/5:1 e/5:1 f#/5:1 e/5:1 d#/5:1 c#/5:1 b/4:1",
         "a/4:1 b/4:1 c#/5:1 d#/5:1 e/5:1 d#/5:1 c#/5:1 b/4:1 a/4:1 b/4:1 c#/5:1 d#/5:1 c#/5:1 b/4:1 a/4:1 g#/4:1",
@@ -597,15 +873,156 @@
         "e/5:1 b/4:1 g#/4:1 e/4:1 e/5:1 c/5:1 a/4:1 e/4:1 e/5:1 b/4:1 g#/4:1 e/4:1 g#/4:1 b/4:1 e/5:1 g#/5:1",
         "b/5:1 f#/5:1 d#/5:1 b/4:1 b/5:1 g/5:1 e/5:1@4 b/4:1 b/5:1 f#/5:1 d#/5:1 b/4:1 b/5:1 g/5:1 e/5:1 b/4:1",
         "b/5:1 f#/5:1 d#/5:1 b/4:1 b/5:1 g/5:1 e/5:1@4 b/4:1 b/5:1 g#/5:1 e#/5:1@4 b/4:1 b/5:1 a/5:1 f#/5:1 d#/5:1"
+      ],
+      "slurs": [
+        [
+          0,
+          0,
+          1,
+          15
+        ],
+        [
+          2,
+          0,
+          3,
+          15
+        ],
+        [
+          4,
+          0,
+          5,
+          14
+        ],
+        [
+          6,
+          0,
+          7,
+          15
+        ],
+        [
+          8,
+          0,
+          9,
+          15
+        ],
+        [
+          10,
+          0,
+          11,
+          15
+        ],
+        [
+          12,
+          0,
+          13,
+          15
+        ],
+        [
+          14,
+          0,
+          15,
+          15
+        ],
+        [
+          16,
+          0,
+          17,
+          15
+        ],
+        [
+          18,
+          0,
+          19,
+          15
+        ],
+        [
+          20,
+          0,
+          21,
+          15
+        ],
+        [
+          22,
+          0,
+          23,
+          15
+        ],
+        [
+          24,
+          0,
+          25,
+          15
+        ],
+        [
+          26,
+          0,
+          27,
+          15
+        ],
+        [
+          28,
+          0,
+          29,
+          15
+        ],
+        [
+          30,
+          0,
+          31,
+          15
+        ],
+        [
+          32,
+          0,
+          33,
+          15
+        ],
+        [
+          34,
+          0,
+          35,
+          15
+        ]
       ]
     },
     {
-      "id": "schradieck_bk1_vi_s1",
+      "id": "schradieck_bk1_vi",
       "composer": "Henry Schradieck",
       "workTitle": "School of Violin Technics, Book 1 — Section VI in G Major",
-      "sectionLabel": "Finger Agility · No. 1–3",
-      "barRange": "No. 1–3 (12 bars)",
-      "barCount": 12,
+      "sectionLabel": "Finger Agility · No. 1–3 (36 bars)",
+      "barRange": "No. 1–9 (36 bars)",
+      "barCount": 36,
+      "totalBars": 36,
+      "startBarNumber": 1,
+      "avgEventsPerBar": 16,
+      "cutPoints": [
+        0,
+        4,
+        8,
+        12,
+        16,
+        20,
+        24,
+        28,
+        32
+      ],
+      "legacySections": [
+        {
+          "id": "schradieck_bk1_vi_s1",
+          "startBar": 0,
+          "barCount": 12
+        },
+        {
+          "id": "schradieck_bk1_vi_s2",
+          "startBar": 12,
+          "barCount": 12
+        },
+        {
+          "id": "schradieck_bk1_vi_s3",
+          "startBar": 24,
+          "barCount": 12
+        }
+      ],
       "targetStrings": [
         "G",
         "D",
@@ -640,39 +1057,7 @@
         "e/5:1@4 d/5:1 c/5:1 b/4:1 a/4:1@4 g/4:1 f#/4:1 e/4:1 d/4:1 e/4:1 f#/4:1 g/4:1 a/4:1 b/4:1 c/5:1 d/5:1",
         "c/5:1 b/4:1 a/4:1 g/4:1 f#/4:1 e/4:1 d/4:1 c/4:1 b/3:1 d/4:1 c/4:1 b/3:1 a/3:1 c/4:1 b/3:1 a/3:1",
         "g/3:1 a/3:1 b/3:1 c/4:1 d/4:1 e/4:1 f#/4:1 g/4:1 a/4:1 b/4:1 c/5:1 d/5:1 e/5:1 d/5:1 c/5:1 b/4:1",
-        "a/4:1 g/4:1 f#/4:1 e/4:1 d/4:1 e/4:1 f#/4:1 g/4:1 a/4:1 b/4:1 c/5:1 d/5:1 e/5:1 f#/5:1 g/5:1 a/5:1"
-      ]
-    },
-    {
-      "id": "schradieck_bk1_vi_s2",
-      "composer": "Henry Schradieck",
-      "workTitle": "School of Violin Technics, Book 1 — Section VI in G Major",
-      "sectionLabel": "Finger Agility · No. 4–5",
-      "barRange": "No. 4–5 (12 bars)",
-      "barCount": 12,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "agility",
-      "keySignature": "G",
-      "timeSignature": {
-        "beats": 4,
-        "beatValue": 4
-      },
-      "tempoBpm": 84,
-      "tempoMarking": "Moderato",
-      "difficulty": 5,
-      "lhStrain": 3,
-      "rhStrain": 2,
-      "physicalLoad": "medium",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Henry Schradieck, School of Violin Technics, Book 1 (1875) — MusicXML (CC0 Public Domain)",
-      "publicDomainNote": "Public Domain worldwide (published 1875; composer died 1918).",
-      "coachingCue": "Keep left-hand fingers light and close to the fingerboard across G–D–A–E in G Major; articulate each subdivision evenly.",
-      "bars": [
+        "a/4:1 g/4:1 f#/4:1 e/4:1 d/4:1 e/4:1 f#/4:1 g/4:1 a/4:1 b/4:1 c/5:1 d/5:1 e/5:1 f#/5:1 g/5:1 a/5:1",
         "g/3:1 a/3:1 g/3:1 a/3:1 b/3:1 c/4:1 b/3:1 c/4:1 d/4:1@0 e/4:1 d/4:1 e/4:1 f#/4:1 g/4:1 f#/4:1 g/4:1",
         "a/4:1@0 b/4:1 a/4:1 b/4:1 c/5:1 d/5:1 c/5:1 d/5:1 e/5:1@0 f#/5:1 e/5:1 f#/5:1 g/5:1 a/5:1 g/5:1 a/5:1",
         "b/5:1 a/5:1 b/5:1 a/5:1 g/5:1 f#/5:1 g/5:1 f#/5:1 e/5:1@4 d/5:1 e/5:1 d/5:1 c/5:1 b/4:1 c/5:1 b/4:1",
@@ -684,39 +1069,7 @@
         "b/5:1 g/5:1 b/5:1 g/5:1 a/5:1 f#/5:1 a/5:1 f#/5:1 g/5:1 e/5:1 g/5:1 e/5:1 f#/5:1@1 d/5:1 f#/5:1@4 d/5:1",
         "e/5:1@4 c/5:1 e/5:1 c/5:1 d/5:1 b/4:1 d/5:1 b/4:1 c/5:1 a/4:1 c/5:1 a/4:1 b/4:1@4 g/4:1 b/4:1@4 g/4:1",
         "a/4:1@4 f#/4:1 a/4:1 f#/4:1 g/4:1 e/4:1 g/4:1 e/4:1 f#/4:1 d/4:1 f#/4:1 d/4:1 e/4:1@1 c/4:1 e/4:1@4 c/4:1",
-        "d/4:1 b/3:1 d/4:1 b/3:1 c/4:1 a/3:1 c/4:1 a/3:1 b/3:1 g/3:1 b/3:1 g/3:1 a/3:1 d/4:1 a/3:1 d/4:1"
-      ]
-    },
-    {
-      "id": "schradieck_bk1_vi_s3",
-      "composer": "Henry Schradieck",
-      "workTitle": "School of Violin Technics, Book 1 — Section VI in G Major",
-      "sectionLabel": "Finger Agility · No. 6–9",
-      "barRange": "No. 6–9 (12 bars)",
-      "barCount": 12,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "agility",
-      "keySignature": "G",
-      "timeSignature": {
-        "beats": 4,
-        "beatValue": 4
-      },
-      "tempoBpm": 84,
-      "tempoMarking": "Moderato",
-      "difficulty": 5,
-      "lhStrain": 3,
-      "rhStrain": 2,
-      "physicalLoad": "medium",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Henry Schradieck, School of Violin Technics, Book 1 (1875) — MusicXML (CC0 Public Domain)",
-      "publicDomainNote": "Public Domain worldwide (published 1875; composer died 1918).",
-      "coachingCue": "Keep left-hand fingers light and close to the fingerboard across G–D–A–E in G Major; articulate each subdivision evenly.",
-      "bars": [
+        "d/4:1 b/3:1 d/4:1 b/3:1 c/4:1 a/3:1 c/4:1 a/3:1 b/3:1 g/3:1 b/3:1 g/3:1 a/3:1 d/4:1 a/3:1 d/4:1",
         "g/3:1 b/3:1 d/4:1 f#/4:1 g/4:1 b/4:1 d/5:1 b/4:1 c/5:1 e/5:1 c/5:1 g/4:1 e/4:1 g/4:1 e/4:1 c/4:1",
         "b/3:1 d/4:1 g/4:1 b/4:1 d/5:1 g/5:1 b/5:1 g/5:1 f#/5:1 d/5:1 c/5:1 a/4:1 f#/4:1 d/4:1 c/4:1 a/3:1",
         "g/3:1 b/3:1 d/4:1 f#/4:1 g/4:1 e/4:1 d/4:1 b/3:1 a/3:1 c#/4:1 e/4:1 g#/4:1 a/4:1 g/4:1 f#/4:1 e/4:1",
@@ -729,6 +1082,122 @@
         "b/3:1 d/4:1 g/4:1 b/4:1 d/5:1 b/4:1 g/4:1 d/4:1 c/4:1 e/4:1 g/4:1 c/5:1 e/5:1 c/5:1 g/4:1 e/4:1",
         "d/4:1 f#/4:1 a/4:1 d/5:1 f#/5:1 d/5:1 a/4:1 f#/4:1 e/4:1 g/4:1 c#/5:1 e/5:1 g/5:1 e/5:1 c#/5:1 g/4:1",
         "f#/4:1 a/4:1 c/5:1 d/5:1 f#/5:1 a/5:1 c/6:1 a/5:1 f#/5:1 d/5:1 c/5:1 a/4:1 f#/4:1 d/4:1 c/4:1 a/3:1"
+      ],
+      "slurs": [
+        [
+          0,
+          0,
+          1,
+          15
+        ],
+        [
+          2,
+          0,
+          3,
+          15
+        ],
+        [
+          4,
+          0,
+          5,
+          15
+        ],
+        [
+          6,
+          0,
+          7,
+          15
+        ],
+        [
+          8,
+          0,
+          9,
+          15
+        ],
+        [
+          10,
+          0,
+          11,
+          15
+        ],
+        [
+          12,
+          0,
+          13,
+          15
+        ],
+        [
+          14,
+          0,
+          15,
+          15
+        ],
+        [
+          16,
+          0,
+          17,
+          15
+        ],
+        [
+          18,
+          0,
+          19,
+          15
+        ],
+        [
+          20,
+          0,
+          21,
+          15
+        ],
+        [
+          22,
+          0,
+          23,
+          15
+        ],
+        [
+          24,
+          0,
+          25,
+          15
+        ],
+        [
+          26,
+          0,
+          27,
+          15
+        ],
+        [
+          28,
+          0,
+          29,
+          15
+        ],
+        [
+          30,
+          0,
+          30,
+          15
+        ],
+        [
+          31,
+          0,
+          31,
+          15
+        ],
+        [
+          32,
+          0,
+          33,
+          15
+        ],
+        [
+          34,
+          0,
+          35,
+          15
+        ]
       ]
     },
     {
@@ -738,6 +1207,12 @@
       "sectionLabel": "Finger Agility · No. 5–7",
       "barRange": "No. 5–7 (12 bars)",
       "barCount": 12,
+      "totalBars": 12,
+      "startBarNumber": 1,
+      "avgEventsPerBar": 12,
+      "cutPoints": [
+        0
+      ],
       "targetStrings": [
         "G",
         "D",
@@ -773,15 +1248,84 @@
         "d/5:1 c#/5:1 d/5:1 b/4:1 d/5:1 c#/5:1 d/5:1 bb/4:1 d/5:1 c#/5:1 d/5:1 g#/4:1@4",
         "a/4:1@4 f/4:1 d/4:1 f/4:1 e/4:1 c#/4:1 a/3:1 c#/4:1 d/4:1 c#/4:1 d/4:1 c/4:1",
         "d/4:1 c#/4:1 d/4:1 b/3:1 d/4:1 c#/4:1 d/4:1 bb/3:1 d/4:1 c#/4:1 d/4:1 g/3:1"
+      ],
+      "slurs": [
+        [
+          0,
+          0,
+          1,
+          11
+        ],
+        [
+          2,
+          0,
+          3,
+          11
+        ],
+        [
+          4,
+          0,
+          5,
+          11
+        ],
+        [
+          6,
+          0,
+          7,
+          11
+        ],
+        [
+          8,
+          0,
+          9,
+          11
+        ],
+        [
+          10,
+          0,
+          11,
+          11
+        ]
       ]
     },
     {
-      "id": "schradieck_bk1_viii_s1",
+      "id": "schradieck_bk1_viii",
       "composer": "Henry Schradieck",
       "workTitle": "School of Violin Technics, Book 1 — Section VIII in Bb Major",
-      "sectionLabel": "Finger Agility · No. 1–3",
-      "barRange": "No. 1–3 (12 bars)",
-      "barCount": 12,
+      "sectionLabel": "Finger Agility · No. 1–3 (36 bars)",
+      "barRange": "No. 1–10 (36 bars)",
+      "barCount": 36,
+      "totalBars": 36,
+      "startBarNumber": 1,
+      "avgEventsPerBar": 16,
+      "cutPoints": [
+        0,
+        4,
+        8,
+        12,
+        16,
+        20,
+        24,
+        28,
+        32
+      ],
+      "legacySections": [
+        {
+          "id": "schradieck_bk1_viii_s1",
+          "startBar": 0,
+          "barCount": 12
+        },
+        {
+          "id": "schradieck_bk1_viii_s2",
+          "startBar": 12,
+          "barCount": 12
+        },
+        {
+          "id": "schradieck_bk1_viii_s3",
+          "startBar": 24,
+          "barCount": 12
+        }
+      ],
       "targetStrings": [
         "G",
         "D",
@@ -816,39 +1360,7 @@
         "bb/3:1 c/4:1 bb/3:1 d/4:1 f/4:1 g/4:1 f/4:1 a/4:1 bb/4:1 a/4:1 bb/4:1 f/4:1 eb/4:1 d/4:1 c/4:1 bb/3:1",
         "f/4:1 g/4:1 f/4:1 a/4:1 c/5:1 d/5:1 c/5:1 e/5:1 f/5:1 e/5:1 f/5:1 c/5:1 bb/4:1 a/4:1 g/4:1 f/4:1",
         "bb/4:1 a/4:1 bb/4:1 f/4:1 d/5:1 c#/5:1 d/5:1 bb/4:1 f/5:1 e/5:1 f/5:1 d/5:1 bb/5:1 a/5:1 bb/5:1 f/5:1@4",
-        "eb/5:1 d/5:1 eb/5:1 c/5:1 eb/5:1 d/5:1 eb/5:1 bb/4:1 a/4:1 g#/4:1 a/4:1 f/4:1 eb/4:1 d/4:1 eb/4:1 c/4:1"
-      ]
-    },
-    {
-      "id": "schradieck_bk1_viii_s2",
-      "composer": "Henry Schradieck",
-      "workTitle": "School of Violin Technics, Book 1 — Section VIII in Bb Major",
-      "sectionLabel": "Finger Agility · No. 4–7",
-      "barRange": "No. 4–7 (12 bars)",
-      "barCount": 12,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "agility",
-      "keySignature": "Bb",
-      "timeSignature": {
-        "beats": 4,
-        "beatValue": 4
-      },
-      "tempoBpm": 84,
-      "tempoMarking": "Moderato",
-      "difficulty": 5,
-      "lhStrain": 3,
-      "rhStrain": 2,
-      "physicalLoad": "medium",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Henry Schradieck, School of Violin Technics, Book 1 (1875) — MusicXML (CC0 Public Domain)",
-      "publicDomainNote": "Public Domain worldwide (published 1875; composer died 1918).",
-      "coachingCue": "Keep left-hand fingers light and close to the fingerboard across G–D–A–E in Bb Major; articulate each subdivision evenly.",
-      "bars": [
+        "eb/5:1 d/5:1 eb/5:1 c/5:1 eb/5:1 d/5:1 eb/5:1 bb/4:1 a/4:1 g#/4:1 a/4:1 f/4:1 eb/4:1 d/4:1 eb/4:1 c/4:1",
         "bb/3:1 c/4:1 bb/3:1 d/4:1 f/4:1 a/4:1 bb/4:1 d/5:1 eb/5:1 d/5:1 eb/5:1 c/5:1 a/4:1 f/4:1 eb/4:1 c/4:1",
         "d/4:1 eb/4:1 d/4:1 f/4:1 a/4:1 bb/4:1 d/5:1 f/5:1 g/5:1 a/5:1 g/5:1 bb/5:1 a/5:1 bb/5:1 a/5:1 c/6:1",
         "bb/5:1 a/5:1 bb/5:1 g/5:1 e/5:1 c/5:1 bb/4:1 g/4:1 f/4:1 g/4:1 f/4:1 a/4:1 c/5:1 e/5:1 f/5:1 d/5:1",
@@ -860,39 +1372,7 @@
         "bb/4:1 a/4:1 bb/4:1 ab/4:1 bb/4:1 a/4:1 bb/4:1 g/4:1 bb/4:1 a/4:1 bb/4:1 gb/4:1 bb/4:1 a/4:1 bb/4:1 eb/4:1",
         "bb/4:1 a/4:1 bb/4:1 bb/3:1 cb/4:1 bb/3:1 c/4:1 bb/3:1 db/4:1 bb/3:1 d/4:1 bb/3:1 d/4:1 f/4:1 bb/4:1 d/5:1",
         "f/5:1 e/5:1 f/5:1 eb/5:1 f/5:1 e/5:1 f/5:1 d/5:1 f/5:1 e/5:1 f/5:1 db/5:1 f/5:1 e/5:1 f/5:1 bb/4:1",
-        "f/5:1 e/5:1 f/5:1 f/4:1 gb/4:1 f/4:1 g/4:1 f/4:1 ab/4:1 f/4:1 a/4:1 f/4:1 c/5:1 f/4:1 f/5:1 f/4:1"
-      ]
-    },
-    {
-      "id": "schradieck_bk1_viii_s3",
-      "composer": "Henry Schradieck",
-      "workTitle": "School of Violin Technics, Book 1 — Section VIII in Bb Major",
-      "sectionLabel": "Finger Agility · No. 8–10",
-      "barRange": "No. 8–10 (12 bars)",
-      "barCount": 12,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "agility",
-      "keySignature": "Bb",
-      "timeSignature": {
-        "beats": 4,
-        "beatValue": 4
-      },
-      "tempoBpm": 84,
-      "tempoMarking": "Moderato",
-      "difficulty": 5,
-      "lhStrain": 3,
-      "rhStrain": 2,
-      "physicalLoad": "medium",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Henry Schradieck, School of Violin Technics, Book 1 (1875) — MusicXML (CC0 Public Domain)",
-      "publicDomainNote": "Public Domain worldwide (published 1875; composer died 1918).",
-      "coachingCue": "Keep left-hand fingers light and close to the fingerboard across G–D–A–E in Bb Major; articulate each subdivision evenly.",
-      "bars": [
+        "f/5:1 e/5:1 f/5:1 f/4:1 gb/4:1 f/4:1 g/4:1 f/4:1 ab/4:1 f/4:1 a/4:1 f/4:1 c/5:1 f/4:1 f/5:1 f/4:1",
         "bb/4:1 d/5:1 f/5:1 d/5:1 bb/4:1 f/4:1 d/4:1@3 f/4:1 bb/4:1 d/5:1 f/5:1 d/5:1 bb/4:1 f/4:1 d/4:1 f/4:1",
         "bb/4:1 a/4:1 bb/4:1 f/4:1 g/4:1 a/4:1 bb/4:1 c/5:1 d/5:1 c/5:1 d/5:1 a/4:1 bb/4:1 c/5:1 d/5:1 e/5:1",
         "f/5:1 a/5:1 c/6:1 a/5:1 f/5:1 c/5:1 a/4:1 c/5:1 f/5:1 a/5:1 c/6:1 a/5:1 f/5:1 c/5:1 a/4:1 c/5:1",
@@ -905,6 +1385,128 @@
         "f/5:1@4 e/5:1@3 eb/5:1@3 d/5:1@2 db/5:1@2 c/5:1@1 a/4:1@3 f/4:1@1 f/5:1 e/5:1 eb/5:1 d/5:1 db/5:1 c/5:1 a/4:1 f/4:1",
         "bb/5:1@3 a/5:1@2 ab/5:1@2 g/5:1@1 gb/5:1@1 f/5:1@4 e/5:1@3 eb/5:1@3 d/5:1@2 db/5:1@2 c/5:1@1 b/4:1@1 bb/4:1@4 a/4:1@3 ab/4:1@3 g/4:1@2",
         "gb/4:1@2 f/4:1 e/4:1@1 f/4:1@1 g/4:1 f/4:1 e/4:1 f/4:1 ab/4:1 f/4:1 e/4:1 f/4:1 a/4:1 f/4:1 e/4:1 f/4:1"
+      ],
+      "slurs": [
+        [
+          0,
+          0,
+          1,
+          15
+        ],
+        [
+          2,
+          0,
+          3,
+          15
+        ],
+        [
+          4,
+          0,
+          5,
+          15
+        ],
+        [
+          6,
+          0,
+          7,
+          15
+        ],
+        [
+          8,
+          0,
+          9,
+          15
+        ],
+        [
+          10,
+          0,
+          11,
+          15
+        ],
+        [
+          12,
+          0,
+          13,
+          15
+        ],
+        [
+          14,
+          0,
+          15,
+          15
+        ],
+        [
+          16,
+          0,
+          17,
+          15
+        ],
+        [
+          18,
+          0,
+          19,
+          15
+        ],
+        [
+          20,
+          0,
+          21,
+          15
+        ],
+        [
+          22,
+          0,
+          23,
+          15
+        ],
+        [
+          24,
+          0,
+          25,
+          15
+        ],
+        [
+          26,
+          0,
+          27,
+          15
+        ],
+        [
+          28,
+          0,
+          29,
+          15
+        ],
+        [
+          30,
+          0,
+          31,
+          15
+        ],
+        [
+          32,
+          0,
+          32,
+          15
+        ],
+        [
+          33,
+          0,
+          33,
+          15
+        ],
+        [
+          34,
+          0,
+          34,
+          15
+        ],
+        [
+          35,
+          1,
+          35,
+          15
+        ]
       ]
     },
     {
@@ -914,6 +1516,12 @@
       "sectionLabel": "Finger Agility · No. 1–3",
       "barRange": "No. 1–3 (12 bars)",
       "barCount": 12,
+      "totalBars": 12,
+      "startBarNumber": 1,
+      "avgEventsPerBar": 16,
+      "cutPoints": [
+        0
+      ],
       "targetStrings": [
         "G",
         "D",
@@ -949,6 +1557,44 @@
         "c#/5:1 b#/4:1 c#/5:1 b#/4:1 c#/5:1 b#/4:1 c#/5:1 b/4:1 a/4:1 g#/4:1 a/4:1 g/4:1 f#/4:1 e#/4:1 f#/4:1 e/4:1",
         "d/4:1 f#/4:1 a/4:1 b/4:1 a/4:1 b/4:1 a/4:1 b/4:1 a/4:1 b/4:1 a/4:1 b/4:1 a/4:1 f#/4:1 d/4:1 f#/4:1",
         "e/4:1 g/4:1 b/4:1 c#/5:1 b/4:1 c#/5:1 b/4:1 c#/5:1 b/4:1 c#/5:1 b/4:1 c#/5:1 b/4:1 g/4:1 e/4:1 g/4:1"
+      ],
+      "slurs": [
+        [
+          0,
+          0,
+          1,
+          15
+        ],
+        [
+          2,
+          0,
+          3,
+          15
+        ],
+        [
+          4,
+          0,
+          5,
+          15
+        ],
+        [
+          6,
+          0,
+          7,
+          15
+        ],
+        [
+          8,
+          0,
+          9,
+          15
+        ],
+        [
+          10,
+          0,
+          11,
+          15
+        ]
       ]
     },
     {
@@ -958,6 +1604,12 @@
       "sectionLabel": "Finger Agility · No. 5–8",
       "barRange": "No. 5–8 (12 bars)",
       "barCount": 12,
+      "totalBars": 12,
+      "startBarNumber": 1,
+      "avgEventsPerBar": 16,
+      "cutPoints": [
+        0
+      ],
       "targetStrings": [
         "G",
         "D",
@@ -993,15 +1645,84 @@
         "d/5:1 a/4:1 f#/4:1 d/4:1 c#/4:1 d/4:1 f#/4:1 a/4:1 c#/5:1 d/5:1 f#/5:1 a/5:1 d/6:1 a/5:1 f#/5:1 d/5:1",
         "b/4:1 g#/4:1 b/4:1 g#/4:1 b/4:1 g#/4:1 b/4:1 g#/4:1 d/5:1@4 b/4:1 d/5:1 b/4:1 d/5:1 b/4:1 d/5:1 b/4:1",
         "f/5:1@2 d/5:1 f/5:1 d/5:1 f/5:1 d/5:1 f/5:1 d/5:1 d/5:1@4 b/4:1 d/5:1 b/4:1 d/5:1 b/4:1 d/5:1 b/4:1"
+      ],
+      "slurs": [
+        [
+          0,
+          0,
+          1,
+          15
+        ],
+        [
+          2,
+          0,
+          3,
+          15
+        ],
+        [
+          4,
+          0,
+          5,
+          15
+        ],
+        [
+          6,
+          0,
+          7,
+          15
+        ],
+        [
+          8,
+          0,
+          9,
+          15
+        ],
+        [
+          10,
+          0,
+          11,
+          15
+        ]
       ]
     },
     {
-      "id": "schradieck_bk1_xi_s1",
+      "id": "schradieck_bk1_xi",
       "composer": "Henry Schradieck",
       "workTitle": "School of Violin Technics, Book 1 — Section XI in Ab Major",
-      "sectionLabel": "Finger Agility · No. 1–4",
-      "barRange": "No. 1–4 (12 bars)",
-      "barCount": 12,
+      "sectionLabel": "Finger Agility · No. 1–4 (36 bars)",
+      "barRange": "No. 1–10 (36 bars)",
+      "barCount": 36,
+      "totalBars": 36,
+      "startBarNumber": 1,
+      "avgEventsPerBar": 16,
+      "cutPoints": [
+        0,
+        4,
+        8,
+        12,
+        16,
+        20,
+        24,
+        28,
+        32
+      ],
+      "legacySections": [
+        {
+          "id": "schradieck_bk1_xi_s1",
+          "startBar": 0,
+          "barCount": 12
+        },
+        {
+          "id": "schradieck_bk1_xi_s2",
+          "startBar": 12,
+          "barCount": 12
+        },
+        {
+          "id": "schradieck_bk1_xi_s3",
+          "startBar": 24,
+          "barCount": 12
+        }
+      ],
       "targetStrings": [
         "G",
         "D",
@@ -1036,39 +1757,7 @@
         "f/4:1@4 db/4:1 eb/4:1 f/4:1 eb/4:1 f/4:1 eb/4:1 db/4:1 eb/4:1 c/4:1 db/4:1 eb/4:1 db/4:1 eb/4:1 db/4:1 c/4:1",
         "db/4:1 bb/3:1@2 c/4:1 db/4:1 c/4:1 db/4:1 c/4:1 bb/3:1 c/4:1 ab/3:1 bb/3:1 c/4:1 bb/3:1 c/4:1 bb/3:1 ab/3:1",
         "c/4:1@1 eb/4:1 ab/4:1 c/5:1 eb/5:1 ab/5:1 c/6:1 ab/5:1 eb/6:1 bb/5:1 g/5:1 eb/5:1 bb/4:1 g/4:1 eb/4:1 bb/3:1@2",
-        "ab/3:1 d/4:1@4 f/4:1 ab/4:1 d/5:1 f/5:1@4 d/5:1 bb/4:1 bb/5:1 g/5:1 eb/5:1 bb/4:1 g/4:1 bb/4:1@4 g/4:1 eb/4:1"
-      ]
-    },
-    {
-      "id": "schradieck_bk1_xi_s2",
-      "composer": "Henry Schradieck",
-      "workTitle": "School of Violin Technics, Book 1 — Section XI in Ab Major",
-      "sectionLabel": "Finger Agility · No. 5–8",
-      "barRange": "No. 5–8 (12 bars)",
-      "barCount": 12,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "agility",
-      "keySignature": "Ab",
-      "timeSignature": {
-        "beats": 4,
-        "beatValue": 4
-      },
-      "tempoBpm": 84,
-      "tempoMarking": "Moderato",
-      "difficulty": 5,
-      "lhStrain": 3,
-      "rhStrain": 2,
-      "physicalLoad": "medium",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Henry Schradieck, School of Violin Technics, Book 1 (1875) — MusicXML (CC0 Public Domain)",
-      "publicDomainNote": "Public Domain worldwide (published 1875; composer died 1918).",
-      "coachingCue": "Keep left-hand fingers light and close to the fingerboard across G–D–A–E in Ab Major; articulate each subdivision evenly.",
-      "bars": [
+        "ab/3:1 d/4:1@4 f/4:1 ab/4:1 d/5:1 f/5:1@4 d/5:1 bb/4:1 bb/5:1 g/5:1 eb/5:1 bb/4:1 g/4:1 bb/4:1@4 g/4:1 eb/4:1",
         "ab/4:1 eb/4:1 c/4:1 ab/3:1 ab/4:1 f/4:1 db/4:1 ab/3:1 bb/4:1@4 f/4:1@1 d/4:1 bb/3:1 bb/4:1 g/4:1 eb/4:1 bb/3:1",
         "c/5:1@4 g/4:1@1 e/4:1 c/4:1 c/5:1 ab/4:1 f/4:1 c/4:1 eb/5:1@4 bb/4:1 g/4:1 e/4:1 eb/5:1 c/5:1 ab/4:1 e/4:1",
         "ab/4:1@2 c/5:1 eb/5:1 ab/5:1 ab/4:1 db/5:1 f/5:1 ab/5:1 g/4:1 b/4:1 d/5:1 g/5:1 g/4:1 c/5:1 eb/5:1 g/5:1",
@@ -1080,39 +1769,7 @@
         "ab/4:1 ab/3:1 bb/3:1 c/4:1 ab/3:1 bb/3:1 c/4:1 ab/3:1 c/4:1 bb/3:1 c/4:1 db/4:1 bb/3:1@1 c/4:1 db/4:1 bb/3:1",
         "db/4:1 c/4:1 db/4:1 eb/4:1 c/4:1@1 db/4:1 eb/4:1 c/4:1 eb/4:1 db/4:1 eb/4:1 f/4:1 db/4:1 eb/4:1 f/4:1 db/4:1",
         "f/4:1@2 eb/4:1 f/4:1 g/4:1 eb/4:1 f/4:1 g/4:1 eb/4:1 g/4:1 f/4:1 g/4:1 ab/4:1 f/4:1@1 g/4:1 ab/4:1 f/4:1",
-        "ab/4:1 g/4:1 ab/4:1 bb/4:1 g/4:1@1 ab/4:1 bb/4:1 g/4:1 bb/4:1 ab/4:1 bb/4:1 c/5:1 ab/4:1 bb/4:1 c/5:1 ab/4:1"
-      ]
-    },
-    {
-      "id": "schradieck_bk1_xi_s3",
-      "composer": "Henry Schradieck",
-      "workTitle": "School of Violin Technics, Book 1 — Section XI in Ab Major",
-      "sectionLabel": "Finger Agility · No. 9–10",
-      "barRange": "No. 9–10 (12 bars)",
-      "barCount": 12,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "agility",
-      "keySignature": "Ab",
-      "timeSignature": {
-        "beats": 4,
-        "beatValue": 4
-      },
-      "tempoBpm": 84,
-      "tempoMarking": "Moderato",
-      "difficulty": 5,
-      "lhStrain": 3,
-      "rhStrain": 2,
-      "physicalLoad": "medium",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Henry Schradieck, School of Violin Technics, Book 1 (1875) — MusicXML (CC0 Public Domain)",
-      "publicDomainNote": "Public Domain worldwide (published 1875; composer died 1918).",
-      "coachingCue": "Keep left-hand fingers light and close to the fingerboard across G–D–A–E in Ab Major; articulate each subdivision evenly.",
-      "bars": [
+        "ab/4:1 g/4:1 ab/4:1 bb/4:1 g/4:1@1 ab/4:1 bb/4:1 g/4:1 bb/4:1 ab/4:1 bb/4:1 c/5:1 ab/4:1 bb/4:1 c/5:1 ab/4:1",
         "c/6:1 ab/5:1 bb/5:1 c/6:1 ab/5:1 bb/5:1 c/6:1 ab/5:1 c/6:1 g/5:1@1 ab/5:1 bb/5:1 g/5:1 ab/5:1 bb/5:1 g/5:1",
         "bb/5:1 f/5:1@1 g/5:1 ab/5:1 f/5:1 g/5:1 ab/5:1 f/5:1 ab/5:1 eb/5:1@2 f/5:1 g/5:1 eb/5:1 f/5:1 g/5:1 eb/5:1",
         "g/5:1 db/5:1 eb/5:1 f/5:1 db/5:1 eb/5:1 f/5:1 db/5:1 f/5:1 c/5:1@1 db/5:1 eb/5:1 c/5:1 db/5:1 eb/5:1 c/5:1",
@@ -1125,6 +1782,134 @@
         "ab/5:1 g/5:1 ab/5:1 f/5:1 ab/5:1 g/5:1 ab/5:1 f/5:1 g/5:1 f#/5:1 g/5:1 eb/5:1 g/5:1@4 f#/5:1 g/5:1 eb/5:1",
         "f/5:1 e/5:1 f/5:1 db/5:1 f/5:1 e/5:1 f/5:1 db/5:1 eb/5:1 d/5:1 eb/5:1 c/5:1@2 eb/5:1 d/5:1 eb/5:1 c/5:1",
         "db/5:1 c/5:1 db/5:1 bb/4:1 db/5:1 c/5:1 db/5:1 bb/4:1 c/5:1 b/4:1 c/5:1 ab/4:1 c/5:1@4 b/4:1 c/5:1 ab/4:1"
+      ],
+      "slurs": [
+        [
+          0,
+          0,
+          1,
+          15
+        ],
+        [
+          2,
+          0,
+          3,
+          15
+        ],
+        [
+          4,
+          0,
+          5,
+          15
+        ],
+        [
+          6,
+          0,
+          7,
+          15
+        ],
+        [
+          8,
+          0,
+          9,
+          15
+        ],
+        [
+          10,
+          0,
+          10,
+          15
+        ],
+        [
+          11,
+          0,
+          11,
+          15
+        ],
+        [
+          12,
+          0,
+          12,
+          15
+        ],
+        [
+          13,
+          0,
+          13,
+          15
+        ],
+        [
+          14,
+          0,
+          14,
+          15
+        ],
+        [
+          15,
+          0,
+          15,
+          15
+        ],
+        [
+          16,
+          0,
+          17,
+          15
+        ],
+        [
+          18,
+          0,
+          19,
+          15
+        ],
+        [
+          20,
+          0,
+          21,
+          15
+        ],
+        [
+          22,
+          0,
+          23,
+          15
+        ],
+        [
+          24,
+          0,
+          25,
+          15
+        ],
+        [
+          26,
+          0,
+          27,
+          15
+        ],
+        [
+          28,
+          0,
+          29,
+          15
+        ],
+        [
+          30,
+          0,
+          31,
+          15
+        ],
+        [
+          32,
+          0,
+          33,
+          15
+        ],
+        [
+          34,
+          0,
+          35,
+          15
+        ]
       ]
     },
     {
@@ -1134,6 +1919,12 @@
       "sectionLabel": "Finger Agility · No. 11–12",
       "barRange": "No. 11–12 (12 bars)",
       "barCount": 12,
+      "totalBars": 12,
+      "startBarNumber": 1,
+      "avgEventsPerBar": 16,
+      "cutPoints": [
+        0
+      ],
       "targetStrings": [
         "G",
         "D",
@@ -1169,15 +1960,92 @@
         "f/5:1@1 g/5:1 ab/5:1 g/5:1 bb/5:1 ab/5:1 g/5:1 f/5:1 eb/5:1 bb/4:1 g/4:1 eb/4:1 g/4:1 bb/4:1 d/5:1@1 eb/5:1",
         "db/5:1 eb/5:1 f/5:1 eb/5:1 g/5:1 f/5:1 eb/5:1 db/5:1 c/5:1@1 db/5:1 eb/5:1 db/5:1 f/5:1 eb/5:1 db/5:1 c/5:1",
         "bb/4:1@1 c/5:1 db/5:1 c/5:1 eb/5:1 db/5:1 c/5:1 bb/4:1 ab/4:1 g/4:1 ab/4:1 f/4:1 eb/4:1 db/4:1 c/4:1 bb/3:1"
+      ],
+      "slurs": [
+        [
+          0,
+          0,
+          1,
+          15
+        ],
+        [
+          2,
+          0,
+          3,
+          15
+        ],
+        [
+          4,
+          0,
+          5,
+          15
+        ],
+        [
+          6,
+          0,
+          7,
+          15
+        ],
+        [
+          8,
+          0,
+          9,
+          15
+        ],
+        [
+          10,
+          0,
+          11,
+          15
+        ]
       ]
     },
     {
-      "id": "schradieck_bk1_xii_s1",
+      "id": "schradieck_bk1_xii",
       "composer": "Henry Schradieck",
       "workTitle": "School of Violin Technics, Book 1 — Section XII in D Major",
-      "sectionLabel": "Finger Agility · No. 1–4",
-      "barRange": "No. 1–4 (12 bars)",
-      "barCount": 12,
+      "sectionLabel": "Finger Agility · No. 1–4 (48 bars)",
+      "barRange": "No. 1–17 (48 bars)",
+      "barCount": 48,
+      "totalBars": 48,
+      "startBarNumber": 1,
+      "avgEventsPerBar": 12,
+      "cutPoints": [
+        0,
+        4,
+        8,
+        12,
+        16,
+        20,
+        24,
+        28,
+        32,
+        36,
+        40,
+        44
+      ],
+      "legacySections": [
+        {
+          "id": "schradieck_bk1_xii_s1",
+          "startBar": 0,
+          "barCount": 12
+        },
+        {
+          "id": "schradieck_bk1_xii_s2",
+          "startBar": 12,
+          "barCount": 12
+        },
+        {
+          "id": "schradieck_bk1_xii_s3",
+          "startBar": 24,
+          "barCount": 12
+        },
+        {
+          "id": "schradieck_bk1_xii_s4",
+          "startBar": 36,
+          "barCount": 12
+        }
+      ],
       "targetStrings": [
         "D",
         "A",
@@ -1211,38 +2079,7 @@
         "d/4:1 f#/4:1 a/4:1 c#/5:1 d/5:1 c#/5:1 d/5:1 c/5:1 d/5:1 c#/5:1 d/5:1 b/4:1",
         "d/5:1 c#/5:1 d/5:1 bb/4:1 c#/5:1 bb/4:1 c#/5:1 bb/4:1 a/4:1 g/4:1 f#/4:1 e/4:1",
         "d/4:1 f#/4:1 a/4:1 d/5:1 d/4:1 d/5:1 c#/5:1 d/5:1 e/4:1 d/5:1 c#/5:1 d/5:1",
-        "f#/4:1 a/4:1 c#/5:1 d/5:1 f#/4:1 d/5:1 c#/5:1 d/5:1 g/4:1 d/5:1 c#/5:1 d/5:1"
-      ]
-    },
-    {
-      "id": "schradieck_bk1_xii_s2",
-      "composer": "Henry Schradieck",
-      "workTitle": "School of Violin Technics, Book 1 — Section XII in D Major",
-      "sectionLabel": "Finger Agility · No. 5–8",
-      "barRange": "No. 5–8 (12 bars)",
-      "barCount": 12,
-      "targetStrings": [
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "agility",
-      "keySignature": "D",
-      "timeSignature": {
-        "beats": 3,
-        "beatValue": 4
-      },
-      "tempoBpm": 84,
-      "tempoMarking": "Moderato",
-      "difficulty": 6,
-      "lhStrain": 4,
-      "rhStrain": 3,
-      "physicalLoad": "high",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Henry Schradieck, School of Violin Technics, Book 1 (1875) — MusicXML (CC0 Public Domain)",
-      "publicDomainNote": "Public Domain worldwide (published 1875; composer died 1918).",
-      "coachingCue": "Keep left-hand fingers light and close to the fingerboard across D–A–E in D Major; articulate each subdivision evenly.",
-      "bars": [
+        "f#/4:1 a/4:1 c#/5:1 d/5:1 f#/4:1 d/5:1 c#/5:1 d/5:1 g/4:1 d/5:1 c#/5:1 d/5:1",
         "d/4:1 f#/4:1 a/4:1 c#/5:1 d/5:1 f#/5:1 a/5:1 c#/6:1 d/6:1 f#/6:1 d/6:1 b/5:1",
         "a/5:1 c#/6:1 e/6:1 c#/6:1 a/5:1 g/5:1 e/5:1 c#/5:1 b/4:1 a/4:1 g/4:1 e/4:1",
         "d/4:1 f#/4:1 d/4:1 f/4:1 d/4:1 f#/4:1 d/4:1 f/4:1 d/4:1 f#/4:1 d/4:1 f/4:1",
@@ -1254,38 +2091,7 @@
         "d/5:1 a/4:1 c/5:1 a/4:1 c#/5:1 a/4:1 c/5:1 a/4:1 c#/5:1 e/5:1@4 bb/4:1 a/4:1",
         "d/5:1 a/4:1 c/5:1 a/4:1 c#/5:1 a/4:1 c/5:1 a/4:1 c#/5:1 e/5:1 g#/5:1 a/5:1",
         "d/6:1 f#/6:1 d/6:1 f/6:1 d/6:1 e/6:1 c#/6:1 e/6:1 c/6:1 e/6:1 c#/6:1 e/6:1",
-        "d/6:1 f#/6:1 d/6:1 f/6:1 d/6:1 e/6:1 c#/6:1 bb/5:1@1 g/5:1@3 e/5:1 c#/5:1@3 bb/4:1"
-      ]
-    },
-    {
-      "id": "schradieck_bk1_xii_s3",
-      "composer": "Henry Schradieck",
-      "workTitle": "School of Violin Technics, Book 1 — Section XII in D Major",
-      "sectionLabel": "Finger Agility · No. 9–13",
-      "barRange": "No. 9–13 (12 bars)",
-      "barCount": 12,
-      "targetStrings": [
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "agility",
-      "keySignature": "D",
-      "timeSignature": {
-        "beats": 3,
-        "beatValue": 4
-      },
-      "tempoBpm": 84,
-      "tempoMarking": "Moderato",
-      "difficulty": 6,
-      "lhStrain": 4,
-      "rhStrain": 3,
-      "physicalLoad": "high",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Henry Schradieck, School of Violin Technics, Book 1 (1875) — MusicXML (CC0 Public Domain)",
-      "publicDomainNote": "Public Domain worldwide (published 1875; composer died 1918).",
-      "coachingCue": "Keep left-hand fingers light and close to the fingerboard across D–A–E in D Major; articulate each subdivision evenly.",
-      "bars": [
+        "d/6:1 f#/6:1 d/6:1 f/6:1 d/6:1 e/6:1 c#/6:1 bb/5:1@1 g/5:1@3 e/5:1 c#/5:1@3 bb/4:1",
         "d/5:1 d/4:1 f#/4:1 a/4:1 c/5:1 b/4:1 c/5:1 a#/4:1 b/4:1 d#/5:1 f#/5:1 b/5:1@4",
         "e/5:1 g/5:1 b/5:1 d#/6:1 e/6:1 d#/6:1 e/6:1 d/6:1 c#/6:1 bb/5:1@1 g/5:1 e/5:1",
         "d/5:1 d/4:1 eb/4:1 d/4:1 eb/4:1 d/4:1 e/4:1 d/4:1 e/4:1 d/4:1 f/4:1 d/4:1",
@@ -1297,38 +2103,7 @@
         "d/5:1 f#/5:1 a/5:1 d/6:1 f#/6:1 d/6:1 a/5:1 f#/5:1 d/5:1 e/5:1 c#/5:1 d/5:1",
         "b/4:1 d/5:1 f#/5:1 b/5:1 d/6:1 b/5:1 f#/5:1 d/5:1 b/4:1 c#/5:1 a/4:1 b/4:1",
         "g/4:1 b/4:1 d/5:1 g/5:1 b/5:1@4 g/5:1 d/5:1 b/4:1 g/4:1 a/4:1 f#/4:1 g/4:1",
-        "e/4:1 f#/4:1 g/4:1 g#/4:1@4 a/4:1 bb/4:1 a/4:1 bb/4:1 b/4:1 c/5:1 b/4:1 c#/5:1"
-      ]
-    },
-    {
-      "id": "schradieck_bk1_xii_s4",
-      "composer": "Henry Schradieck",
-      "workTitle": "School of Violin Technics, Book 1 — Section XII in D Major",
-      "sectionLabel": "Finger Agility · No. 14–17",
-      "barRange": "No. 14–17 (12 bars)",
-      "barCount": 12,
-      "targetStrings": [
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "agility",
-      "keySignature": "D",
-      "timeSignature": {
-        "beats": 3,
-        "beatValue": 4
-      },
-      "tempoBpm": 84,
-      "tempoMarking": "Moderato",
-      "difficulty": 6,
-      "lhStrain": 4,
-      "rhStrain": 3,
-      "physicalLoad": "high",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Henry Schradieck, School of Violin Technics, Book 1 (1875) — MusicXML (CC0 Public Domain)",
-      "publicDomainNote": "Public Domain worldwide (published 1875; composer died 1918).",
-      "coachingCue": "Keep left-hand fingers light and close to the fingerboard across D–A–E in D Major; articulate each subdivision evenly.",
-      "bars": [
+        "e/4:1 f#/4:1 g/4:1 g#/4:1@4 a/4:1 bb/4:1 a/4:1 bb/4:1 b/4:1 c/5:1 b/4:1 c#/5:1",
         "d/5:1 d/4:1 f#/4:1 a/4:1 d/5:1 f#/5:1 a/5:1 d/6:1 f#/6:1 d/6:1 a/5:1 f#/5:1",
         "d/5:1 d/4:1 f#/4:1 a/4:1 d/5:1 f#/5:1 a/5:1 d/6:1 f#/6:1 d/6:1 a/5:1 f#/5:1",
         "d/5:1 f#/5:1 a/5:1 d/6:1 f#/6:1 d/6:1 a/5:1 f#/5:1 d/5:1 a/4:1 f#/4:1 a/4:1",
@@ -1341,15 +2116,184 @@
         "f#/6:1 d/6:1 a/5:1@4 g#/5:1 a/5:1 f#/5:1 d/5:1 c#/5:1 d/5:1 a/4:1 f#/4:1 a/4:1@4",
         "g/4:1@4 e/4:1 a/4:1@4 e/4:1 g/4:1 e/4:1 a/4:1 e/4:1 g/4:1 e/4:1 a/4:1 e/4:1",
         "f#/4:1 d/4:1 a/4:1 d/4:1 f#/4:1 d/4:1 a/4:1 d/4:1 f#/4:1 a/4:1 d/5:1 f#/5:1"
+      ],
+      "slurs": [
+        [
+          0,
+          0,
+          1,
+          11
+        ],
+        [
+          2,
+          0,
+          3,
+          11
+        ],
+        [
+          4,
+          0,
+          5,
+          11
+        ],
+        [
+          6,
+          0,
+          7,
+          11
+        ],
+        [
+          8,
+          0,
+          9,
+          11
+        ],
+        [
+          10,
+          0,
+          11,
+          11
+        ],
+        [
+          12,
+          0,
+          13,
+          11
+        ],
+        [
+          14,
+          0,
+          15,
+          11
+        ],
+        [
+          16,
+          0,
+          17,
+          11
+        ],
+        [
+          18,
+          0,
+          19,
+          11
+        ],
+        [
+          20,
+          0,
+          21,
+          11
+        ],
+        [
+          22,
+          0,
+          23,
+          11
+        ],
+        [
+          24,
+          0,
+          25,
+          11
+        ],
+        [
+          26,
+          0,
+          27,
+          11
+        ],
+        [
+          28,
+          0,
+          29,
+          11
+        ],
+        [
+          30,
+          0,
+          31,
+          11
+        ],
+        [
+          32,
+          0,
+          33,
+          11
+        ],
+        [
+          34,
+          0,
+          35,
+          11
+        ],
+        [
+          36,
+          0,
+          37,
+          11
+        ],
+        [
+          38,
+          0,
+          39,
+          11
+        ],
+        [
+          40,
+          0,
+          41,
+          11
+        ],
+        [
+          42,
+          0,
+          43,
+          11
+        ],
+        [
+          44,
+          0,
+          45,
+          11
+        ],
+        [
+          46,
+          0,
+          47,
+          11
+        ]
       ]
     },
     {
-      "id": "schradieck_bk1_xiv_s1",
+      "id": "schradieck_bk1_xiv",
       "composer": "Henry Schradieck",
       "workTitle": "School of Violin Technics, Book 1 — Section XIV in E Major",
-      "sectionLabel": "Finger Agility · No. 1–6",
-      "barRange": "No. 1–6 (12 bars)",
-      "barCount": 12,
+      "sectionLabel": "Finger Agility · No. 1–6 (24 bars)",
+      "barRange": "No. 1–12 (24 bars)",
+      "barCount": 24,
+      "totalBars": 24,
+      "startBarNumber": 1,
+      "avgEventsPerBar": 16,
+      "cutPoints": [
+        0,
+        4,
+        8,
+        12,
+        16,
+        20
+      ],
+      "legacySections": [
+        {
+          "id": "schradieck_bk1_xiv_s1",
+          "startBar": 0,
+          "barCount": 12
+        },
+        {
+          "id": "schradieck_bk1_xiv_s2",
+          "startBar": 12,
+          "barCount": 12
+        }
+      ],
       "targetStrings": [
         "D",
         "A",
@@ -1383,38 +2327,7 @@
         "f##/4:1@2 g#/4:1 e/4:1 g#/4:1 b/4:1 d#/5:1 e/5:1 d#/5:1 b#/4:1@1 c#/5:1 a/4:1 c#/5:1 e/5:1 g#/5:1 a/5:1 g#/5:1",
         "e#/5:1@1 f#/5:1@1 b/4:1 d#/5:1 f#/5:1 a#/5:1 b/5:1 a/5:1 g#/5:1 g#/6:1 e/6:1@3 b/5:1@4 g#/5:1 e#/5:1 b/4:1 g#/4:1",
         "e/4:1 g#/4:1 b/4:1@4 g#/4:1 e/4:1 g#/4:1 b/4:1 e/5:1 b/4:1 d#/5:1 f#/5:1@4 d#/5:1 b/4:1 d#/5:1 f#/5:1 b/5:1",
-        "g#/5:1 e/5:1 g#/5:1 b/5:1 e/6:1 g#/6:1@4 f#/6:1@4 e/6:1 d#/6:1 b/5:1 a/5:1 f#/5:1 d#/5:1 b/4:1 a/4:1 f#/4:1"
-      ]
-    },
-    {
-      "id": "schradieck_bk1_xiv_s2",
-      "composer": "Henry Schradieck",
-      "workTitle": "School of Violin Technics, Book 1 — Section XIV in E Major",
-      "sectionLabel": "Finger Agility · No. 7–12",
-      "barRange": "No. 7–12 (12 bars)",
-      "barCount": 12,
-      "targetStrings": [
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "agility",
-      "keySignature": "E",
-      "timeSignature": {
-        "beats": 4,
-        "beatValue": 4
-      },
-      "tempoBpm": 84,
-      "tempoMarking": "Moderato",
-      "difficulty": 6,
-      "lhStrain": 4,
-      "rhStrain": 3,
-      "physicalLoad": "high",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Henry Schradieck, School of Violin Technics, Book 1 (1875) — MusicXML (CC0 Public Domain)",
-      "publicDomainNote": "Public Domain worldwide (published 1875; composer died 1918).",
-      "coachingCue": "Keep left-hand fingers light and close to the fingerboard across D–A–E in E Major; articulate each subdivision evenly.",
-      "bars": [
+        "g#/5:1 e/5:1 g#/5:1 b/5:1 e/6:1 g#/6:1@4 f#/6:1@4 e/6:1 d#/6:1 b/5:1 a/5:1 f#/5:1 d#/5:1 b/4:1 a/4:1 f#/4:1",
         "e/4:1 g#/4:1 b/4:1 e/5:1 d#/5:1 b/4:1 c#/5:1 d#/5:1 e/5:1 g#/5:1 b/5:1 g#/5:1 a/5:1 g#/5:1 a/5:1 f#/5:1",
         "e/5:1 g#/5:1 b/5:1 e/6:1 d#/6:1 b/5:1 c#/6:1 d#/6:1 e/6:1 g#/6:1 e/6:1 g/6:1 e/6:1 f#/6:1 d#/6:1 f#/6:1",
         "e/6:1 g#/6:1 e/6:1 c#/6:1 b/5:1 g#/5:1 a/5:1 f#/5:1 g#/5:1 b/5:1 g#/5:1 e/5:1 c#/5:1 b#/4:1 c#/5:1 a/4:1",
@@ -1427,15 +2340,120 @@
         "e/5:1 b/4:1 g#/4:1 b/4:1 e/5:1 b/4:1 e/5:1 g#/5:1 b/5:1 f#/5:1 d#/5:1 b/4:1 c/5:1 c#/5:1 d/5:1 d#/5:1",
         "e/5:1 g#/5:1 b/5:1 e/6:1 d#/6:1 c/6:1 a/5:1 f#/5:1 e/5:1 g#/5:1 b/5:1 e/6:1 d#/6:1 c/6:1 a/5:1 f#/5:1",
         "e/5:1 d#/5:1 e/5:1 g#/5:1 b/5:1 a#/5:1 b/5:1 e/6:1 d#/6:1 c##/6:1 d#/6:1 b/5:1 a/5:1 g#/5:1 a/5:1 f#/5:1"
+      ],
+      "slurs": [
+        [
+          0,
+          0,
+          1,
+          15
+        ],
+        [
+          2,
+          0,
+          3,
+          15
+        ],
+        [
+          4,
+          0,
+          5,
+          15
+        ],
+        [
+          6,
+          0,
+          7,
+          15
+        ],
+        [
+          8,
+          0,
+          9,
+          15
+        ],
+        [
+          10,
+          0,
+          11,
+          15
+        ],
+        [
+          12,
+          0,
+          13,
+          15
+        ],
+        [
+          14,
+          0,
+          15,
+          15
+        ],
+        [
+          16,
+          0,
+          17,
+          15
+        ],
+        [
+          18,
+          0,
+          19,
+          15
+        ],
+        [
+          20,
+          0,
+          21,
+          15
+        ],
+        [
+          22,
+          0,
+          23,
+          15
+        ]
       ]
     },
     {
-      "id": "schradieck_bk1_xv_s1",
+      "id": "schradieck_bk1_xv",
       "composer": "Henry Schradieck",
       "workTitle": "School of Violin Technics, Book 1 — Section XV in A Major",
-      "sectionLabel": "Finger Agility · No. 1a–4",
-      "barRange": "No. 1a–4 (12 bars)",
-      "barCount": 12,
+      "sectionLabel": "Finger Agility · No. 1a–4 (36 bars)",
+      "barRange": "No. 1a–17 (36 bars)",
+      "barCount": 36,
+      "totalBars": 36,
+      "startBarNumber": 1,
+      "avgEventsPerBar": 16,
+      "cutPoints": [
+        0,
+        4,
+        8,
+        12,
+        16,
+        20,
+        24,
+        28,
+        32
+      ],
+      "legacySections": [
+        {
+          "id": "schradieck_bk1_xv_s1",
+          "startBar": 0,
+          "barCount": 12
+        },
+        {
+          "id": "schradieck_bk1_xv_s2",
+          "startBar": 12,
+          "barCount": 12
+        },
+        {
+          "id": "schradieck_bk1_xv_s3",
+          "startBar": 24,
+          "barCount": 12
+        }
+      ],
       "targetStrings": [
         "G",
         "D",
@@ -1470,39 +2488,7 @@
         "a/4:1 b/4:1 c#/5:1 d/5:1@1 e/5:1 f#/5:1 e/5:1 c#/5:1@2 d/5:1 e/5:1 d/5:1 b/4:1 c#/5:1 d/5:1 c#/5:1 a/4:1@0",
         "b/4:1@3 c#/5:1 b/4:1 g#/4:1 a/4:1 b/4:1 a/4:1 f#/4:1@2 e/4:1 g#/4:1 b/4:1 d#/5:1 e/5:1 g#/5:1 b/5:1@4 e/6:1@0",
         "a/5:1@1 e/5:1 c#/5:1 a/4:1 e/4:1 c#/4:1 a/3:1@1 c#/4:1 e/4:1 g#/4:1 b/4:1 d#/5:1 e/5:1 g#/5:1 b/5:1@4 e/6:1@0",
-        "a/3:1 c#/4:1 e/4:1 a/4:1 c#/5:1 e/5:1 a/5:1@1 c#/6:1 e/6:1 c#/6:1 a/5:1 e/5:1@0 c#/5:1 a/4:1 e/4:1 c#/4:1"
-      ]
-    },
-    {
-      "id": "schradieck_bk1_xv_s2",
-      "composer": "Henry Schradieck",
-      "workTitle": "School of Violin Technics, Book 1 — Section XV in A Major",
-      "sectionLabel": "Finger Agility · No. 5–14",
-      "barRange": "No. 5–14 (12 bars)",
-      "barCount": 12,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "agility",
-      "keySignature": "A",
-      "timeSignature": {
-        "beats": 4,
-        "beatValue": 4
-      },
-      "tempoBpm": 84,
-      "tempoMarking": "Moderato",
-      "difficulty": 6,
-      "lhStrain": 4,
-      "rhStrain": 3,
-      "physicalLoad": "high",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Henry Schradieck, School of Violin Technics, Book 1 (1875) — MusicXML (CC0 Public Domain)",
-      "publicDomainNote": "Public Domain worldwide (published 1875; composer died 1918).",
-      "coachingCue": "Keep left-hand fingers light and close to the fingerboard across G–D–A–E in A Major; articulate each subdivision evenly.",
-      "bars": [
+        "a/3:1 c#/4:1 e/4:1 a/4:1 c#/5:1 e/5:1 a/5:1@1 c#/6:1 e/6:1 c#/6:1 a/5:1 e/5:1@0 c#/5:1 a/4:1 e/4:1 c#/4:1",
         "a/3:1 c/4:1 e/4:1 a/4:1 c/5:1 e/5:1 a/5:1@1 c/6:1 e/6:1 c/6:1 a/5:1 e/5:1@0 c/5:1 a/4:1 e/4:1 c/4:1",
         "a/3:1 c/4:1 f/4:1 a/4:1 c/5:1 f/5:1@1 a/5:1 c/6:1 f/6:1 c/6:1 a/5:1 f/5:1 c/5:1@2 a/4:1 f/4:1 c/4:1@3",
         "bb/3:1 d/4:1@4 f/4:1 bb/4:1 d/5:1 f/5:1 bb/5:1@1 d/6:1 f/6:1 d/6:1 bb/5:1 f/5:1@1 d/5:1 bb/4:1 f/4:1 d/4:1@4",
@@ -1514,39 +2500,7 @@
         "b/3:1 d/4:1@4 f/4:1 g#/4:1 b/4:1 d/5:1 f/5:1 g#/5:1 b/5:1@1 d/6:1 f/6:1 d/6:1 b/5:1 d/6:1 b/5:1 g#/5:1@2",
         "f/5:1 g#/5:1 b/5:1 g#/5:1 f/5:1 g#/5:1 f/5:1 d/5:1 b/4:1 d/5:1 f/5:1@4 d/5:1 b/4:1 g#/4:1 f/4:1 d/4:1",
         "g#/3:1 b/3:1 d/4:1 f/4:1 g#/4:1 b/4:1 d/5:1 f/5:1 g#/5:1 b/5:1@2 d/6:1 b/5:1 d/6:1 b/5:1 g#/5:1@4 f/5:1",
-        "d/5:1 b/4:1@1 f/5:1@4 d/5:1 f/5:1 d/5:1 b/4:1 g#/4:1 f/4:1 d/4:1 g#/4:1 f/4:1 g#/4:1 f/4:1 d/4:1 b/3:1"
-      ]
-    },
-    {
-      "id": "schradieck_bk1_xv_s3",
-      "composer": "Henry Schradieck",
-      "workTitle": "School of Violin Technics, Book 1 — Section XV in A Major",
-      "sectionLabel": "Finger Agility · No. 17",
-      "barRange": "No. 17 (12 bars)",
-      "barCount": 12,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "agility",
-      "keySignature": "A",
-      "timeSignature": {
-        "beats": 4,
-        "beatValue": 4
-      },
-      "tempoBpm": 84,
-      "tempoMarking": "Moderato",
-      "difficulty": 6,
-      "lhStrain": 4,
-      "rhStrain": 3,
-      "physicalLoad": "high",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Henry Schradieck, School of Violin Technics, Book 1 (1875) — MusicXML (CC0 Public Domain)",
-      "publicDomainNote": "Public Domain worldwide (published 1875; composer died 1918).",
-      "coachingCue": "Keep left-hand fingers light and close to the fingerboard across G–D–A–E in A Major; articulate each subdivision evenly.",
-      "bars": [
+        "d/5:1 b/4:1@1 f/5:1@4 d/5:1 f/5:1 d/5:1 b/4:1 g#/4:1 f/4:1 d/4:1 g#/4:1 f/4:1 g#/4:1 f/4:1 d/4:1 b/3:1",
         "a/3:1 c#/4:1 e/4:1@4 c#/4:1 e/4:1 c#/4:1 e/4:1 c#/4:1 e/4:1 c#/4:1 a/3:1 c#/4:1 e/4:1 c#/4:1 e/4:1 c#/4:1",
         "b/3:1@1 d/4:1 f#/4:1@4 d/4:1 f#/4:1 d/4:1 f#/4:1 d/4:1 f#/4:1 d/4:1 b/3:1 d/4:1 f#/4:1 d/4:1 f#/4:1 d/4:1",
         "c#/4:1 e/4:1 g#/4:1@4 e/4:1 g#/4:1 e/4:1 g#/4:1 e/4:1 g#/4:1 e/4:1 c#/4:1 e/4:1 g#/4:1 e/4:1 g#/4:1 e/4:1",
@@ -1559,15 +2513,192 @@
         "g#/5:1@1 b/5:1@2 e/6:1 b/5:1 e/6:1 b/5:1 e/6:1 b/5:1 e/6:1 b/5:1 g#/5:1 b/5:1 e/6:1 b/5:1 e/6:1 b/5:1",
         "f#/5:1@1 a/5:1@3 c#/6:1 a/5:1 c#/6:1 a/5:1 c#/6:1 a/5:1 c#/6:1 a/5:1 f#/5:1 a/5:1 c#/6:1 a/5:1 c#/6:1 a/5:1",
         "e/5:1@0 g#/5:1@2 c#/6:1 g#/5:1 c#/6:1 g#/5:1 c#/6:1 g#/5:1 c#/6:1 g#/5:1 e/5:1 g#/5:1 c#/6:1 g#/5:1 c#/6:1 g#/5:1"
+      ],
+      "slurs": [
+        [
+          0,
+          0,
+          1,
+          15
+        ],
+        [
+          2,
+          0,
+          3,
+          15
+        ],
+        [
+          4,
+          0,
+          4,
+          15
+        ],
+        [
+          5,
+          0,
+          5,
+          15
+        ],
+        [
+          6,
+          0,
+          7,
+          15
+        ],
+        [
+          8,
+          0,
+          9,
+          15
+        ],
+        [
+          10,
+          0,
+          10,
+          15
+        ],
+        [
+          11,
+          0,
+          11,
+          15
+        ],
+        [
+          12,
+          0,
+          12,
+          15
+        ],
+        [
+          13,
+          0,
+          13,
+          15
+        ],
+        [
+          14,
+          0,
+          14,
+          15
+        ],
+        [
+          15,
+          0,
+          15,
+          15
+        ],
+        [
+          16,
+          0,
+          16,
+          15
+        ],
+        [
+          17,
+          0,
+          17,
+          15
+        ],
+        [
+          18,
+          0,
+          18,
+          15
+        ],
+        [
+          19,
+          0,
+          19,
+          15
+        ],
+        [
+          20,
+          0,
+          21,
+          15
+        ],
+        [
+          22,
+          0,
+          23,
+          15
+        ],
+        [
+          24,
+          0,
+          25,
+          15
+        ],
+        [
+          26,
+          0,
+          27,
+          15
+        ],
+        [
+          28,
+          0,
+          29,
+          15
+        ],
+        [
+          30,
+          0,
+          31,
+          15
+        ],
+        [
+          32,
+          0,
+          33,
+          15
+        ],
+        [
+          34,
+          0,
+          35,
+          15
+        ]
       ]
     },
     {
-      "id": "schradieck_bk1_xvi_s1",
+      "id": "schradieck_bk1_xvi",
       "composer": "Henry Schradieck",
       "workTitle": "School of Violin Technics, Book 1 — Section XVI in F Major",
-      "sectionLabel": "Finger Agility · No. 1–4",
-      "barRange": "No. 1–4 (12 bars)",
-      "barCount": 12,
+      "sectionLabel": "Finger Agility · No. 1–4 (36 bars)",
+      "barRange": "No. 1–14 (36 bars)",
+      "barCount": 36,
+      "totalBars": 36,
+      "startBarNumber": 1,
+      "avgEventsPerBar": 16,
+      "cutPoints": [
+        0,
+        4,
+        8,
+        12,
+        16,
+        20,
+        24,
+        28,
+        32
+      ],
+      "legacySections": [
+        {
+          "id": "schradieck_bk1_xvi_s1",
+          "startBar": 0,
+          "barCount": 12
+        },
+        {
+          "id": "schradieck_bk1_xvi_s2",
+          "startBar": 12,
+          "barCount": 12
+        },
+        {
+          "id": "schradieck_bk1_xvi_s3",
+          "startBar": 24,
+          "barCount": 12
+        }
+      ],
       "targetStrings": [
         "D",
         "A",
@@ -1601,38 +2732,7 @@
         "f/5:1 c/5:1 a/4:1 c/5:1@4 f/4:1 a/4:1 c/5:1 f/5:1 a/5:1 f/5:1 c/5:1 f/5:1 a/4:1 c/5:1 f/5:1 a/5:1",
         "c/6:1 a/5:1 f/5:1 a/5:1 c/5:1 f/5:1 a/5:1 c/6:1 f/6:1 c/6:1 a/5:1 c/6:1 f/5:1 a/5:1 c/6:1 f/6:1@3",
         "a/6:1 f/6:1 c/6:1 f/6:1 a/5:1 c/6:1 f/6:1 a/6:1 f/6:1 c/6:1 a/5:1 c/6:1 f/5:1 a/5:1 c/6:1 f/6:1",
-        "c/6:1 a/5:1 f/5:1 a/5:1 c/5:1 f/5:1 a/5:1 c/6:1 a/5:1 f/5:1 c/5:1 f/5:1 a/4:1 c/5:1 f/5:1 a/5:1"
-      ]
-    },
-    {
-      "id": "schradieck_bk1_xvi_s2",
-      "composer": "Henry Schradieck",
-      "workTitle": "School of Violin Technics, Book 1 — Section XVI in F Major",
-      "sectionLabel": "Finger Agility · No. 5–9",
-      "barRange": "No. 5–9 (12 bars)",
-      "barCount": 12,
-      "targetStrings": [
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "agility",
-      "keySignature": "F",
-      "timeSignature": {
-        "beats": 4,
-        "beatValue": 4
-      },
-      "tempoBpm": 84,
-      "tempoMarking": "Moderato",
-      "difficulty": 6,
-      "lhStrain": 4,
-      "rhStrain": 3,
-      "physicalLoad": "high",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Henry Schradieck, School of Violin Technics, Book 1 (1875) — MusicXML (CC0 Public Domain)",
-      "publicDomainNote": "Public Domain worldwide (published 1875; composer died 1918).",
-      "coachingCue": "Keep left-hand fingers light and close to the fingerboard across D–A–E in F Major; articulate each subdivision evenly.",
-      "bars": [
+        "c/6:1 a/5:1 f/5:1 a/5:1 c/5:1 f/5:1 a/5:1 c/6:1 a/5:1 f/5:1 c/5:1 f/5:1 a/4:1 c/5:1 f/5:1 a/5:1",
         "f/5:1 f/4:1 g/4:1 a/4:1 bb/4:1 g/4:1 a/4:1 bb/4:1 c/5:1 a/4:1 bb/4:1 c/5:1 d/5:1 bb/4:1 c/5:1 d/5:1",
         "e/5:1 c/5:1 d/5:1 e/5:1 f/5:1 d/5:1 e/5:1 f/5:1 g/5:1 e/5:1 f/5:1 g/5:1 a/5:1 f/5:1 g/5:1 a/5:1",
         "bb/5:1 g/5:1 a/5:1 bb/5:1 c/6:1 a/5:1 bb/5:1 c/6:1 d/6:1 bb/5:1 c/6:1 d/6:1 e/6:1 c/6:1 d/6:1 e/6:1",
@@ -1644,38 +2744,7 @@
         "f/6:1 e/6:1 f/6:1 eb/6:1 f/6:1 e/6:1 f/6:1 d/6:1 f/6:1 e/6:1 f/6:1 db/6:1@1 c/6:1@4 a/5:1 bb/5:1 g/5:1",
         "f/5:1@4 e/5:1 f/5:1 eb/5:1 f/5:1 e/5:1 f/5:1 d/5:1 f/5:1 e/5:1 f/5:1 db/5:1 c/5:1 a/4:1 bb/4:1 g/4:1",
         "f/4:1 g/4:1 f/4:1 a/4:1 f/4:1 g/4:1 f/4:1 ab/4:1 f/4:1 g/4:1 b/4:1 d/5:1 c/5:1 e/5:1 g/5:1 c/6:1",
-        "f/5:1 a/5:1 c/6:1 f/6:1 d/6:1 b/5:1 g/5:1 g/6:1 e/6:1 c/6:1 bb/5:1 g/5:1 e/5:1 c/5:1 bb/4:1 g/4:1"
-      ]
-    },
-    {
-      "id": "schradieck_bk1_xvi_s3",
-      "composer": "Henry Schradieck",
-      "workTitle": "School of Violin Technics, Book 1 — Section XVI in F Major",
-      "sectionLabel": "Finger Agility · No. 10–14",
-      "barRange": "No. 10–14 (12 bars)",
-      "barCount": 12,
-      "targetStrings": [
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "agility",
-      "keySignature": "F",
-      "timeSignature": {
-        "beats": 4,
-        "beatValue": 4
-      },
-      "tempoBpm": 84,
-      "tempoMarking": "Moderato",
-      "difficulty": 6,
-      "lhStrain": 4,
-      "rhStrain": 3,
-      "physicalLoad": "high",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Henry Schradieck, School of Violin Technics, Book 1 (1875) — MusicXML (CC0 Public Domain)",
-      "publicDomainNote": "Public Domain worldwide (published 1875; composer died 1918).",
-      "coachingCue": "Keep left-hand fingers light and close to the fingerboard across D–A–E in F Major; articulate each subdivision evenly.",
-      "bars": [
+        "f/5:1 a/5:1 c/6:1 f/6:1 d/6:1 b/5:1 g/5:1 g/6:1 e/6:1 c/6:1 bb/5:1 g/5:1 e/5:1 c/5:1 bb/4:1 g/4:1",
         "f/4:1 a/4:1 c/5:1 d/5:1 c/5:1 bb/4:1 g/4:1 a/4:1 f/4:1 a/4:1 c/5:1 d/5:1 c/5:1 bb/4:1 g/4:1 a/4:1",
         "f/4:1 a/4:1 c/5:1 eb/5:1 d/5:1 c/5:1 a/4:1 bb/4:1 g/4:1 bb/4:1 d/5:1 eb/5:1 d/5:1 c/5:1 a/4:1 bb/4:1",
         "g/4:1 bb/4:1 eb/5:1 g/5:1 f/5:1 eb/5:1 c/5:1 d/5:1 bb/4:1 d/5:1 eb/5:1 g/5:1 f/5:1 eb/5:1 c/5:1 d/5:1",
@@ -1688,19 +2757,165 @@
         "f/4:1 a/4:1 c/5:1 e/5:1 f/5:1 a/5:1 c/6:1 f/6:1 a/6:1 f/6:1 c/6:1 a/5:1 f/5:1 c/5:1 a/4:1 c/5:1@4",
         "bb/4:1@4 a/4:1 bb/4:1 g/4:1 c/5:1@4 g/4:1 c/5:1 g/4:1 a/4:1 g/4:1 a/4:1 f/4:1 c/5:1 a/4:1 c/5:1 a/4:1",
         "bb/4:1 a/4:1 bb/4:1 g/4:1 c/5:1 g/4:1 c/5:1 g/4:1 a/4:1 f/4:1 a/4:1 c/5:1 e/5:1 f/5:1 a/5:1 c/6:1"
+      ],
+      "slurs": [
+        [
+          0,
+          0,
+          1,
+          15
+        ],
+        [
+          2,
+          0,
+          3,
+          15
+        ],
+        [
+          4,
+          0,
+          5,
+          15
+        ],
+        [
+          6,
+          0,
+          7,
+          15
+        ],
+        [
+          8,
+          0,
+          9,
+          15
+        ],
+        [
+          10,
+          0,
+          11,
+          15
+        ],
+        [
+          12,
+          0,
+          13,
+          15
+        ],
+        [
+          14,
+          0,
+          15,
+          15
+        ],
+        [
+          16,
+          0,
+          17,
+          15
+        ],
+        [
+          18,
+          0,
+          19,
+          15
+        ],
+        [
+          20,
+          0,
+          21,
+          15
+        ],
+        [
+          22,
+          0,
+          22,
+          15
+        ],
+        [
+          23,
+          0,
+          23,
+          15
+        ],
+        [
+          24,
+          0,
+          25,
+          15
+        ],
+        [
+          26,
+          0,
+          27,
+          15
+        ],
+        [
+          28,
+          0,
+          29,
+          15
+        ],
+        [
+          30,
+          0,
+          31,
+          15
+        ],
+        [
+          32,
+          0,
+          32,
+          15
+        ],
+        [
+          33,
+          0,
+          33,
+          15
+        ],
+        [
+          34,
+          0,
+          35,
+          15
+        ]
       ]
     },
     {
-      "id": "schradieck_bk1_xvii_s1",
+      "id": "schradieck_bk1_xvii",
       "composer": "Henry Schradieck",
       "workTitle": "School of Violin Technics, Book 1 — Section XVII in B Major",
-      "sectionLabel": "Finger Agility · No. 1–3",
-      "barRange": "No. 1–3 (12 bars)",
-      "barCount": 12,
+      "sectionLabel": "Finger Agility · No. 1–3 (24 bars)",
+      "barRange": "No. 1–10 (24 bars)",
+      "barCount": 24,
+      "totalBars": 24,
+      "startBarNumber": 1,
+      "avgEventsPerBar": 16,
+      "cutPoints": [
+        0,
+        4,
+        8,
+        12,
+        16,
+        20
+      ],
+      "legacySections": [
+        {
+          "id": "schradieck_bk1_xvii_s1",
+          "startBar": 0,
+          "barCount": 12
+        },
+        {
+          "id": "schradieck_bk1_xvii_s2",
+          "startBar": 12,
+          "barCount": 12
+        }
+      ],
       "targetStrings": [
         "G",
         "D",
-        "A"
+        "A",
+        "E"
       ],
       "skill": "agility",
       "keySignature": "B",
@@ -1730,39 +2945,7 @@
         "b/3:1@1 d#/4:1 b/3:1 d#/4:1 c#/4:1 e/4:1 b/3:1 d#/4:1 c#/4:1@1 e/4:1 c#/4:1 e/4:1 d#/4:1 f#/4:1 c#/4:1 e/4:1",
         "d#/4:1@1 f#/4:1 d#/4:1 f#/4:1 e/4:1 g#/4:1 d#/4:1 f#/4:1 e/4:1@1 g#/4:1 e/4:1 g#/4:1 f#/4:1 a#/4:1 e/4:1 g#/4:1",
         "f#/4:1@1 a#/4:1 f#/4:1 a#/4:1 g#/4:1 b/4:1 f#/4:1 a#/4:1 e/4:1@1 g#/4:1 e/4:1 g#/4:1 f#/4:1 a#/4:1 e/4:1 g#/4:1",
-        "d#/4:1@1 f#/4:1 d#/4:1 f#/4:1 e/4:1 g#/4:1 d#/4:1 f#/4:1 c#/4:1@1 e/4:1 c#/4:1 e/4:1 d#/4:1 f#/4:1 c#/4:1 e/4:1"
-      ]
-    },
-    {
-      "id": "schradieck_bk1_xvii_s2",
-      "composer": "Henry Schradieck",
-      "workTitle": "School of Violin Technics, Book 1 — Section XVII in B Major",
-      "sectionLabel": "Finger Agility · No. 4–10",
-      "barRange": "No. 4–10 (12 bars)",
-      "barCount": 12,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "agility",
-      "keySignature": "B",
-      "timeSignature": {
-        "beats": 4,
-        "beatValue": 4
-      },
-      "tempoBpm": 84,
-      "tempoMarking": "Moderato",
-      "difficulty": 6,
-      "lhStrain": 4,
-      "rhStrain": 3,
-      "physicalLoad": "high",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Henry Schradieck, School of Violin Technics, Book 1 (1875) — MusicXML (CC0 Public Domain)",
-      "publicDomainNote": "Public Domain worldwide (published 1875; composer died 1918).",
-      "coachingCue": "Keep left-hand fingers light and close to the fingerboard across G–D–A–E in B Major; articulate each subdivision evenly.",
-      "bars": [
+        "d#/4:1@1 f#/4:1 d#/4:1 f#/4:1 e/4:1 g#/4:1 d#/4:1 f#/4:1 c#/4:1@1 e/4:1 c#/4:1 e/4:1 d#/4:1 f#/4:1 c#/4:1 e/4:1",
         "b/3:1@1 d#/4:1 c#/4:1 e/4:1 c#/4:1 e/4:1 b/3:1 d#/4:1 c#/4:1@1 e/4:1 d#/4:1 f#/4:1 d#/4:1 f#/4:1 c#/4:1 e/4:1",
         "d#/4:1@1 f#/4:1 e/4:1 g#/4:1 e/4:1 g#/4:1 d#/4:1 f#/4:1 e/4:1@1 g#/4:1 f#/4:1 a#/4:1 f#/4:1 a#/4:1 e/4:1 g#/4:1",
         "f#/4:1@1 a#/4:1 g#/4:1 b/4:1 g#/4:1 b/4:1 f#/4:1 a#/4:1 e/4:1@1 g#/4:1 f#/4:1 a#/4:1 f#/4:1 a#/4:1 e/4:1 g#/4:1",
@@ -1775,6 +2958,86 @@
         "b/5:1 c#/6:1 b/5:1 c#/6:1 b/5:1 d#/6:1 b/5:1 d#/6:1 f#/6:1@3 g#/6:1 f#/6:1 g#/6:1 f#/6:1 a#/6:1 f#/6:1 a#/6:1",
         "b/3:1 d#/4:1 a#/3:1 d#/4:1 b/3:1 d#/4:1 c##/4:1 d#/4:1 b/3:1 d#/4:1 a#/3:1 d#/4:1 b/3:1 f#/4:1@4 e#/4:1 f#/4:1",
         "d#/4:1 f#/4:1 c##/4:1 f#/4:1 d#/4:1 b/4:1@4 a#/4:1 b/4:1 f#/4:1@2 b/4:1 e#/4:1@1 b/4:1 f#/4:1 d#/5:1@4 c##/5:1 d#/5:1"
+      ],
+      "slurs": [
+        [
+          0,
+          0,
+          1,
+          15
+        ],
+        [
+          2,
+          0,
+          3,
+          15
+        ],
+        [
+          4,
+          0,
+          5,
+          15
+        ],
+        [
+          6,
+          0,
+          7,
+          15
+        ],
+        [
+          8,
+          0,
+          9,
+          15
+        ],
+        [
+          10,
+          0,
+          11,
+          15
+        ],
+        [
+          12,
+          0,
+          13,
+          15
+        ],
+        [
+          14,
+          0,
+          15,
+          15
+        ],
+        [
+          16,
+          0,
+          17,
+          15
+        ],
+        [
+          18,
+          0,
+          19,
+          15
+        ],
+        [
+          20,
+          0,
+          20,
+          15
+        ],
+        [
+          21,
+          0,
+          21,
+          15
+        ],
+        [
+          22,
+          0,
+          23,
+          15
+        ]
       ]
     },
     {
@@ -1784,6 +3047,12 @@
       "sectionLabel": "Finger Agility · No. 2–8",
       "barRange": "No. 2–8 (12 bars)",
       "barCount": 12,
+      "totalBars": 12,
+      "startBarNumber": 1,
+      "avgEventsPerBar": 16,
+      "cutPoints": [
+        0
+      ],
       "targetStrings": [
         "D",
         "A",
@@ -1818,6 +3087,62 @@
         "d/6:1 d/6:1 e/6:1 f#/6:1 g/6:1 e/6:1 f#/6:1 g/6:1 a/6:1 g#/6:1 a/6:1 f#/6:1 d/6:1 c/6:1 bb/5:1 a/5:1",
         "g/5:1 f#/5:1 g/5:1 f/5:1 g/5:1 f#/5:1 g/5:1 e/5:1 g/5:1 f#/5:1 g/5:1 eb/5:1 g/5:1 f#/5:1 g/5:1 c/5:1@4",
         "b/4:1 c/5:1 b/4:1 d/5:1@4 bb/4:1@3 c/5:1 bb/4:1 d/5:1 a/4:1 c#/5:1 e/5:1 g/5:1 d/5:1 f#/5:1 a/5:1 d/6:1"
+      ],
+      "slurs": [
+        [
+          0,
+          0,
+          1,
+          15
+        ],
+        [
+          2,
+          0,
+          3,
+          15
+        ],
+        [
+          4,
+          0,
+          5,
+          15
+        ],
+        [
+          6,
+          0,
+          7,
+          0
+        ],
+        [
+          7,
+          1,
+          8,
+          0
+        ],
+        [
+          8,
+          1,
+          9,
+          0
+        ],
+        [
+          9,
+          1,
+          9,
+          15
+        ],
+        [
+          10,
+          0,
+          10,
+          15
+        ],
+        [
+          11,
+          0,
+          11,
+          15
+        ]
       ]
     },
     {
@@ -1827,6 +3152,12 @@
       "sectionLabel": "Finger Agility · No. 9a–10",
       "barRange": "No. 9a–10 (12 bars)",
       "barCount": 12,
+      "totalBars": 12,
+      "startBarNumber": 1,
+      "avgEventsPerBar": 16,
+      "cutPoints": [
+        0
+      ],
       "targetStrings": [
         "D",
         "A",
@@ -1861,15 +3192,84 @@
         "g/5:1 g#/5:1@1 a/5:1@1 a#/5:1 b/5:1 c/6:1 c#/6:1 d/6:1 d#/6:1@1 e/6:1@1 f/6:1@2 f#/6:1@2 g/6:1 d/6:1@4 e/6:1 f#/6:1",
         "g/6:1 f#/6:1 f/6:1 e/6:1 eb/6:1@1 d/6:1@4 c#/6:1 c/6:1 b/5:1 bb/5:1 a/5:1@1 ab/5:1@1 g/5:1@4 d/5:1 e/5:1 f#/5:1",
         "g/5:1 f#/5:1 f/5:1 e/5:1 eb/5:1 d/5:1 c#/5:1@1 c/5:1@4 b/4:1 bb/4:1 a/4:1 ab/4:1 g/4:1 b/4:1 d/5:1@4 b/4:1"
+      ],
+      "slurs": [
+        [
+          0,
+          0,
+          1,
+          15
+        ],
+        [
+          2,
+          0,
+          3,
+          15
+        ],
+        [
+          4,
+          0,
+          5,
+          15
+        ],
+        [
+          6,
+          0,
+          7,
+          15
+        ],
+        [
+          8,
+          0,
+          9,
+          15
+        ],
+        [
+          10,
+          0,
+          11,
+          15
+        ]
       ]
     },
     {
-      "id": "schradieck_bk1_xix_s1",
+      "id": "schradieck_bk1_xix",
       "composer": "Henry Schradieck",
       "workTitle": "School of Violin Technics, Book 1 — Section XIX in D Major",
-      "sectionLabel": "Finger Agility · No. 1–5",
-      "barRange": "No. 1–5 (12 bars)",
-      "barCount": 12,
+      "sectionLabel": "Finger Agility · No. 1–5 (35 bars)",
+      "barRange": "No. 1–13 (35 bars)",
+      "barCount": 35,
+      "totalBars": 35,
+      "startBarNumber": 1,
+      "avgEventsPerBar": 16,
+      "cutPoints": [
+        0,
+        4,
+        8,
+        12,
+        16,
+        20,
+        23,
+        24,
+        28
+      ],
+      "legacySections": [
+        {
+          "id": "schradieck_bk1_xix_s1",
+          "startBar": 0,
+          "barCount": 12
+        },
+        {
+          "id": "schradieck_bk1_xix_s2",
+          "startBar": 12,
+          "barCount": 11
+        },
+        {
+          "id": "schradieck_bk1_xix_s3",
+          "startBar": 23,
+          "barCount": 12
+        }
+      ],
       "targetStrings": [
         "G",
         "D",
@@ -1904,39 +3304,7 @@
         "d/4:1@0 e/4:1 f#/4:1 e/4:1 f#/4:1 e/4:1 d/4:1 f#/4:1 e/4:1 f#/4:1 g/4:1 f#/4:1 g/4:1 f#/4:1 e/4:1 g/4:1",
         "a/4:1@0 b/4:1 c#/5:1 b/4:1 c#/5:1 b/4:1 a/4:1 c#/5:1 d/5:1@1 e/5:1 f#/5:1 e/5:1 f#/5:1 e/5:1 d/5:1 f#/5:1",
         "d/5:1 f#/5:1 a/5:1@4 f#/5:1 e/5:1 d/5:1 f#/5:1 d/5:1 e/5:1@1 g/5:1 b/5:1 g/5:1 f#/5:1 e/5:1 g/5:1 e/5:1",
-        "a/5:1@1 c#/6:1 e/6:1 c#/6:1 b/5:1 a/5:1 c#/6:1 a/5:1 d/6:1@1 f#/6:1 a/6:1 f#/6:1 e/6:1 d/6:1 f#/6:1 d/6:1"
-      ]
-    },
-    {
-      "id": "schradieck_bk1_xix_s2",
-      "composer": "Henry Schradieck",
-      "workTitle": "School of Violin Technics, Book 1 — Section XIX in D Major",
-      "sectionLabel": "Finger Agility · No. 6–10",
-      "barRange": "No. 6–10 (11 bars)",
-      "barCount": 11,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "agility",
-      "keySignature": "D",
-      "timeSignature": {
-        "beats": 4,
-        "beatValue": 4
-      },
-      "tempoBpm": 84,
-      "tempoMarking": "Moderato",
-      "difficulty": 6,
-      "lhStrain": 4,
-      "rhStrain": 3,
-      "physicalLoad": "high",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Henry Schradieck, School of Violin Technics, Book 1 (1875) — MusicXML (CC0 Public Domain)",
-      "publicDomainNote": "Public Domain worldwide (published 1875; composer died 1918).",
-      "coachingCue": "Keep left-hand fingers light and close to the fingerboard across G–D–A–E in D Major; articulate each subdivision evenly.",
-      "bars": [
+        "a/5:1@1 c#/6:1 e/6:1 c#/6:1 b/5:1 a/5:1 c#/6:1 a/5:1 d/6:1@1 f#/6:1 a/6:1 f#/6:1 e/6:1 d/6:1 f#/6:1 d/6:1",
         "g/5:1 f#/5:1 e/5:1 d/5:1 f#/5:1@4 e/5:1 d/5:1 c#/5:1 e/5:1@4 d/5:1 c#/5:1 b/4:1 d/5:1 c#/5:1 b/4:1 a/4:1",
         "c#/5:1@4 b/4:1 a/4:1 g/4:1 b/4:1@4 a/4:1 g/4:1 f#/4:1 a/4:1@4 g/4:1 f#/4:1 e/4:1 g/4:1 f#/4:1 e/4:1 d/4:1",
         "d/4:1 c#/4:1 b/3:1 a/3:1 a/4:1 g/4:1 f#/4:1 e/4:1 g/4:1 f#/4:1 e/4:1 d/4:1 e/5:1 d/5:1 c#/5:1 b/4:1",
@@ -1947,38 +3315,7 @@
         "a/4:1@4 g/4:1 f#/4:1 e/4:1 f#/4:1 e/4:1 f#/4:1 e/4:1 g/4:1@4 f#/4:1 e/4:1 d/4:1 e/4:1 d/4:1 e/4:1 d/4:1",
         "a/3:1 b/3:1 c#/4:1 b/3:1 d/4:1 c#/4:1 b/3:1 a/3:1 d/4:1@1 e/4:1 f#/4:1 e/4:1 g/4:1 f#/4:1 e/4:1 d/4:1",
         "e/4:1@1 f#/4:1 g#/4:1 f#/4:1 a/4:1 g#/4:1 f#/4:1 e/4:1 a/4:1 b/4:1 c#/5:1 b/4:1 d/5:1 c#/5:1 b/4:1 a/4:1",
-        "d/5:1 e/5:1 f#/5:1 e/5:1 g/5:1 f#/5:1 e/5:1 d/5:1 g#/5:1 f/5:1 e/5:1 d/5:1 d/5:1@3 c#/5:1 b/4:1 a/4:1"
-      ]
-    },
-    {
-      "id": "schradieck_bk1_xix_s3",
-      "composer": "Henry Schradieck",
-      "workTitle": "School of Violin Technics, Book 1 — Section XIX in D Major",
-      "sectionLabel": "Finger Agility · No. 11–13",
-      "barRange": "No. 11–13 (12 bars)",
-      "barCount": 12,
-      "targetStrings": [
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "agility",
-      "keySignature": "D",
-      "timeSignature": {
-        "beats": 4,
-        "beatValue": 4
-      },
-      "tempoBpm": 84,
-      "tempoMarking": "Moderato",
-      "difficulty": 6,
-      "lhStrain": 4,
-      "rhStrain": 3,
-      "physicalLoad": "high",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Henry Schradieck, School of Violin Technics, Book 1 (1875) — MusicXML (CC0 Public Domain)",
-      "publicDomainNote": "Public Domain worldwide (published 1875; composer died 1918).",
-      "coachingCue": "Keep left-hand fingers light and close to the fingerboard across D–A–E in D Major; articulate each subdivision evenly.",
-      "bars": [
+        "d/5:1 e/5:1 f#/5:1 e/5:1 g/5:1 f#/5:1 e/5:1 d/5:1 g#/5:1 f/5:1 e/5:1 d/5:1 d/5:1@3 c#/5:1 b/4:1 a/4:1",
         "d/5:1 c#/5:1 d/5:1 c#/5:1 d/5:1 d/4:1 e/4:1 d/4:1 d/5:1 c#/5:1 d/5:1 c#/5:1 d/5:1 e/4:1 f#/4:1 e/4:1",
         "d/5:1 c#/5:1 d/5:1 c#/5:1 d/5:1 f#/4:1 g/4:1 f#/4:1 d/5:1 c#/5:1 d/5:1 c#/5:1 d/5:1 g/4:1 a/4:1 g/4:1",
         "d/5:1 c#/5:1 d/5:1 c#/5:1 d/5:1 a/4:1 b/4:1 a/4:1 d/5:1 c#/5:1 d/5:1 c#/5:1 d/5:1 b/4:1 c/5:1 b/4:1",
@@ -1991,6 +3328,218 @@
         "e/6:1@4 d/6:1 c#/6:1 b/5:1 c#/6:1 b/5:1 c#/6:1 d/6:1 d/6:1@4 c#/6:1 b/5:1 a/5:1 b/5:1 a/5:1 b/5:1 c#/6:1",
         "c#/6:1@4 b/5:1 a/5:1 g/5:1 a/5:1 g/5:1 a/5:1 b/5:1 b/5:1@4 a/5:1 g/5:1 f#/5:1 g/5:1 f#/5:1 g/5:1 a/5:1",
         "a/5:1 g/5:1 f#/5:1 e/5:1 f#/5:1 e/5:1 f#/5:1 g/5:1 g/5:1@4 f#/5:1 e/5:1 d/5:1 e/5:1 d/5:1 e/5:1 f#/5:1"
+      ],
+      "slurs": [
+        [
+          0,
+          0,
+          0,
+          15
+        ],
+        [
+          1,
+          0,
+          1,
+          15
+        ],
+        [
+          2,
+          0,
+          2,
+          15
+        ],
+        [
+          3,
+          0,
+          3,
+          15
+        ],
+        [
+          4,
+          0,
+          4,
+          15
+        ],
+        [
+          5,
+          0,
+          5,
+          15
+        ],
+        [
+          6,
+          0,
+          6,
+          15
+        ],
+        [
+          7,
+          0,
+          7,
+          15
+        ],
+        [
+          8,
+          0,
+          8,
+          15
+        ],
+        [
+          9,
+          0,
+          9,
+          15
+        ],
+        [
+          10,
+          0,
+          10,
+          15
+        ],
+        [
+          11,
+          0,
+          11,
+          15
+        ],
+        [
+          12,
+          0,
+          12,
+          15
+        ],
+        [
+          13,
+          0,
+          13,
+          15
+        ],
+        [
+          14,
+          0,
+          14,
+          15
+        ],
+        [
+          15,
+          0,
+          15,
+          15
+        ],
+        [
+          16,
+          0,
+          16,
+          15
+        ],
+        [
+          17,
+          0,
+          17,
+          15
+        ],
+        [
+          18,
+          0,
+          18,
+          15
+        ],
+        [
+          19,
+          0,
+          19,
+          15
+        ],
+        [
+          20,
+          0,
+          20,
+          15
+        ],
+        [
+          21,
+          0,
+          21,
+          15
+        ],
+        [
+          22,
+          0,
+          22,
+          15
+        ],
+        [
+          23,
+          0,
+          23,
+          15
+        ],
+        [
+          24,
+          0,
+          24,
+          15
+        ],
+        [
+          25,
+          0,
+          25,
+          15
+        ],
+        [
+          26,
+          0,
+          26,
+          15
+        ],
+        [
+          27,
+          0,
+          27,
+          15
+        ],
+        [
+          28,
+          0,
+          28,
+          15
+        ],
+        [
+          29,
+          0,
+          29,
+          15
+        ],
+        [
+          30,
+          0,
+          30,
+          15
+        ],
+        [
+          31,
+          0,
+          31,
+          15
+        ],
+        [
+          32,
+          0,
+          32,
+          15
+        ],
+        [
+          33,
+          0,
+          33,
+          15
+        ],
+        [
+          34,
+          0,
+          34,
+          15
+        ]
       ]
     },
     {
@@ -2000,6 +3549,12 @@
       "sectionLabel": "Finger Agility · Part 1 (Bars 1–12)",
       "barRange": "Bars 1–12",
       "barCount": 12,
+      "totalBars": 12,
+      "startBarNumber": 1,
+      "avgEventsPerBar": 15.3,
+      "cutPoints": [
+        0
+      ],
       "targetStrings": [
         "G",
         "D",
@@ -2035,6 +3590,80 @@
         "ab/5:1 f/5:1 c/5:1 ab/4:1 f/4:1 c/5:1 f/5:1 ab/5:1 g/5:1 db/5:1 bb/4:1 db/5:1 g/5:1 bb/5:1 ab/5:1 g/5:1",
         "f/5:1 c/5:1 ab/4:1 c/5:1 f/5:1 c/6:1@4 ab/5:1 f/5:1 e/5:1 db/5:1 c/5:1 b/4:1 c/5:1 bb/4:1 g/4:1 ab/4:1",
         "e/4:1 f/4:1 g/4:1 ab/4:1 b/4:1 c/5:1 e/5:1@0 f/5:1 g/5:1 ab/5:1 b/5:1@1 c/6:1 f/6:4"
+      ],
+      "slurs": [
+        [
+          0,
+          0,
+          0,
+          15
+        ],
+        [
+          1,
+          0,
+          1,
+          15
+        ],
+        [
+          2,
+          0,
+          2,
+          15
+        ],
+        [
+          3,
+          0,
+          3,
+          12
+        ],
+        [
+          4,
+          0,
+          4,
+          15
+        ],
+        [
+          5,
+          0,
+          5,
+          15
+        ],
+        [
+          6,
+          0,
+          6,
+          15
+        ],
+        [
+          7,
+          0,
+          7,
+          12
+        ],
+        [
+          8,
+          0,
+          8,
+          15
+        ],
+        [
+          9,
+          0,
+          9,
+          15
+        ],
+        [
+          10,
+          0,
+          10,
+          15
+        ],
+        [
+          11,
+          0,
+          11,
+          12
+        ]
       ]
     },
     {
@@ -2044,6 +3673,12 @@
       "sectionLabel": "Finger Agility · Part 1 (Bars 1–12)",
       "barRange": "Bars 1–12",
       "barCount": 12,
+      "totalBars": 12,
+      "startBarNumber": 1,
+      "avgEventsPerBar": 16.7,
+      "cutPoints": [
+        0
+      ],
       "targetStrings": [
         "G",
         "D",
@@ -2079,6 +3714,128 @@
         "c#/5:1 b/4:1 g#/4:1 e#/4:1 c#/4:1 e#/4:1 g#/4:1 b/4:1 c#/5:1 e#/5:1 g#/5:1 e#/5:1 g#/5:1 f#/5:1 a#/5:1 c#/6:1 e#/6:1@1 f#/6:1",
         "a/6:2 g#/6:1 a/6:1 e/6:1 c/6:1@3 a/5:2 g#/5:1@2 a/5:1 e/5:1 c/5:1 b/4:1 a/4:1 c/6:1@4 a/5:1 f#/5:1 e/5:1",
         "d#/5:1 c/5:1 a#/4:1 b/4:1 d#/5:1 f#/5:1 a/5:1@1 c/6:1 a#/5:1 b/5:1 d#/6:1@1 f#/6:1 g#/6:1 f#/6:1 d#/6:1 e/6:1 b/5:1@2 a/5:1"
+      ],
+      "slurs": [
+        [
+          0,
+          1,
+          0,
+          5
+        ],
+        [
+          0,
+          6,
+          0,
+          15
+        ],
+        [
+          1,
+          0,
+          1,
+          16
+        ],
+        [
+          2,
+          1,
+          2,
+          5
+        ],
+        [
+          2,
+          6,
+          2,
+          15
+        ],
+        [
+          3,
+          0,
+          3,
+          16
+        ],
+        [
+          4,
+          1,
+          4,
+          5
+        ],
+        [
+          4,
+          6,
+          5,
+          0
+        ],
+        [
+          5,
+          1,
+          5,
+          5
+        ],
+        [
+          5,
+          6,
+          6,
+          0
+        ],
+        [
+          6,
+          1,
+          6,
+          4
+        ],
+        [
+          6,
+          6,
+          7,
+          0
+        ],
+        [
+          7,
+          1,
+          7,
+          4
+        ],
+        [
+          7,
+          5,
+          7,
+          8
+        ],
+        [
+          7,
+          9,
+          7,
+          17
+        ],
+        [
+          8,
+          1,
+          8,
+          5
+        ],
+        [
+          8,
+          6,
+          8,
+          15
+        ],
+        [
+          9,
+          0,
+          10,
+          0
+        ],
+        [
+          10,
+          1,
+          10,
+          5
+        ],
+        [
+          10,
+          6,
+          10,
+          15
+        ]
       ]
     },
     {
@@ -2088,6 +3845,12 @@
       "sectionLabel": "Finger Agility · Part 1 (Bars 1–12)",
       "barRange": "Bars 1–12",
       "barCount": 12,
+      "totalBars": 12,
+      "startBarNumber": 1,
+      "avgEventsPerBar": 12,
+      "cutPoints": [
+        0
+      ],
       "targetStrings": [
         "G",
         "D",
@@ -2123,6 +3886,80 @@
         "a#/5:1 g#/5:1 b/5:1 f##/5:1 g#/5:1 d#/5:1 b/4:1 f##/4:1 g#/4:1 f##/4:1 g#/4:1 a#/4:1",
         "b/4:1 f#/4:1 d#/4:1 b/3:1 a#/3:1 b/3:1 d#/4:1 f#/4:1 b/4:1 f#/5:1@4 d#/5:1 b/4:1",
         "g/4:1 f#/4:1 e/4:1 b/3:1 g/3:1 b/3:1 e/4:1 g/4:1 b/4:1 e/5:1 g/5:1 a/5:1"
+      ],
+      "slurs": [
+        [
+          0,
+          0,
+          0,
+          11
+        ],
+        [
+          1,
+          0,
+          1,
+          11
+        ],
+        [
+          2,
+          0,
+          2,
+          11
+        ],
+        [
+          3,
+          0,
+          3,
+          11
+        ],
+        [
+          4,
+          0,
+          4,
+          11
+        ],
+        [
+          5,
+          0,
+          5,
+          11
+        ],
+        [
+          6,
+          0,
+          7,
+          0
+        ],
+        [
+          7,
+          1,
+          7,
+          11
+        ],
+        [
+          8,
+          0,
+          8,
+          11
+        ],
+        [
+          9,
+          0,
+          9,
+          11
+        ],
+        [
+          10,
+          0,
+          10,
+          11
+        ],
+        [
+          11,
+          0,
+          11,
+          11
+        ]
       ]
     },
     {
@@ -2132,6 +3969,12 @@
       "sectionLabel": "Finger Agility · Part 1 (Bars 1–12)",
       "barRange": "Bars 1–12",
       "barCount": 12,
+      "totalBars": 12,
+      "startBarNumber": 1,
+      "avgEventsPerBar": 11.5,
+      "cutPoints": [
+        0
+      ],
       "targetStrings": [
         "G",
         "D",
@@ -2167,15 +4010,328 @@
         "g#/5:1 b/5:1 g#/6:1 d#/6:1@1 e/6:1 a#/5:1@1 b/5:1 f##/5:1@1 g#/5:1 d#/5:1 e/5:1 d#/4:1@1",
         "e/4:1@1 g#/4:1 b/4:1 d/5:1@4 f/5:1 e/5:1 g#/5:1 b/5:1 d/6:1@2 f/6:1 e/6:1 d/6:1",
         "c#/6:1 e/6:1@1 a/6:1 e/6:1 a/6:1 g#/6:1@1 a/6:1 d#/6:1@1 e/6:1 b#/5:1@2 c#/6:1 g#/5:1@2"
+      ],
+      "slurs": [
+        [
+          0,
+          1,
+          0,
+          2
+        ],
+        [
+          0,
+          3,
+          0,
+          4
+        ],
+        [
+          0,
+          5,
+          0,
+          6
+        ],
+        [
+          0,
+          7,
+          0,
+          10
+        ],
+        [
+          1,
+          1,
+          1,
+          2
+        ],
+        [
+          1,
+          3,
+          1,
+          4
+        ],
+        [
+          1,
+          5,
+          1,
+          6
+        ],
+        [
+          1,
+          7,
+          1,
+          10
+        ],
+        [
+          2,
+          1,
+          2,
+          2
+        ],
+        [
+          2,
+          3,
+          2,
+          4
+        ],
+        [
+          2,
+          5,
+          2,
+          6
+        ],
+        [
+          2,
+          7,
+          2,
+          10
+        ],
+        [
+          3,
+          1,
+          3,
+          2
+        ],
+        [
+          3,
+          3,
+          3,
+          4
+        ],
+        [
+          3,
+          5,
+          3,
+          6
+        ],
+        [
+          4,
+          1,
+          4,
+          2
+        ],
+        [
+          4,
+          3,
+          4,
+          4
+        ],
+        [
+          4,
+          5,
+          4,
+          6
+        ],
+        [
+          4,
+          7,
+          4,
+          10
+        ],
+        [
+          5,
+          1,
+          5,
+          2
+        ],
+        [
+          5,
+          3,
+          5,
+          4
+        ],
+        [
+          5,
+          5,
+          5,
+          6
+        ],
+        [
+          5,
+          7,
+          5,
+          10
+        ],
+        [
+          6,
+          1,
+          6,
+          2
+        ],
+        [
+          6,
+          3,
+          6,
+          4
+        ],
+        [
+          6,
+          5,
+          6,
+          6
+        ],
+        [
+          6,
+          7,
+          6,
+          10
+        ],
+        [
+          7,
+          1,
+          7,
+          2
+        ],
+        [
+          7,
+          3,
+          7,
+          4
+        ],
+        [
+          7,
+          5,
+          7,
+          6
+        ],
+        [
+          8,
+          1,
+          8,
+          2
+        ],
+        [
+          8,
+          3,
+          8,
+          4
+        ],
+        [
+          8,
+          5,
+          8,
+          6
+        ],
+        [
+          8,
+          7,
+          8,
+          10
+        ],
+        [
+          9,
+          1,
+          9,
+          2
+        ],
+        [
+          9,
+          3,
+          9,
+          4
+        ],
+        [
+          9,
+          5,
+          9,
+          6
+        ],
+        [
+          9,
+          7,
+          9,
+          8
+        ],
+        [
+          9,
+          9,
+          9,
+          10
+        ],
+        [
+          9,
+          11,
+          10,
+          0
+        ],
+        [
+          10,
+          1,
+          10,
+          2
+        ],
+        [
+          10,
+          3,
+          10,
+          4
+        ],
+        [
+          10,
+          5,
+          10,
+          6
+        ],
+        [
+          10,
+          7,
+          10,
+          10
+        ],
+        [
+          11,
+          1,
+          11,
+          3
+        ],
+        [
+          11,
+          5,
+          11,
+          6
+        ],
+        [
+          11,
+          7,
+          11,
+          8
+        ],
+        [
+          11,
+          9,
+          11,
+          10
+        ]
       ]
     },
     {
-      "id": "schradieck_bk1_xx_19_p1",
+      "id": "schradieck_bk1_xx_19",
       "composer": "Henry Schradieck",
       "workTitle": "School of Violin Technics, Book 1 — Section XX No. 19 (A Major)",
-      "sectionLabel": "Finger Agility · Part 1 (Bars 1–12)",
-      "barRange": "Bars 1–12",
-      "barCount": 12,
+      "sectionLabel": "Finger Agility (24 bars)",
+      "barRange": "Bars 1–24",
+      "barCount": 24,
+      "totalBars": 24,
+      "startBarNumber": 1,
+      "avgEventsPerBar": 11.8,
+      "cutPoints": [
+        0,
+        4,
+        8,
+        12,
+        16,
+        20
+      ],
+      "legacySections": [
+        {
+          "id": "schradieck_bk1_xx_19_p1",
+          "startBar": 0,
+          "barCount": 12
+        },
+        {
+          "id": "schradieck_bk1_xx_19_p2",
+          "startBar": 12,
+          "barCount": 12
+        }
+      ],
       "targetStrings": [
         "G",
         "D",
@@ -2210,39 +4366,7 @@
         "e/4:1 e/5:1 f#/5:1 e/5:1 g#/5:1 e/5:1 a/5:1 e/5:1 b/5:1 e/5:1 f#/5:1 e/5:1",
         "e/4:1 e/5:1 f#/5:1 e/5:1 a/5:1@1 e/5:1 b/5:1 e/5:1 c#/6:1 e/5:1 f#/5:1 e/5:1",
         "e/4:1 e/5:1 f#/5:1 e/5:1 b/5:1@2 e/5:1 c#/6:1 e/5:1 d/6:1 e/5:1 b/5:1 e/5:1",
-        "c#/6:1 e/5:1 a/5:1 e/5:1 b/5:1 e/5:1 f#/5:1@1 e/5:1 g#/5:1 e/5:1 e/6:2@0"
-      ]
-    },
-    {
-      "id": "schradieck_bk1_xx_19_p2",
-      "composer": "Henry Schradieck",
-      "workTitle": "School of Violin Technics, Book 1 — Section XX No. 19 (A Major)",
-      "sectionLabel": "Finger Agility · Part 2 (Bars 13–24)",
-      "barRange": "Bars 13–24",
-      "barCount": 12,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "agility",
-      "keySignature": "A",
-      "timeSignature": {
-        "beats": 3,
-        "beatValue": 4
-      },
-      "tempoBpm": 84,
-      "tempoMarking": "Moderato",
-      "difficulty": 6,
-      "lhStrain": 4,
-      "rhStrain": 3,
-      "physicalLoad": "high",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Henry Schradieck, School of Violin Technics, Book 1 (1875) — MusicXML (CC0 Public Domain)",
-      "publicDomainNote": "Public Domain worldwide (published 1875; composer died 1918).",
-      "coachingCue": "Keep left-hand fingers light and close to the fingerboard across G–D–A–E in A Major; articulate each subdivision evenly.",
-      "bars": [
+        "c#/6:1 e/5:1 a/5:1 e/5:1 b/5:1 e/5:1 f#/5:1@1 e/5:1 g#/5:1 e/5:1 e/6:2@0",
         "e/4:1 e/5:1 f/5:1 e/5:1 g#/5:1 e/5:1 a/5:1@1 e/5:1 b/5:1 e/5:1 e/6:1@0 e/5:1",
         "e/4:1 e/5:1 f/5:1 e/5:1 a/5:1@1 e/5:1 b/5:1 e/5:1 c/6:1 e/5:1 e/6:1 e/5:1",
         "e/4:1 e/5:1 f/5:1 e/5:1 b/5:1@2 e/5:1 d/6:1 e/5:1 c/6:1 e/5:1 a/5:1 e/5:1",
@@ -2255,15 +4379,158 @@
         "c#/6:1 a/4:1 e/5:1@0 a/4:1 g/5:1@2 a/4:1 a/5:1@1 a/4:1 c#/6:1@1 a/4:1 e/6:1@1 a/4:1",
         "a/6:1 a/4:1 f#/6:1@3 a/4:1 d/6:1@1 a/4:1 c#/6:1@3 a/4:1 b/5:1 a/4:1 f#/5:1@1 a/4:1",
         "a/5:1 a/4:1 g#/5:1 a/4:1 b/5:1 a/4:1 e/6:1@0 a/4:1 a/5:1 a/4:1 a/6:2"
+      ],
+      "slurs": [
+        [
+          8,
+          2,
+          8,
+          3
+        ],
+        [
+          8,
+          10,
+          8,
+          11
+        ],
+        [
+          9,
+          2,
+          9,
+          3
+        ],
+        [
+          9,
+          10,
+          9,
+          11
+        ],
+        [
+          10,
+          2,
+          10,
+          3
+        ],
+        [
+          12,
+          2,
+          12,
+          3
+        ],
+        [
+          12,
+          10,
+          12,
+          11
+        ],
+        [
+          13,
+          2,
+          13,
+          3
+        ],
+        [
+          13,
+          10,
+          13,
+          11
+        ],
+        [
+          14,
+          2,
+          14,
+          3
+        ],
+        [
+          20,
+          2,
+          20,
+          3
+        ]
       ]
     },
     {
-      "id": "schradieck_bk1_xx_22_p1",
+      "id": "schradieck_bk1_xx_22",
       "composer": "Henry Schradieck",
       "workTitle": "School of Violin Technics, Book 1 — Section XX No. 22 (B Minor)",
-      "sectionLabel": "Finger Agility · Part 1 (Bars 1–11)",
-      "barRange": "Bars 1–11",
-      "barCount": 11,
+      "sectionLabel": "Finger Agility (88 bars)",
+      "barRange": "Bars 1–88",
+      "barCount": 88,
+      "totalBars": 88,
+      "startBarNumber": 1,
+      "avgEventsPerBar": 8,
+      "cutPoints": [
+        0,
+        4,
+        8,
+        11,
+        12,
+        16,
+        20,
+        22,
+        24,
+        28,
+        32,
+        33,
+        36,
+        40,
+        44,
+        48,
+        52,
+        55,
+        56,
+        60,
+        64,
+        66,
+        68,
+        72,
+        76,
+        77,
+        80,
+        84
+      ],
+      "legacySections": [
+        {
+          "id": "schradieck_bk1_xx_22_p1",
+          "startBar": 0,
+          "barCount": 11
+        },
+        {
+          "id": "schradieck_bk1_xx_22_p2",
+          "startBar": 11,
+          "barCount": 11
+        },
+        {
+          "id": "schradieck_bk1_xx_22_p3",
+          "startBar": 22,
+          "barCount": 11
+        },
+        {
+          "id": "schradieck_bk1_xx_22_p4",
+          "startBar": 33,
+          "barCount": 11
+        },
+        {
+          "id": "schradieck_bk1_xx_22_p5",
+          "startBar": 44,
+          "barCount": 11
+        },
+        {
+          "id": "schradieck_bk1_xx_22_p6",
+          "startBar": 55,
+          "barCount": 11
+        },
+        {
+          "id": "schradieck_bk1_xx_22_p7",
+          "startBar": 66,
+          "barCount": 11
+        },
+        {
+          "id": "schradieck_bk1_xx_22_p8",
+          "startBar": 77,
+          "barCount": 11
+        }
+      ],
       "targetStrings": [
         "G",
         "D",
@@ -2297,38 +4564,7 @@
         "c#/6:1@4 c#/5:1 e/5:1 a#/5:1 c#/6:1 c#/5:1 d/5:1 d/6:1",
         "b/5:1@2 d/4:1@0 f#/4:1 b/4:1 d/5:1 c#/5:1 b/4:1 a#/4:1",
         "b/4:1 d/5:1@1 f#/5:1 b/5:1 d/6:1 c#/6:1 b/5:1 a#/5:1",
-        "b/5:1 f#/5:1 d/5:1 b/4:1 a#/4:1 b/4:1 d/5:1 f#/5:1"
-      ]
-    },
-    {
-      "id": "schradieck_bk1_xx_22_p2",
-      "composer": "Henry Schradieck",
-      "workTitle": "School of Violin Technics, Book 1 — Section XX No. 22 (B Minor)",
-      "sectionLabel": "Finger Agility · Part 2 (Bars 12–22)",
-      "barRange": "Bars 12–22",
-      "barCount": 11,
-      "targetStrings": [
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "agility",
-      "keySignature": "Bm",
-      "timeSignature": {
-        "beats": 2,
-        "beatValue": 4
-      },
-      "tempoBpm": 84,
-      "tempoMarking": "Moderato",
-      "difficulty": 6,
-      "lhStrain": 4,
-      "rhStrain": 3,
-      "physicalLoad": "high",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Henry Schradieck, School of Violin Technics, Book 1 (1875) — MusicXML (CC0 Public Domain)",
-      "publicDomainNote": "Public Domain worldwide (published 1875; composer died 1918).",
-      "coachingCue": "Keep left-hand fingers light and close to the fingerboard across D–A–E in B Minor; articulate each subdivision evenly.",
-      "bars": [
+        "b/5:1 f#/5:1 d/5:1 b/4:1 a#/4:1 b/4:1 d/5:1 f#/5:1",
         "b/5:1 f#/5:1 d/5:1 f#/5:1 b/5:1 c#/6:1@1 d/6:1 f#/6:1@2",
         "a/6:1 a/5:1 c#/6:1 e/6:1 a/6:1 a/5:1 b/5:1 b/6:1",
         "g/6:1 g/5:1 b/5:1 d/6:1 g/6:1 g/5:1 a/5:1 a/6:1",
@@ -2339,39 +4575,7 @@
         "a/4:1 c/5:1 e/5:1 g#/5:1 a/5:1 c/6:1 e/6:1@1 g#/6:1",
         "a/6:1 e/6:1 c/6:1@3 b/5:1 a/5:1 e/5:1 c/5:1 a/4:1",
         "e/4:1@3 g/4:1 b/4:1 e/5:1 g/5:1 f#/5:1 e/5:1 d#/5:1",
-        "e/5:1@1 g/5:1 b/5:1 d#/6:1 e/6:1 b/5:1 g/5:1 e/5:1"
-      ]
-    },
-    {
-      "id": "schradieck_bk1_xx_22_p3",
-      "composer": "Henry Schradieck",
-      "workTitle": "School of Violin Technics, Book 1 — Section XX No. 22 (B Minor)",
-      "sectionLabel": "Finger Agility · Part 3 (Bars 23–33)",
-      "barRange": "Bars 23–33",
-      "barCount": 11,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "agility",
-      "keySignature": "Bm",
-      "timeSignature": {
-        "beats": 2,
-        "beatValue": 4
-      },
-      "tempoBpm": 84,
-      "tempoMarking": "Moderato",
-      "difficulty": 6,
-      "lhStrain": 4,
-      "rhStrain": 3,
-      "physicalLoad": "high",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Henry Schradieck, School of Violin Technics, Book 1 (1875) — MusicXML (CC0 Public Domain)",
-      "publicDomainNote": "Public Domain worldwide (published 1875; composer died 1918).",
-      "coachingCue": "Keep left-hand fingers light and close to the fingerboard across G–D–A–E in B Minor; articulate each subdivision evenly.",
-      "bars": [
+        "e/5:1@1 g/5:1 b/5:1 d#/6:1 e/6:1 b/5:1 g/5:1 e/5:1",
         "b/4:1 d/5:1 f#/5:1 a#/5:1 b/5:1 d/6:1 f#/6:1@1 a#/6:1",
         "b/6:1 f#/6:1 d/6:1@4 c#/6:1 b/5:1 f#/5:1 d/5:1 b/4:1",
         "g/4:1 g/3:1 d/4:1@2 g/4:1 b/4:1 a/4:1 g/4:1 f#/4:1@2",
@@ -2382,39 +4586,7 @@
         "c/6:1 c/5:1 e/5:1 g/5:1 c/6:1 c/5:1 d/5:1 d/6:1",
         "b/5:1 b/4:1 d/5:1 g/5:1 b/5:1 b/4:1 c/5:1 c/6:1",
         "a/5:1@3 a/4:1 c/5:1 f#/5:1 a/5:1 a/4:1 b/4:1 b/5:1",
-        "g#/5:1 e/5:1@1 g#/5:1 b/5:1 e/6:1 e/5:1 f/5:1 f/6:1"
-      ]
-    },
-    {
-      "id": "schradieck_bk1_xx_22_p4",
-      "composer": "Henry Schradieck",
-      "workTitle": "School of Violin Technics, Book 1 — Section XX No. 22 (B Minor)",
-      "sectionLabel": "Finger Agility · Part 4 (Bars 34–44)",
-      "barRange": "Bars 34–44",
-      "barCount": 11,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "agility",
-      "keySignature": "Bm",
-      "timeSignature": {
-        "beats": 2,
-        "beatValue": 4
-      },
-      "tempoBpm": 84,
-      "tempoMarking": "Moderato",
-      "difficulty": 6,
-      "lhStrain": 4,
-      "rhStrain": 3,
-      "physicalLoad": "high",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Henry Schradieck, School of Violin Technics, Book 1 (1875) — MusicXML (CC0 Public Domain)",
-      "publicDomainNote": "Public Domain worldwide (published 1875; composer died 1918).",
-      "coachingCue": "Keep left-hand fingers light and close to the fingerboard across G–D–A–E in B Minor; articulate each subdivision evenly.",
-      "bars": [
+        "g#/5:1 e/5:1@1 g#/5:1 b/5:1 e/6:1 e/5:1 f/5:1 f/6:1",
         "d/6:1 d/5:1 f/5:1 b/5:1 d/6:1 d/5:1 e/5:1 e/6:1",
         "c/6:1 c/5:1 e/5:1 a/5:1 c/6:1 c/5:1 d/5:1 d/6:1",
         "b/5:1 b/4:1 d/5:1 g#/5:1 b/5:1 b/4:1 c#/5:1 c#/6:1",
@@ -2425,39 +4597,7 @@
         "f#/5:1@4 f#/4:1 a#/4:1 c#/5:1 f#/5:1 f#/4:1 g/4:1 g/5:1",
         "e/5:1@4 e/4:1 g/4:1 c#/5:1 e/5:1 e/4:1 f#/4:1@1 f#/5:1",
         "d/5:1@2 d/4:1@0 f#/4:1 b/4:1@4 d/5:1 c#/5:1 b/4:1 a#/4:1@1",
-        "b/4:1@1 g#/4:1 e#/4:1 d/4:1 b/3:1 a#/3:1 c#/4:1 b/3:1"
-      ]
-    },
-    {
-      "id": "schradieck_bk1_xx_22_p5",
-      "composer": "Henry Schradieck",
-      "workTitle": "School of Violin Technics, Book 1 — Section XX No. 22 (B Minor)",
-      "sectionLabel": "Finger Agility · Part 5 (Bars 45–55)",
-      "barRange": "Bars 45–55",
-      "barCount": 11,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "agility",
-      "keySignature": "Bm",
-      "timeSignature": {
-        "beats": 2,
-        "beatValue": 4
-      },
-      "tempoBpm": 84,
-      "tempoMarking": "Moderato",
-      "difficulty": 6,
-      "lhStrain": 4,
-      "rhStrain": 3,
-      "physicalLoad": "high",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Henry Schradieck, School of Violin Technics, Book 1 (1875) — MusicXML (CC0 Public Domain)",
-      "publicDomainNote": "Public Domain worldwide (published 1875; composer died 1918).",
-      "coachingCue": "Keep left-hand fingers light and close to the fingerboard across G–D–A–E in B Minor; articulate each subdivision evenly.",
-      "bars": [
+        "b/4:1@1 g#/4:1 e#/4:1 d/4:1 b/3:1 a#/3:1 c#/4:1 b/3:1",
         "f#/4:1 a#/3:1 c#/4:1 f#/4:1 a#/4:1 g#/4:1 f#/4:1 e#/4:1",
         "f#/4:1 a#/4:1@4 c#/5:1 f#/5:1 a#/5:1 g#/5:1 f#/5:1 e#/5:1",
         "f#/5:1 a#/4:1 c#/5:1 f#/5:1 a#/5:1 g#/5:1 f#/5:1 e#/5:1",
@@ -2468,39 +4608,7 @@
         "f#/5:1 g/5:1 f#/5:1 d/5:1 c#/5:1@2 d/5:1 c#/5:1 a#/4:1@4",
         "f#/4:1 g#/4:1 a#/4:1 b/4:1 c#/5:1 d/5:1 e/5:1 f#/5:1",
         "g/5:1 a/5:1 b/5:1 a/5:1 g/5:1 f#/5:1 e/5:1 d/5:1",
-        "c#/5:1 d/5:1 e/5:1 d/5:1 c#/5:1 b/4:1 a/4:1 g/4:1"
-      ]
-    },
-    {
-      "id": "schradieck_bk1_xx_22_p6",
-      "composer": "Henry Schradieck",
-      "workTitle": "School of Violin Technics, Book 1 — Section XX No. 22 (B Minor)",
-      "sectionLabel": "Finger Agility · Part 6 (Bars 56–66)",
-      "barRange": "Bars 56–66",
-      "barCount": 11,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "agility",
-      "keySignature": "Bm",
-      "timeSignature": {
-        "beats": 2,
-        "beatValue": 4
-      },
-      "tempoBpm": 84,
-      "tempoMarking": "Moderato",
-      "difficulty": 6,
-      "lhStrain": 4,
-      "rhStrain": 3,
-      "physicalLoad": "high",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Henry Schradieck, School of Violin Technics, Book 1 (1875) — MusicXML (CC0 Public Domain)",
-      "publicDomainNote": "Public Domain worldwide (published 1875; composer died 1918).",
-      "coachingCue": "Keep left-hand fingers light and close to the fingerboard across G–D–A–E in B Minor; articulate each subdivision evenly.",
-      "bars": [
+        "c#/5:1 d/5:1 e/5:1 d/5:1 c#/5:1 b/4:1 a/4:1 g/4:1",
         "f#/4:1 a/4:1 g/4:1 e/4:1 d/4:1 f#/4:1 e/4:1 c#/4:1",
         "b/3:1 d/4:1 f#/4:1 b/4:1 d/5:1 c#/5:1 b/4:1 a#/4:1",
         "b/4:1 d/5:1@1 f#/5:1 b/5:1 d/6:1 c#/6:1 b/5:1 a#/5:1",
@@ -2511,39 +4619,7 @@
         "d/6:1 d/5:1 g/5:1 b/5:1 d/6:1 d/5:1 e/5:1 e/6:1",
         "c/6:1 c/5:1 f#/5:1 a/5:1 c/6:1 c/5:1 d/5:1 d/6:1",
         "b/5:1@2 g/5:1 d/5:1 b/4:1 g/4:1 d/4:1 b/3:1 g/3:1",
-        "b/4:1 b/5:1 c#/5:1 c#/6:1 d/5:1 d/6:1 e/5:1 e/6:1"
-      ]
-    },
-    {
-      "id": "schradieck_bk1_xx_22_p7",
-      "composer": "Henry Schradieck",
-      "workTitle": "School of Violin Technics, Book 1 — Section XX No. 22 (B Minor)",
-      "sectionLabel": "Finger Agility · Part 7 (Bars 67–77)",
-      "barRange": "Bars 67–77",
-      "barCount": 11,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "agility",
-      "keySignature": "Bm",
-      "timeSignature": {
-        "beats": 2,
-        "beatValue": 4
-      },
-      "tempoBpm": 84,
-      "tempoMarking": "Moderato",
-      "difficulty": 6,
-      "lhStrain": 4,
-      "rhStrain": 3,
-      "physicalLoad": "high",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Henry Schradieck, School of Violin Technics, Book 1 (1875) — MusicXML (CC0 Public Domain)",
-      "publicDomainNote": "Public Domain worldwide (published 1875; composer died 1918).",
-      "coachingCue": "Keep left-hand fingers light and close to the fingerboard across G–D–A–E in B Minor; articulate each subdivision evenly.",
-      "bars": [
+        "b/4:1 b/5:1 c#/5:1 c#/6:1 d/5:1 d/6:1 e/5:1 e/6:1",
         "f#/6:1@4 d/6:1@2 b/5:1 f#/5:1 d/5:1 f#/5:1 d/5:1 b/4:1",
         "f#/6:1 c#/6:1 a#/5:1 c#/6:1@4 f#/5:1 c#/5:1 a#/4:1 f#/4:1",
         "g/4:1@1 b/4:1 d/5:1 b/4:1 g/4:1 d/4:1@0 b/3:1 g/3:1",
@@ -2554,39 +4630,7 @@
         "g/5:1 e/5:1 g/5:1 f#/5:1 e/5:1 c#/5:1 f#/5:1 e/5:1",
         "d/5:1 b/4:1 c/5:1 b/4:1 a/4:1 f#/4:1 b/4:1 a/4:1",
         "g/4:1 e/4:1 g/4:1 f#/4:1 e/4:1 c#/4:1 f#/4:1 e/4:1",
-        "d/4:1 b/3:1 d/4:1@2 e/4:1 f#/4:1 c#/4:1 f#/4:1 e/4:1"
-      ]
-    },
-    {
-      "id": "schradieck_bk1_xx_22_p8",
-      "composer": "Henry Schradieck",
-      "workTitle": "School of Violin Technics, Book 1 — Section XX No. 22 (B Minor)",
-      "sectionLabel": "Finger Agility · Part 8 (Bars 78–88)",
-      "barRange": "Bars 78–88",
-      "barCount": 11,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "agility",
-      "keySignature": "Bm",
-      "timeSignature": {
-        "beats": 2,
-        "beatValue": 4
-      },
-      "tempoBpm": 84,
-      "tempoMarking": "Moderato",
-      "difficulty": 6,
-      "lhStrain": 4,
-      "rhStrain": 3,
-      "physicalLoad": "high",
-      "supportsBowingVariants": true,
-      "sourceAttribution": "Henry Schradieck, School of Violin Technics, Book 1 (1875) — MusicXML (CC0 Public Domain)",
-      "publicDomainNote": "Public Domain worldwide (published 1875; composer died 1918).",
-      "coachingCue": "Keep left-hand fingers light and close to the fingerboard across G–D–A–E in B Minor; articulate each subdivision evenly.",
-      "bars": [
+        "d/4:1 b/3:1 d/4:1@2 e/4:1 f#/4:1 c#/4:1 f#/4:1 e/4:1",
         "d/4:1 f#/4:1 b/4:1 d/5:1 f#/5:1 c#/5:1 f#/5:1 e/5:1",
         "d/5:1 f#/5:1 b/5:1 d/6:1@2 f#/6:1 c#/6:1 f#/6:1 e/6:1",
         "d/6:1 f#/6:1 c#/6:1 f#/6:1 d/6:1 f#/6:1 c#/6:1 f#/6:1",
@@ -2598,6 +4642,14 @@
         "d/4:1@4 c#/4:1 b/3:1 c#/4:1 d/4:1 f#/4:1 b/4:1 c#/5:1",
         "d/5:1 c#/5:1 b/4:1 c#/5:1 d/5:1@1 f#/5:1 b/5:1 c#/6:1",
         "d/6:1 b/5:1 f#/5:1 d/5:1 f#/5:1 b/5:1 d/6:1@1 f#/6:1"
+      ],
+      "slurs": [
+        [
+          87,
+          4,
+          87,
+          5
+        ]
       ]
     }
   ]

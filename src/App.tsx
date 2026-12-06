@@ -64,8 +64,11 @@ import {
   initReferenceLibrary,
   isReferenceEtude,
   loadReferenceEtude,
+  normalizeReferenceId,
+  parseReferenceId,
   resolveClassicCandidates,
   selectRandomReferenceEtudeAsync,
+  type ViewportDimensions,
 } from './engine/referenceLibrary';
 import { executeSemanticSteer } from './engine/steer';
 import {
@@ -102,6 +105,18 @@ const THEME_META_COLOR: Record<StandTheme, string> = {
   stage: '#1C1A17',
   crisp: '#F3F3F1',
 };
+
+function getCurrentViewport(): ViewportDimensions {
+  if (typeof window === 'undefined') {
+    return { width: 1308, height: 761 };
+  }
+  return { width: window.innerWidth, height: window.innerHeight };
+}
+
+function getViewportLayoutBucket(vp: ViewportDimensions): 'compact' | 'portrait' | 'landscape' {
+  if (vp.width < 700 || vp.height < 650) return 'compact';
+  return vp.height > vp.width ? 'portrait' : 'landscape';
+}
 
 interface PendingSteerState {
   input: SteerInput;
@@ -386,7 +401,12 @@ export default function App() {
                 if (controller.signal.aborted) return;
                 if (classicSteerKeyRef.current !== classicSteerKey) return;
                 const variant = picked.bowingVariant ?? referenceBowingVariantRef.current;
-                const loaded = await loadReferenceEtude(picked.excerptId, variant);
+                const loaded = await loadReferenceEtude(picked.excerptId, variant, {
+                  viewport: getCurrentViewport(),
+                  ...(picked.startBar !== undefined
+                    ? { startBar: picked.startBar }
+                    : { randomizeStart: true }),
+                });
                 if (controller.signal.aborted) return;
                 if (classicSteerKeyRef.current !== classicSteerKey) return;
                 if (classicPrefetchQueueRef.current.length < PREFETCH_TARGET) {
@@ -437,12 +457,13 @@ export default function App() {
           referenceBowingVariantRef.current,
           lastQueuedOrCurrentId,
           allowedFavoriteIds,
+          { viewport: getCurrentViewport() },
         )
           .then((etude) => {
             if (controller.signal.aborted) return;
             if (classicSteerKeyRef.current !== classicSteerKey) return;
             if (getPrefetchBackendKind(llmConfigRef.current) !== 'offline') return;
-            const refSlug = etude.id.replace(/^ref_/, '').split('__')[0];
+            const refSlug = normalizeReferenceId(etude.id);
             if (classicPrefetchQueueRef.current.length < targetBuffer) {
               classicPrefetchQueueRef.current = [
                 ...classicPrefetchQueueRef.current,
@@ -493,7 +514,12 @@ export default function App() {
           if (controller.signal.aborted) return;
           if (classicSteerKeyRef.current !== classicSteerKey) return;
           const variant = picked.bowingVariant ?? referenceBowingVariantRef.current;
-          const loaded = await loadReferenceEtude(picked.excerptId, variant);
+          const loaded = await loadReferenceEtude(picked.excerptId, variant, {
+            viewport: getCurrentViewport(),
+            ...(picked.startBar !== undefined
+              ? { startBar: picked.startBar }
+              : { randomizeStart: true }),
+          });
           if (controller.signal.aborted) return;
           if (classicSteerKeyRef.current !== classicSteerKey) return;
           if (getPrefetchBackendKind(llmConfigRef.current) !== 'gemini') return;
@@ -758,8 +784,9 @@ export default function App() {
           undefined,
           undefined,
           resolved.usingFavoritesPool ? resolved.candidates.map((c) => c.id) : undefined,
+          { viewport: getCurrentViewport() },
         );
-        const refSlug = opening.id.replace(/^ref_/, '').split('__')[0];
+        const refSlug = normalizeReferenceId(opening.id);
         recentReferenceIdsRef.current = [refSlug];
         setSessionEtudes((prev) => (prev.length === 0 ? [opening] : prev));
         ensureDualPrefetch(targetProfile, sessionRef.current, llmConfigRef.current);
@@ -793,9 +820,10 @@ export default function App() {
           undefined,
           undefined,
           resolved.usingFavoritesPool ? resolved.candidates.map((c) => c.id) : undefined,
+          { viewport: getCurrentViewport() },
         );
         if (!active) return;
-        const refSlug = opening.id.replace(/^ref_/, '').split('__')[0];
+        const refSlug = normalizeReferenceId(opening.id);
         recentReferenceIdsRef.current = [refSlug];
         setSessionEtudes((prev) => (prev.length === 0 ? [opening] : prev));
         ensureDualPrefetch(currentProfile, sessionRef.current, llmConfigRef.current);
@@ -810,6 +838,68 @@ export default function App() {
       active = false;
     };
   }, [ensureDualPrefetch]);
+
+  // Re-slice active Classic work cleanly when rotating Portrait <-> Landscape <-> Compact
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    let lastBucket = getViewportLayoutBucket(getCurrentViewport());
+    let timer: number | null = null;
+    let active = true;
+
+    const handleViewportBucketChange = () => {
+      const nextVp = getCurrentViewport();
+      const nextBucket = getViewportLayoutBucket(nextVp);
+      if (nextBucket === lastBucket) return;
+      lastBucket = nextBucket;
+
+      // Drop prefetched Classics sliced for the previous orientation
+      classicPrefetchQueueRef.current = [];
+
+      const targetIndex = currentIndexRef.current;
+      const current = sessionEtudesRef.current[targetIndex];
+      if (!current || !isReferenceEtude(current) || !catalogReadyRef.current) return;
+
+      const { id: workId, startBar } = parseReferenceId(current.id);
+      const variant = current.bowingPatternId ?? referenceBowingVariantRef.current;
+      void loadReferenceEtude(workId, variant, {
+        startBar: startBar ?? 0,
+        viewport: nextVp,
+      })
+        .then((resliced) => {
+          if (!active) return;
+          setSessionEtudes((prev) => {
+            const existing = prev[targetIndex];
+            if (!existing || normalizeReferenceId(existing.id) !== workId) return prev;
+            if (
+              existing.measures.length === resliced.measures.length &&
+              existing.subtitle === resliced.subtitle
+            ) {
+              return prev;
+            }
+            const next = [...prev];
+            next[targetIndex] = resliced;
+            return next;
+          });
+        })
+        .catch(() => {
+          // Non-fatal: keep current slice if reflow load fails
+        });
+    };
+
+    const scheduleCheck = () => {
+      if (timer !== null) window.clearTimeout(timer);
+      timer = window.setTimeout(handleViewportBucketChange, 160);
+    };
+
+    window.addEventListener('resize', scheduleCheck);
+    window.addEventListener('orientationchange', scheduleCheck);
+    return () => {
+      active = false;
+      if (timer !== null) window.clearTimeout(timer);
+      window.removeEventListener('resize', scheduleCheck);
+      window.removeEventListener('orientationchange', scheduleCheck);
+    };
+  }, []);
 
   // Probe local AGY Harness bridge once on mount (fast 1.5s timeout; false on GitHub Pages)
   useEffect(() => {
@@ -975,7 +1065,7 @@ export default function App() {
           ? activeCandidates.map((c) => c.id)
           : undefined;
         const currentId = sessionEtudesRef.current[currentIndexRef.current]?.id;
-        const currentSlug = currentId ? currentId.replace(/^ref_/, '').split('__')[0] : null;
+        const currentSlug = currentId ? normalizeReferenceId(currentId) : null;
 
         if (resolved.fallbackReason === 'no_favorites') {
           setStatusToast('Bookmark a Classics etude with ★ in the top bar first');
@@ -1047,9 +1137,14 @@ export default function App() {
             if (picked.bowingVariant) {
               setReferenceBowingVariant(picked.bowingVariant);
             }
-            const nextRef = await loadReferenceEtude(picked.excerptId, nextVariant);
+            const nextRef = await loadReferenceEtude(picked.excerptId, nextVariant, {
+              viewport: getCurrentViewport(),
+              ...(picked.startBar !== undefined
+                ? { startBar: picked.startBar }
+                : { randomizeStart: true }),
+            });
             if (composeTokenRef.current !== token) return;
-            const refSlug = nextRef.id.replace(/^ref_/, '').split('__')[0];
+            const refSlug = normalizeReferenceId(nextRef.id);
             recentReferenceIdsRef.current = [...recentReferenceIdsRef.current.slice(-10), refSlug];
             if (options?.replaceCurrent) {
               setSessionEtudes((prev) => {
@@ -1091,8 +1186,9 @@ export default function App() {
             referenceBowingVariantRef.current,
             currentId,
             allowedFavoriteIds,
+            { viewport: getCurrentViewport() },
           );
-          const refSlug = randomRef.id.replace(/^ref_/, '').split('__')[0];
+          const refSlug = normalizeReferenceId(randomRef.id);
           recentReferenceIdsRef.current = [...recentReferenceIdsRef.current.slice(-10), refSlug];
           if (options?.replaceCurrent) {
             setSessionEtudes((prev) => {
@@ -1421,10 +1517,15 @@ export default function App() {
       setProfile(nextProfile);
       void (async () => {
         try {
-          const refEtude = await loadReferenceEtude(excerptId, variant);
+          const refEtude = await loadReferenceEtude(excerptId, variant, {
+            viewport: getCurrentViewport(),
+          });
           setRepertoireCatalogTick((n) => n + 1);
           setRepertoireError(null);
-          recentReferenceIdsRef.current = [...recentReferenceIdsRef.current.slice(-10), excerptId];
+          recentReferenceIdsRef.current = [
+            ...recentReferenceIdsRef.current.slice(-10),
+            normalizeReferenceId(excerptId),
+          ];
           appendAndSelectEtude(refEtude);
         } catch (err) {
           setRepertoireError(
@@ -1440,11 +1541,14 @@ export default function App() {
     setReferenceBowingVariant(bowingVariant);
     const active = sessionEtudesRef.current[currentIndexRef.current];
     if (active && isReferenceEtude(active)) {
-      const refSlug = active.id.replace(/^ref_/, '').split('__')[0];
+      const { id: workId, startBar } = parseReferenceId(active.id);
       const targetIndex = currentIndexRef.current;
       void (async () => {
         try {
-          const updated = await loadReferenceEtude(refSlug, bowingVariant);
+          const updated = await loadReferenceEtude(workId, bowingVariant, {
+            viewport: getCurrentViewport(),
+            ...(startBar !== undefined ? { startBar } : {}),
+          });
           setSessionEtudes((prev) => {
             if (!prev[targetIndex]) return prev;
             const next = [...prev];
@@ -2014,7 +2118,7 @@ export default function App() {
   const favoriteClassicsCount = getBookmarkedReferenceIds(profile.bookmarks).length;
   const activeReferenceId =
     currentEtude && isReferenceEtude(currentEtude)
-      ? currentEtude.id.replace(/^ref_/, '').split('__')[0]
+      ? normalizeReferenceId(currentEtude.id)
       : null;
 
   return (

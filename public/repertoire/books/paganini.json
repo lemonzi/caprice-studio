@@ -7,9 +7,31 @@
       "id": "paganini_2_opening",
       "composer": "Niccolò Paganini",
       "workTitle": "24 Caprices, Op. 1 — No. 2 in B Minor",
-      "sectionLabel": "String-Crossing Exposition (Bars 1–12)",
-      "barRange": "Bars 1–12",
-      "barCount": 12,
+      "sectionLabel": "String-Crossing Exposition (23 bars)",
+      "barRange": "Bars 1–23",
+      "barCount": 23,
+      "totalBars": 23,
+      "startBarNumber": 1,
+      "avgEventsPerBar": 11.6,
+      "cutPoints": [
+        0,
+        4,
+        8,
+        12,
+        16
+      ],
+      "legacySections": [
+        {
+          "id": "paganini_2_opening",
+          "startBar": 0,
+          "barCount": 12
+        },
+        {
+          "id": "paganini_2_development",
+          "startBar": 12,
+          "barCount": 11
+        }
+      ],
       "targetStrings": [
         "G",
         "D",
@@ -32,6 +54,12 @@
       "sourceAttribution": "Niccolò Paganini, 24 Caprices Op. 1 (1820, Ricordi 1836) — Mutopia Project LilyPond (Mutopia #996)",
       "publicDomainNote": "Public Domain worldwide (published 1820; composer died 1840).",
       "coachingCue": "Keep the upper pivot note resonant while leaping across non-adjacent strings; relax the bow wrist on wide crossings.",
+      "fermataAt": [
+        {
+          "measure": 14,
+          "event": 0
+        }
+      ],
       "bars": [
         "b/4:1 b/5:1 a#/5:1 b/5:1 a/5:1 b/5:1 g/5:1 b/5:1 f#/5:1 b/5:1 e/5:1 b/5:1",
         "d/5:1 b/5:1 c#/5:1 b/5:1 b/4:1 b/5:1 a#/4:1 b/5:1 b/4:1 b/5:1 d/5:1 b/5:1",
@@ -44,45 +72,7 @@
         "f#/4:1 c#/6:1 a#/4:1 c#/6:1 g/4:1 c#/6:1 f#/4:1 c#/6:1 f#/4:1 c#/6:1 f#/4:1 c#/6:1",
         "g/4:1 b/5:1 b/4:1 d/6:1 a/4:1 c#/6:1 g/4:1 b/5:1 f#/4:1 b/5:1 e#/4:1 b/5:1",
         "f#/4:1 a#/5:1 f#/5:1 f#/5:1 e#/5:1 g#/5:1 e/5:1 a#/5:1 d/5:1 b/5:1 a#/4:1 c#/6:1",
-        "b/4:1 d/6:1 g/4:1 b/5:1 g/4:1 a/5:1 g/4:1 g/5:1 g/4:1 f#/5:1 g/4:1 e#/5:1"
-      ]
-    },
-    {
-      "id": "paganini_2_development",
-      "composer": "Niccolò Paganini",
-      "workTitle": "24 Caprices, Op. 1 — No. 2 in B Minor",
-      "sectionLabel": "F# Cadence & D-Major Episode (Bars 13–23)",
-      "barRange": "Bars 13–23",
-      "barCount": 11,
-      "targetStrings": [
-        "G",
-        "D",
-        "A",
-        "E"
-      ],
-      "skill": "shifting",
-      "keySignature": "Bm",
-      "timeSignature": {
-        "beats": 6,
-        "beatValue": 8
-      },
-      "tempoBpm": 72,
-      "tempoMarking": "Moderato",
-      "difficulty": 9,
-      "lhStrain": 4,
-      "rhStrain": 5,
-      "physicalLoad": "high",
-      "supportsBowingVariants": false,
-      "sourceAttribution": "Niccolò Paganini, 24 Caprices Op. 1 (1820, Ricordi 1836) — Mutopia Project LilyPond (Mutopia #996)",
-      "publicDomainNote": "Public Domain worldwide (published 1820; composer died 1840).",
-      "coachingCue": "Project the D-major pedal A5 cleanly over descending G and D string crossings.",
-      "fermataAt": [
-        {
-          "measure": 2,
-          "event": 0
-        }
-      ],
-      "bars": [
+        "b/4:1 d/6:1 g/4:1 b/5:1 g/4:1 a/5:1 g/4:1 g/5:1 g/4:1 f#/5:1 g/4:1 e#/5:1",
         "f#/4:1 f#/5:1 f#/4:1 a#/5:1 g/4:1 e#/5:1 f#/4:1 f#/5:1 f#/4:1 a#/5:1 g/4:1 e#/5:1",
         "f#/4:1 f#/5:1 f#/4:1 a#/5:1 f#/4:1 c#/6:1 f#/4:1 f#/6:1 f#/4:1 c#/6:1 f#/4:1 a#/5:1",
         "f#/4+f#/5:6 R:4 R:2",
@@ -103,6 +93,12 @@
       "sectionLabel": "Tema (16 Bars, Repeat Written Out)",
       "barRange": "Tema (16 bars)",
       "barCount": 16,
+      "totalBars": 16,
+      "startBarNumber": 1,
+      "avgEventsPerBar": 6.3,
+      "cutPoints": [
+        0
+      ],
       "targetStrings": [
         "D",
         "A",
@@ -150,6 +146,12 @@
       "sectionLabel": "Variation II: Chromatic Agility (16 Bars)",
       "barRange": "Var. II (16 bars)",
       "barCount": 16,
+      "totalBars": 16,
+      "startBarNumber": 1,
+      "avgEventsPerBar": 7.6,
+      "cutPoints": [
+        0
+      ],
       "targetStrings": [
         "D",
         "A",
