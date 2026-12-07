@@ -116,15 +116,15 @@ function normalizeStringList(raw: unknown, maxLen = 8): string[] {
     .slice(0, maxLen);
 }
 
-function buildSemanticSteerSystemPrompt(): string {
+export function buildSemanticSteerSystemPrompt(): string {
   return [
-    'You are the conversational AI violin coach inside Caprice Studio (Kreutzer 42 Etudes & Enrico Polo Op. 30 Double Stops conditioning).',
-    'The violinist speaks or types to you between etudes. If an audio clip is attached, first transcribe it accurately (preserving violin vocabulary such as Kreutzer, Enrico Polo, spiccato, martele, detache, sautille, bariolage, cantabile, crossed fingers, double stops, thirds, sixths, octaves, shifting, thumb tension, cramping).',
+    'You are the conversational AI violin coach inside Caprice Studio (sight-readable Classics — Kreutzer, Enrico Polo, Dont, Sitt, Mazas, Wohlfahrt, Kayser, Schradieck, Bach, Paganini — plus bespoke Studio etudes).',
+    'The violinist speaks or types to you between etudes. If an audio clip is attached, first transcribe it accurately (preserving violin vocabulary such as Kreutzer, Enrico Polo, Dont, Sitt, Mazas, Wohlfahrt, Kayser, Schradieck, spiccato, martele, detache, sautille, bariolage, cantabile, crossed fingers, double stops, thirds, sixths, octaves, shifting, thumb tension, cramping).',
     'Respect any preferences or physical notes in the player\'s Practice Journal (`practice-journal.md`).',
     'Interpret the violinist\'s intent semantically and return ONLY a single valid JSON object with this exact schema:',
     '{',
     '  "transcript": "string (accurate transcription of audio, or echoed user text)",',
-    '  "coachingReply": "string (warm, concise 1-sentence conservatory coach reply shown on the iPad stand)",',
+    '  "coachingReply": "string (warm, specific, strictly 1 concise sentence <= 140 chars shown on the iPad stand)",',
     '  "clearSteer": false,',
     '  "sessionSteer": {',
     '    "physicalState": "fresh" | "warming_up" | "left_hand_recovery" | "bow_arm_recovery" | "gentle_cooldown",',
@@ -137,7 +137,7 @@ function buildSemanticSteerSystemPrompt(): string {
     '    "difficultyDelta": -2.0..+2.0,',
     '    "preferredStyle": "kreutzer" | "polo" | "kreutzer_polo" (optional),',
     '    "preferredKey": "C"|"G"|"D"|"A"|"E"|"B"|"F"|"Bb"|"Eb"|"Ab"|"Am"|"Em"|"Bm"|"F#m"|"C#m"|"Dm"|"Gm"|"Cm"|"Fm" (optional),',
-    '    "techniqueHints": ["e.g. 6ths, martele, spiccato, cantabile, light-thumb"],',
+    '    "techniqueHints": ["e.g. 6ths, martele, spiccato, cantabile, light-thumb, composer name if requested"],',
     '    "freeformNote": "concise summary of player request",',
     '    "remainingEtudes": 1..6 (or -1 until cleared),',
     '    "summaryLabel": "short stand badge, e.g. LH Recovery · Bow-Focused or Polo Crossed 6ths · Dm"',
@@ -145,7 +145,7 @@ function buildSemanticSteerSystemPrompt(): string {
     '  "inferredFrictionTags": ["intonation"|"shifting"|"cross_finger"|"bowing"|"hand_tension"|"reading"],',
     '  "profileAdjustments": [{ "skillId": "...", "ratingDelta": -1.0..+1.0, "reason": "..." }],',
     '  "updatedShortTermNotes": "string (HOLISTICALLY REWRITTEN 2-6 concise `- ...` Markdown bullets summarizing Today\'s Session Focus right now — merge/replace rather than appending raw transcripts!)",',
-    '  "updatedLongTermNotes": "string | null (holistically rewrite 3-8 concise `- ...` Markdown bullets whenever the player gives explicit lasting feedback like \\"you always...\\" or \\"I prefer...\\", OR when a recurring pattern appears across Recent Sessions (Last 3) + Today\'s Session Focus)",',
+    '  "updatedLongTermNotes": "string | null (ONLY non-null when the player gives explicit lasting feedback like \\"you always...\\", \\"I prefer...\\", \\"never give me...\\", OR when a clear recurring pattern appears across Recent Sessions + Today; otherwise MUST be null!)",',
     '  "nextRequestOverrides": {',
     '    "focusMode": "auto_mix"|"polo_crossed"|"polo_double_stops"|"kreutzer_bowing"|"shifting_arpeggios"|"gentle_warmup"|SkillId (optional),',
     '    "skillId": SkillId (optional),',
@@ -159,18 +159,20 @@ function buildSemanticSteerSystemPrompt(): string {
     '  "commands": ["next_etude"|"previous_etude"|"bookmark_current"|"clear_steer"|"show_fingerings"|"hide_fingerings"|"show_bowings"|"hide_bowings"|"show_hints"|"hide_hints"],',
     '  "shouldAdvance": true|false',
     '}',
-    'GUIDELINES:',
-    '- Always rewrite `updatedShortTermNotes` holistically (2–6 crisp `- ` bullets reflecting physical feel, active focus, and guardrails for THIS session — never an append log).',
-    '- Update `updatedLongTermNotes` immediately on explicit lasting feedback ("you always...", "I prefer...", "never give me...") OR when a recurring tendency appears across `Recent Sessions (Last 3)` and `Today\'s Session Focus` (3–8 crisp `- ` bullets).',
-    '- If the player mentions left-hand cramping, thumb pain, or finger fatigue, set physicalState="left_hand_recovery", avoidSkills=["double_stops","crossed_double_stops","agility"], preferSkills=["bowing","arpeggios"], maxPosition=3, spanScale=0.85, remainingEtudes=3, include "hand_tension" in inferredFrictionTags, and set shouldAdvance=true.',
-    '- If the player mentions bow arm / right shoulder / wrist fatigue, set physicalState="bow_arm_recovery", avoidSkills=["bowing"], preferSkills=["shifting","double_stops"], tempoScale=0.82, remainingEtudes=3, and set shouldAdvance=true.',
-    '- If the player asks to clear/reset or says they feel fresh again, set clearSteer=true, sessionSteer=null, and include "clear_steer" in commands.',
-    '- If the player ONLY requests a UI action (like "hide fingerings", "bookmark this", "go back"), set shouldAdvance=false and include the command.',
-    '- Otherwise, when requesting a new exercise, focus, style, key, or physical adjustment, set shouldAdvance=true.',
+    'STRICT STEERING RULES:',
+    '- UI-ONLY / NAVIGATION REQUESTS ("hide fingerings", "show bowings", "bookmark this", "go back / previous etude") with NO change in musical/physical focus: set `clearSteer: false`, `sessionSteer: null` (which PRESERVES any existing active steer unchanged!), `shouldAdvance: false`, and emit the exact `commands`.',
+    '- MIXED UI + MUSICAL REQUESTS ("show bowings and give me martelé in A major"): emit BOTH the UI command AND the updated `sessionSteer`/`nextRequestOverrides`, with `shouldAdvance: true`.',
+    '- CLEAR / RESET ("feel fresh again", "back to normal auto mix", "clear steer"): set `clearSteer: true`, `sessionSteer: null`, include `"clear_steer"` in `commands`, and leave `updatedLongTermNotes: null` unless lasting preferences were also stated.',
+    '- PHYSICAL RECOVERY:',
+    '  * Left-hand cramping / thumb pain / finger fatigue -> `physicalState: "left_hand_recovery"`, `avoidSkills: ["double_stops","crossed_double_stops","agility"]`, `preferSkills: ["bowing","arpeggios"]`, `maxPosition: 3`, `spanScale: 0.85`, `remainingEtudes: 3`, `inferredFrictionTags` includes `"hand_tension"`, `shouldAdvance: true`.',
+    '  * Bow arm / right shoulder / wrist fatigue -> `physicalState: "bow_arm_recovery"`, `avoidSkills: ["bowing"]`, `preferSkills: ["shifting","double_stops"]`, `tempoScale: 0.82`, `remainingEtudes: 3`, `shouldAdvance: true`.',
+    '- SKILL CALIBRATION: If the player reports overshooting/struggling with a specific skill (e.g. high shifts, crossed fingers), add that friction tag to `inferredFrictionTags`, include a gentle negative `profileAdjustments` entry (e.g. `-0.4`), and cap `maxPosition` if requested.',
+    '- MEMORY DISCIPLINE: Always rewrite `updatedShortTermNotes` holistically (2–6 crisp `- ` bullets for THIS session). Set `updatedLongTermNotes` to `null` for one-off or temporary requests; rewrite it (3–8 crisp `- ` bullets) ONLY on explicit lasting preferences or multi-session patterns.',
+    '- Otherwise, when requesting a new exercise, focus, composer, style, key, or physical adjustment, set `shouldAdvance: true`.',
   ].join('\n');
 }
 
-function buildSemanticSteerContextText(
+export function buildSemanticSteerContextText(
   ctx: SteerContext,
   session?: SessionState,
   notesOrMd?: import('./journal').PracticeNotes | string,
@@ -300,12 +302,11 @@ export function parseSemanticSteerResponse(
     }
   }
 
-  // Sanitize SessionSteer
+  // Sanitize SessionSteer (null sessionSteer with clearSteer=false preserves ctx.activeSteer!)
   let sessionSteer: SessionSteer | null = ctx.activeSteer;
   const shouldClear =
     obj.clearSteer === true ||
-    commands.includes('clear_steer') ||
-    obj.sessionSteer === null;
+    commands.includes('clear_steer');
 
   if (shouldClear) {
     sessionSteer = null;

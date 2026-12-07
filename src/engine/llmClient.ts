@@ -36,6 +36,7 @@ import {
 import { buildPlayerMemoryBrief, SKILL_META } from './adaptive';
 import { buildJournalContextForLlm, loadPracticeJournal } from './journal';
 import { validateAndRepairEtude } from './validator';
+import { getLevelRange } from './violinTheory';
 
 /* ============================================================================
  * 1. Google AI Studio (Gemini) Preset & Metadata
@@ -882,23 +883,43 @@ function hydrateRawEtude(
   };
 }
 
-function buildEtudeComposerSystemPrompt(): string {
+const INTERVAL_NAMES: Readonly<Record<number, string>> = {
+  0: 'P1',
+  3: 'm3',
+  4: 'M3',
+  5: 'P4',
+  7: 'P5',
+  8: 'm6',
+  9: 'M6',
+  12: 'P8',
+};
+
+function formatAllowedIntervals(intervals: readonly number[]): string {
+  return intervals
+    .map((st) => `${INTERVAL_NAMES[st] ?? `${st}st`}(${st})`)
+    .join(', ');
+}
+
+export function buildEtudeComposerSystemPrompt(): string {
   return [
     'You are a master conservatory violin pedagogue composing bespoke 1-screenful conditioning etudes in the melodic, harmonically rewarding spirit of Rodolphe Kreutzer (42 Etudes) and Enrico Polo (30 Studies in Double Stops, Op. 30).',
-    'STRICT TITLE & SUBTITLE RULE: You are the composer. NEVER include historical composer names (Kreutzer, Polo, Fiorillo, Mazas, Dont, Gaviniès, Bach, Paganini, Sitt) in the etude `title` or `subtitle`, even when writing in their style. Use clean musical titles such as "Étude in G Minor — Crossed-Finger Sixths", "Bariolage Study in D Major", or "Lyrical Shifting Study in A Major".',
-    'STRICT ANTI-SEVCIK LAW: NEVER write dry mechanical finger-treadmill permutations. Every study MUST have real tonal chord changes every 1–2 bars (`harmony` field), a singable melodic contour or cantabile 2-voice Polo voice-leading, expressive dynamics/hairpins, and a clean V(7)->I/i tonic cadence on the final measure.',
-    'HARD VIOLIN BIOMECHANICS:',
-    '- Open strings: G=55 (g/3), D=62 (d/4), A=69 (a/4), E=76 (e/5).',
+    'STRICT TITLE & SUBTITLE RULE: You are the composer. NEVER include historical composer names (Kreutzer, Polo, Fiorillo, Mazas, Dont, Gaviniès, Bach, Paganini, Sitt, Wohlfahrt, Kayser, Schradieck, Rode) in `title` or `subtitle`, even when writing in their style. Use clean musical titles such as "Cantabile Crossed-Sixths Study in D Minor" or "Bariolage Study in D Major".',
+    'STRICT ANTI-SEVCIK LAW: NEVER write dry mechanical finger-treadmill loops. Every study MUST have real tonal chord changes every 1–2 bars (`harmony` field, >= 4 distinct chords), a singable melodic contour or cantabile 2-voice voice-leading, expressive dynamics (>= 2 dynamics) + hairpins (>= 1 hairpin) + musical slurs, and a clean V(7)->I/i tonic triad resolution on the final measure.',
+    'HARD VIOLIN BIOMECHANICS (ZERO-REPAIR COMPLIANCE):',
+    '- Open strings: G=55 (g/3), D=62 (d/4), A=69 (a/4), E=76 (e/5). Always include accurate `midi` matching `vexKey` when possible.',
     '- Double stops MUST use adjacent strings only: (G,D), (D,A), or (A,E), sorted low-to-high MIDI.',
-    '- finger=0 ONLY on open string; stopped double stops must satisfy sign consistency (higher pitch on upper string uses higher finger when dx>0, lower finger when dx<0; same finger ONLY on perfect 5th barre dx=0).',
+    '- `finger=0` ONLY on an open string; stopped notes use `finger` 1..4.',
+    '- DOUBLE-STOP FINGER SPAN & SIGN LAW: On adjacent strings (5th apart), let xLow = midiLow - openLow and xHigh = midiHigh - openHigh. If xLow > xHigh (thirds/fourths), fLow > fHigh; if xLow < xHigh (sixths/octaves), fLow < fHigh; same finger ONLY on P5 barre (xLow === xHigh). Avoid over-stretched 1st-pos gaps: e.g., minor 3rd g/4+bb/4 (xLow=5, xHigh=1, gap=4st) MUST use D:4 + A:1 (NOT D:3 + A:1); major 3rd f#/4+a/4 uses D:2+A:0; sixths use 2+1, 3+2, or 4+3.',
+    '- POLO VOICE-LEADING LAW: Between consecutive stopped double stops, prefer holding one shared anchor finger or moving stepwise at quarter/half-note speed; NEVER reverse a stopped finger pair across strings in one step (e.g. (2,1)->(1,2) or (3,2)->(2,3) is illegal below L8).',
+    '- RESPECT THE EXACT MAX POSITION, ALLOWED DOUBLE-STOP INTERVALS, AND MAX SLUR BEAT BUDGET listed in WORKOUT PLAN.',
     '- Exact 16th-note tick sums per bar: 4/4=16, 3/4=12, 6/8=12, 2/4=8 (w=16, h=8, q=4, 8=2, 16=1; dotted multiplies by 1.5; no dotted 16ths).',
-    '- Slurs MUST stay within adjacent strings.',
+    '- Slurs MUST stay within adjacent strings and within the max slur beat budget.',
     'OUTPUT SCHEMA: Return ONLY a JSON object with keys:',
-    '{ title, subtitle?, style ("kreutzer"|"polo"|"kreutzer_polo"), skillId, archetypeId, difficulty, keySignature, timeSignature: { beats, beatValue }, tempoBpm, tempoMarking, coachingNote, practiceFocus: string[], measures: [{ harmony, events: [{ duration ("w"|"h"|"q"|"8"|"16"), dotted?, isRest?, pitches: [{ vexKey (e.g. "f#/4"), string ("G"|"D"|"A"|"E"), finger (0..4), crossed?, shiftFromFinger? }], bowing? ("down"|"up"), articulation?, position?, dynamic?, breakBeam?, crossingType? }] }], slurs: [{ startMeasure, startEvent, endMeasure, endEvent }], hairpins: [{ type ("cresc"|"decresc"), startMeasure, startEvent, endMeasure, endEvent }] }.',
+    '{ title, subtitle?, style ("kreutzer"|"polo"|"kreutzer_polo"), skillId, archetypeId, difficulty, keySignature, timeSignature: { beats, beatValue }, tempoBpm, tempoMarking, coachingNote, practiceFocus: string[], measures: [{ harmony, events: [{ duration ("w"|"h"|"q"|"8"|"16"), dotted?, isRest?, pitches: [{ vexKey (e.g. "f#/4"), midi?, string ("G"|"D"|"A"|"E"), finger (0..4), crossed?, shiftFromFinger? }], bowing? ("down"|"up"), articulation?, position?, dynamic?, breakBeam?, crossingType? }] }], slurs: [{ startMeasure, startEvent, endMeasure, endEvent }], hairpins: [{ type ("cresc"|"decresc"), startMeasure, startEvent, endMeasure, endEvent }] }.',
   ].join('\n');
 }
 
-function buildEtudeComposerUserPrompt(
+export function buildEtudeComposerUserPrompt(
   plan: WorkoutPlan,
   profile: PlayerProfile,
   freeformPrompt?: string,
@@ -908,16 +929,36 @@ function buildEtudeComposerUserPrompt(
   const brief = buildPlayerMemoryBrief(profile, session);
   const journalContext = buildJournalContextForLlm(journalMd ?? loadPracticeJournal());
   const ticksPerBar = Math.round(plan.timeSignature.beats * (16 / plan.timeSignature.beatValue));
+  const levelRange = getLevelRange(plan.targetLevel);
+  const effectiveMaxPos = Math.min(
+    plan.maxPosition,
+    Math.max(...levelRange.allowedPositions),
+  );
+  const maxSlurQuarterBeats = Math.max(
+    1,
+    Math.floor((levelRange.maxSlurDurationSec * plan.tempoBpm) / 60),
+  );
+  const isNoDoubleStops =
+    plan.physicalState === 'left_hand_recovery' ||
+    (plan.skillId !== 'double_stops' &&
+      plan.skillId !== 'crossed_double_stops' &&
+      plan.lhStrain <= 1);
+  const dsRule = isNoDoubleStops
+    ? 'NO double stops (single-line melody only — protect left hand)'
+    : `Allowed double-stop intervals at L${Math.round(plan.targetLevel)}: ${formatAllowedIntervals(levelRange.allowedDoubleStopIntervals)} (do NOT use other intervals like 2nds/7ths!)`;
+
   const lines = [
     brief,
     '',
     journalContext,
     '',
-    'WORKOUT PLAN:',
+    'WORKOUT PLAN (STRICT CONSTRAINTS):',
     `- Skill: ${plan.skillId} (${SKILL_META[plan.skillId].label})`,
     `- Archetype: ${plan.archetypeId}${plan.bowingPatternId ? ` | Bowing: ${plan.bowingPatternId}` : ''}`,
-    `- Style: ${plan.style} | Target Comfort: ${plan.targetLevel}/10 | Max Position: ${plan.maxPosition} | Span Scale: ${plan.spanScale}`,
+    `- Style: ${plan.style} | Target Level: ${plan.targetLevel}/10 | Hard Max Position: ${effectiveMaxPos} (positions allowed: [${levelRange.allowedPositions.filter((p) => p <= effectiveMaxPos).join(', ')}]) | Span Scale: ${plan.spanScale}`,
     `- Key: ${plan.keySignature} | Time: ${plan.timeSignature.beats}/${plan.timeSignature.beatValue} (${ticksPerBar} sixteenth-ticks per bar) | Exact Bars: ${plan.barCount} | Tempo: ${plan.tempoBpm} BPM`,
+    `- Double-Stop Rule: ${dsRule}`,
+    `- Bow Slur Budget: Keep every slur <= ${maxSlurQuarterBeats} quarter-note beat(s) (${maxSlurQuarterBeats * 4} sixteenth-ticks, max ${levelRange.maxSlurDurationSec}s at ${plan.tempoBpm} BPM).`,
     `- Physical State: ${plan.physicalState} (target LH strain <= ${plan.lhStrain}, RH strain <= ${plan.rhStrain})`,
     `- Directives: ${plan.pedagogicalDirectives.join('; ')}`,
   ];
@@ -929,7 +970,7 @@ function buildEtudeComposerUserPrompt(
 
   lines.push(
     '',
-    `Compose a complete, playable, musically rewarding ${plan.barCount}-measure etude matching every constraint above. Return valid JSON only.`,
+    `Compose a complete, playable, musically rewarding ${plan.barCount}-measure etude matching every constraint above with ZERO biomechanical violations. Return valid JSON only.`,
   );
   return lines.join('\n');
 }
@@ -1287,10 +1328,14 @@ export function buildPickClassicAgyPayload(
     : 'Active Steer: none.';
 
   const systemPrompt = [
-    'You are a thoughtful conservatory violin mentor choosing the next classic repertoire work strictly from the provided candidate list.',
-    'Honor the violinist’s Coach Notes and active steer while avoiding recently played IDs unless only one candidate fits.',
-    'Works store complete etudes with musical `cutPoints` (0-based bar indices). Actively vary across different works, positions, and string focuses; for long multi-section works, you may optionally pick a non-zero `startBar` from its `cutPoints` (e.g. Part 2 / mid-study development) rather than always starting at Bar 1.',
-    'If the chosen work has supportsBowingVariants=true, you may choose an appropriate `bowingVariant` from: "detache", "slur_2_2", "slur_3_1", "slur_1_3", "slur_4", "martele".',
+    'You are a thoughtful conservatory violin mentor choosing the next classic repertoire work strictly from the provided CANDIDATES list.',
+    'SELECTION RULES:',
+    '- Strictly choose an `excerptId` that appears verbatim in CANDIDATES and avoid `recentIds` unless no other candidate fits.',
+    '- Honor the violinist’s Coach Notes and Active Steer: during `left_hand_recovery`, NEVER pick `double_stops` or `crossed_double_stops` if single-line bowing/arpeggio candidates exist; during `bow_arm_recovery`, prefer lyrical cantabile/left-hand studies over rapid bowing drills.',
+    '- Honor requested composers, keys, or skills from the Active Steer or Coach Notes.',
+    '- Works store complete etudes with musical `cutPoints` (0-based bar indices). Actively vary across works, keys, and sections; for multi-section works, choose `startBar` strictly from that work’s `cutPoints` (and frequently pick a non-zero cutPoint for mid-study variety).',
+    '- ONLY set `bowingVariant` if the chosen work has `supportsBowingVariants=true` (one of: "detache", "slur_2_2", "slur_3_1", "slur_1_3", "slur_4", "martele"); otherwise omit `bowingVariant`.',
+    '- Write a warm, specific 1-sentence `coachingReply` (<= 140 chars) explaining why this study/section fits right now.',
     'Return ONLY valid JSON: { "excerptId": string, "startBar"?: number, "bowingVariant"?: string, "coachingReply": string }.',
   ].join('\n');
 

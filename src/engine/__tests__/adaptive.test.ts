@@ -1672,5 +1672,80 @@ describe('AGY Harness Mode (Zero API Key) — persistence, sanitization & bridge
   });
 });
 
+describe('Prompt Hillclimb Regressions (Steer Preservation & Validator-Aligned Composer Bounds)', () => {
+  it('preserves existing activeSteer when clearSteer is false and sessionSteer is null on UI-only commands', () => {
+    const profile = createDefaultProfile('solid_returning');
+    const existingSteer = {
+      physicalState: 'left_hand_recovery' as const,
+      avoidSkills: ['double_stops', 'crossed_double_stops'] as import('../../types/etude').SkillId[],
+      preferSkills: ['bowing'] as import('../../types/etude').SkillId[],
+      preferredArchetypes: [],
+      maxPosition: 3,
+      spanScale: 0.85,
+      difficultyDelta: -1.5,
+      techniqueHints: ['light-thumb'],
+      remainingEtudes: 2,
+      summaryLabel: 'LH Recovery · Bow-Focused',
+      updatedAt: '2026-12-07T00:00:00Z',
+    };
+
+    const uiOnly = parseSemanticSteerResponse(
+      {
+        transcript: 'Hide the fingerings please',
+        coachingReply: 'Fingerings hidden — keep that relaxed thumb!',
+        clearSteer: false,
+        sessionSteer: null,
+        commands: ['hide_fingerings'],
+        shouldAdvance: false,
+      },
+      'Hide the fingerings please',
+      { currentEtude: null, profile, activeSteer: existingSteer },
+    );
+    expect(uiOnly.status).toBe('applied');
+    expect(uiOnly.shouldAdvance).toBe(false);
+    expect(uiOnly.commands).toEqual(['hide_fingerings']);
+    expect(uiOnly.sessionSteer?.physicalState).toBe('left_hand_recovery');
+    expect(uiOnly.sessionSteer?.maxPosition).toBe(3);
+
+    const explicitClear = parseSemanticSteerResponse(
+      {
+        transcript: 'Hand feels fresh again',
+        coachingReply: 'Cleared recovery mode — back to full Auto Mix.',
+        clearSteer: true,
+        sessionSteer: null,
+        commands: ['clear_steer'],
+        shouldAdvance: true,
+      },
+      'Hand feels fresh again',
+      { currentEtude: null, profile, activeSteer: existingSteer },
+    );
+    expect(explicitClear.sessionSteer).toBeNull();
+    expect(explicitClear.commands).toContain('clear_steer');
+  });
+
+  it('injects exact validator-aligned max position, double-stop intervals, and slur budget into composer prompts', async () => {
+    const { buildComposeEtudeAgyPayload } = await import('../llmClient');
+    const profile = createDefaultProfile('solid_returning');
+    const session = createInitialSession();
+    const plan = selectNextWorkoutPlan(profile, session, {
+      skillId: 'shifting',
+      keySignature: 'A',
+      barCount: 8,
+    });
+    plan.targetLevel = 4.25;
+    plan.maxPosition = 5; // Higher than L4 validator cap of 4
+
+    const payload = buildComposeEtudeAgyPayload(plan, profile, 'Smooth shifts', session, '');
+    const userPrompt = String(payload.userPrompt);
+    const systemPrompt = String(payload.systemPrompt);
+
+    expect(userPrompt).toContain('Hard Max Position: 4');
+    expect(userPrompt).toContain('Bow Slur Budget:');
+    expect(userPrompt).toContain('Double-Stop Rule:');
+    expect(systemPrompt).toContain('POLO VOICE-LEADING LAW');
+    expect(systemPrompt).toContain('DOUBLE-STOP FINGER SPAN & SIGN LAW');
+  });
+});
+
 
 
