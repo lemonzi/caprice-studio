@@ -15,10 +15,8 @@ import {
   computePageFitMeasureCount,
   createInitialSession,
   recordEtudeServed,
-  recordFeedback,
   selectNextWorkoutPlan,
   SKILL_META,
-  undoLastFeedback,
 } from '../adaptive';
 import {
   applyHolisticNoteUpdates,
@@ -491,19 +489,6 @@ describe('adaptive.ts — comfort levels, telemetry, strain guardrails & memory 
     const s3 = recordEtudeServed(s2.profile, s2.session, bowEtude);
     expect(s3.session.activeSteer).toBeNull();
     expect(s3.session.physicalState).toBe('fresh');
-  });
-
-  it('supports legacy recordFeedback / undoLastFeedback math cleanly', () => {
-    const profile = createDefaultProfile('solid_returning');
-    const session = createInitialSession();
-    const etude = makeSampleEtude({ skillId: 'shifting', lhStrain: 3, rhStrain: 2 });
-
-    const r1 = recordFeedback(profile, session, etude, 'too_easy', [], new Date('2026-05-01T10:00:00Z'));
-    expect(r1.profile.mastery.shifting.rating).toBeGreaterThan(5.0);
-
-    const undone = undoLastFeedback(r1.profile, r1.session, r1.previousProfile, r1.previousSession);
-    expect(undone.profile.mastery.shifting.rating).toBe(5.0);
-    expect(undone.session.etudesCompleted).toBe(0);
   });
 
   it('enforces Auto Mix strain guardrails: no back-to-back lhStrain >= 4 and rolling 3-etude LH cap <= 10', () => {

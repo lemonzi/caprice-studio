@@ -535,7 +535,7 @@ export interface LlmProviderConfig {
   generationMode: AiGenerationMode;
   /** 'gemini_native_audio' = MediaRecorder audio/mp4 or webm sent as inlineData; 'web_speech' = browser SpeechRecognition. */
   audioInputMode: AudioInputMode;
-  /** When false (default Hybrid), Next Etude is instant local Engine A while Voice Steer & Compose use Gemini; when true, Next Etude auto-uses Gemini. */
+  /** Legacy hybrid flag persisted in config; Studio now always requires AI (Gemini BYOK or AGY Harness). */
   autoComposeOnNext: boolean;
   fallbackToAlgorithmic: boolean;
 }
@@ -564,7 +564,7 @@ export interface GenerationRequest {
   seed?: number;
 }
 
-/** Concrete workout plan emitted by adaptive.ts and consumed by generator.ts & llmClient.ts. */
+/** Concrete workout plan emitted by adaptive.ts and consumed by llmClient.ts. */
 export interface WorkoutPlan {
   skillId: SkillId;
   archetypeId: string;

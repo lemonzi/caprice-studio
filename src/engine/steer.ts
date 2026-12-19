@@ -536,7 +536,7 @@ export async function executeSemanticSteer(
           generatedEtude: composed,
         };
       } catch {
-        // Graceful fallback: steer remains applied so caller renders instantly with Engine A
+        // Graceful fallback: steer remains applied if caller opts into algorithmic fallback
         if (config.fallbackToAlgorithmic) {
           return parsed;
         }

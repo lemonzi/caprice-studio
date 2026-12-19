@@ -19,8 +19,6 @@ import {
   type ComfortLevel,
   type Etude,
   type EtudeStyle,
-  type FeedbackEntry,
-  type FeedbackRating,
   type FrictionTag,
   type GenerationRequest,
   type PhysicalState,
@@ -216,15 +214,6 @@ const KEYS_BY_ACCIDENTAL_TIER: readonly (readonly string[])[] = [
 
 const RESONANCE_FRIENDLY_KEYS = ['G', 'D', 'A', 'C', 'Em', 'Dm'];
 
-const BASE_DELTA: Record<FeedbackRating, number> = {
-  too_easy: 0.45,
-  just_right: 0.12,
-  stretch: -0.05,
-  too_hard: -0.55,
-};
-
-const FRICTION_EMA_ALPHA = 0.35;
-const MAX_HISTORY_ENTRIES = 200;
 const MAX_STEER_LOG_ENTRIES = 40;
 
 function clamp(val: number, min: number, max: number): number {
@@ -233,10 +222,6 @@ function clamp(val: number, min: number, max: number): number {
 
 function round2(val: number): number {
   return Number(val.toFixed(2));
-}
-
-function round3(val: number): number {
-  return Number(val.toFixed(3));
 }
 
 function makeId(prefix: string): string {
@@ -373,229 +358,6 @@ export function createInitialSession(): SessionState {
     recentRhStrains: [],
     sessionLevelOffset: {},
   };
-}
-
-export interface FeedbackUpdateResult {
-  profile: PlayerProfile;
-  session: SessionState;
-  entry: FeedbackEntry;
-  previousProfile: PlayerProfile;
-  previousSession: SessionState;
-}
-
-export function recordFeedback(
-  profile: PlayerProfile,
-  session: SessionState,
-  etude: Etude,
-  rating: FeedbackRating,
-  frictionTags: FrictionTag[] = [],
-  now: Date = new Date(),
-): FeedbackUpdateResult {
-  const previousProfile = cloneProfile(profile);
-  const previousSession = cloneSession(session);
-
-  const nextProfile = cloneProfile(profile);
-  const nextSession = cloneSession(session);
-  const nowMs = now.getTime();
-  const nowIso = now.toISOString();
-
-  const skillId = etude.skillId;
-  const mastery = nextProfile.mastery[skillId];
-
-  // 1. Calibration / rustiness gain K in [1.0, 1.8]
-  const daysSince =
-    mastery.lastPracticedAt !== null
-      ? Math.max(0, (nowMs - Date.parse(mastery.lastPracticedAt)) / 86_400_000)
-      : 14;
-  const noveltyGain = 0.65 * Math.exp(-mastery.attempts / 4);
-  const rustGain = daysSince > 7 ? Math.min(0.25, (daysSince - 7) * 0.025) : 0;
-  const K = Math.min(1.8, 1.0 + noveltyGain + rustGain);
-
-  // 2. Consecutive streak escape multiplier
-  const prevRating = mastery.recentRatings[mastery.recentRatings.length - 1];
-  const streakMult =
-    (rating === 'too_easy' && prevRating === 'too_easy') ||
-    (rating === 'too_hard' && prevRating === 'too_hard')
-      ? 1.35
-      : 1.0;
-
-  let delta = BASE_DELTA[rating] * K * streakMult;
-
-  // 3. Decrement existing activeSteer TTL before applying any new hand_tension override
-  if (nextSession.activeSteer) {
-    const rem = nextSession.activeSteer.remainingEtudes;
-    if (typeof rem === 'number' && rem > 0) {
-      const nextRem = rem - 1;
-      if (nextRem <= 0) {
-        nextSession.activeSteer = null;
-        nextSession.physicalState = 'fresh';
-      } else {
-        nextSession.activeSteer = {
-          ...nextSession.activeSteer,
-          remainingEtudes: nextRem,
-        };
-      }
-    }
-  }
-
-  // 4. Friction-tag decoupling & hand-tension rehab guardrail
-  const uniqueTags = Array.from(new Set(frictionTags));
-  if (uniqueTags.includes('hand_tension')) {
-    delta = Math.min(delta, -0.35);
-    nextSession.physicalState = 'left_hand_recovery';
-    nextSession.activeSteer = {
-      physicalState: 'left_hand_recovery',
-      avoidSkills: ['double_stops', 'crossed_double_stops', 'agility'],
-      preferSkills: ['bowing', 'arpeggios'],
-      preferredArchetypes: ['bow_detache_martele', 'bow_string_cross_slurs', 'arp_triad_2str'],
-      maxPosition: 3,
-      spanScale: 0.85,
-      difficultyDelta: -0.5,
-      techniqueHints: ['light-left-hand', 'bow-focused'],
-      remainingEtudes: 2,
-      summaryLabel: 'LH Recovery · Bow-Focused',
-      updatedAt: nowIso,
-    };
-    nextSession.sessionLevelOffset[skillId] = Math.min(
-      nextSession.sessionLevelOffset[skillId] ?? 0,
-      -0.5,
-    );
-  }
-
-  if (
-    (uniqueTags.includes('intonation') ||
-      uniqueTags.includes('shifting') ||
-      uniqueTags.includes('cross_finger')) &&
-    delta > 0
-  ) {
-    delta = 0;
-  }
-
-  // 5. Commit clamped continuous rating [1.0, 10.0] & uncertainty decay
-  const prevStreak = mastery.streak;
-  mastery.rating = clamp(round2(mastery.rating + delta), 1.0, 10.0);
-  if (rating === 'too_hard' && prevStreak >= 2) {
-    mastery.uncertainty = clamp(round3(mastery.uncertainty + 0.15), 0.35, 1.6);
-  } else {
-    mastery.uncertainty = clamp(round3(mastery.uncertainty * 0.88), 0.35, 1.6);
-  }
-
-  mastery.attempts += 1;
-  mastery.streak = rating === 'just_right' || rating === 'too_easy' ? mastery.streak + 1 : 0;
-  mastery.lastPracticedAt = nowIso;
-  mastery.etudesSincePracticed = 0;
-  mastery.recentRatings = [...mastery.recentRatings.slice(-4), rating];
-  if (etude.archetypeId) {
-    mastery.recentArchetypes = [...mastery.recentArchetypes.slice(-2), etude.archetypeId];
-  }
-
-  // Increment etudesSincePracticed for all other skills
-  for (const otherId of ALL_SKILL_IDS) {
-    if (otherId !== skillId) {
-      nextProfile.mastery[otherId].etudesSincePracticed += 1;
-    }
-  }
-
-  // 6. Update friction EMA across all 6 tags
-  for (const tag of ALL_FRICTION_TAGS) {
-    const observed = uniqueTags.includes(tag) ? 1 : 0;
-    const prevEma = mastery.frictionTallies[tag] ?? 0;
-    mastery.frictionTallies[tag] = round3(
-      FRICTION_EMA_ALPHA * observed + (1 - FRICTION_EMA_ALPHA) * prevEma,
-    );
-  }
-
-  // 7. Record FeedbackEntry & update session rolling telemetry
-  const entry: FeedbackEntry = {
-    id: makeId('fb'),
-    etudeId: etude.id,
-    etudeTitle: etude.title,
-    skillId,
-    ...(etude.archetypeId ? { archetypeId: etude.archetypeId } : {}),
-    difficulty: etude.difficulty,
-    keySignature: etude.keySignature,
-    rating,
-    frictionTags: uniqueTags,
-    source: etude.source,
-    physicalLoad: etude.physicalLoad,
-    lhStrain: etude.lhStrain,
-    rhStrain: etude.rhStrain,
-    timestamp: nowIso,
-  };
-
-  nextProfile.history = [...nextProfile.history, entry].slice(-MAX_HISTORY_ENTRIES);
-  nextProfile.totalEtudesCompleted += 1;
-  nextProfile.updatedAt = nowIso;
-
-  nextSession.etudesCompleted += 1;
-  nextSession.recentSkills = [...nextSession.recentSkills, skillId].slice(-4);
-  nextSession.recentKeys = [...nextSession.recentKeys, etude.keySignature].slice(-3);
-  const meterStr = `${etude.timeSignature.beats}/${etude.timeSignature.beatValue}`;
-  nextSession.recentMeters = [...nextSession.recentMeters, meterStr].slice(-2);
-  nextSession.recentLhStrains = [...nextSession.recentLhStrains, etude.lhStrain].slice(-3);
-  nextSession.recentRhStrains = [...nextSession.recentRhStrains, etude.rhStrain].slice(-3);
-
-  // Automatic transition out of initial warm-up after 2 completed etudes
-  if (
-    nextSession.physicalState === 'warming_up' &&
-    nextSession.activeSteer === null &&
-    nextSession.etudesCompleted >= 2
-  ) {
-    nextSession.physicalState = 'fresh';
-  }
-
-  return {
-    profile: nextProfile,
-    session: nextSession,
-    entry,
-    previousProfile,
-    previousSession,
-  };
-}
-
-/**
- * Reverts the most recent feedback submission.
- * When `previousProfile` and `previousSession` snapshots from `recordFeedback()` are provided,
- * restores the exact pre-rating state; otherwise performs a best-effort rollback on the last entry.
- */
-export function undoLastFeedback(
-  profile: PlayerProfile,
-  session: SessionState,
-  previousProfile?: PlayerProfile,
-  previousSession?: SessionState,
-): { profile: PlayerProfile; session: SessionState } {
-  if (previousProfile && previousSession) {
-    return {
-      profile: cloneProfile(previousProfile),
-      session: cloneSession(previousSession),
-    };
-  }
-
-  const nextProfile = cloneProfile(profile);
-  const nextSession = cloneSession(session);
-  const popped = nextProfile.history.pop();
-  if (!popped) {
-    return { profile: nextProfile, session: nextSession };
-  }
-
-  const m = nextProfile.mastery[popped.skillId];
-  m.attempts = Math.max(0, m.attempts - 1);
-  m.recentRatings = m.recentRatings.slice(0, -1);
-  if (popped.archetypeId && m.recentArchetypes[m.recentArchetypes.length - 1] === popped.archetypeId) {
-    m.recentArchetypes = m.recentArchetypes.slice(0, -1);
-  }
-
-  nextProfile.totalEtudesCompleted = Math.max(0, nextProfile.totalEtudesCompleted - 1);
-  nextProfile.updatedAt = new Date().toISOString();
-
-  nextSession.etudesCompleted = Math.max(0, nextSession.etudesCompleted - 1);
-  nextSession.recentSkills = nextSession.recentSkills.slice(0, -1);
-  nextSession.recentKeys = nextSession.recentKeys.slice(0, -1);
-  nextSession.recentMeters = nextSession.recentMeters.slice(0, -1);
-  nextSession.recentLhStrains = nextSession.recentLhStrains.slice(0, -1);
-  nextSession.recentRhStrains = nextSession.recentRhStrains.slice(0, -1);
-
-  return { profile: nextProfile, session: nextSession };
 }
 
 export function applyManualPhysicalState(
