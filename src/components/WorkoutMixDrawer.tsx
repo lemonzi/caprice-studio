@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Activity,
   BookOpen,
@@ -6,6 +6,7 @@ import {
   Compass,
   PlayCircle,
   RotateCcw,
+  Search,
   Sparkles,
   Star,
   X,
@@ -159,7 +160,8 @@ export const WorkoutMixDrawer: React.FC<WorkoutMixDrawerProps> = ({
   onClearSteer,
   onClose,
 }) => {
-  if (!open) return null;
+  const [classicsQuery, setClassicsQuery] = useState('');
+  const [classicsSkillFilter, setClassicsSkillFilter] = useState<'all' | SkillId>('all');
 
   const referenceComposers = getReferenceComposers();
   const referenceExcerpts = getReferenceExcerpts();
@@ -174,9 +176,27 @@ export const WorkoutMixDrawer: React.FC<WorkoutMixDrawerProps> = ({
     allComposers: referenceComposers,
   });
   const activeComposers = resolved.activeComposers;
-  const filteredExcerpts = resolved.candidates;
   const favoritesCount = resolved.favoriteExcerpts.length;
   const isAllComposersSelected = activeComposers.length >= referenceComposers.length;
+
+  const filteredExcerpts = useMemo(() => {
+    const q = classicsQuery.trim().toLowerCase();
+    return resolved.candidates.filter((excerpt) => {
+      if (classicsSkillFilter !== 'all' && excerpt.skill !== classicsSkillFilter) {
+        return false;
+      }
+      if (!q) return true;
+      return (
+        excerpt.workTitle.toLowerCase().includes(q) ||
+        excerpt.composer.toLowerCase().includes(q) ||
+        excerpt.sectionLabel.toLowerCase().includes(q) ||
+        excerpt.keySignature.toLowerCase().includes(q) ||
+        excerpt.skill.replace(/_/g, ' ').toLowerCase().includes(q)
+      );
+    });
+  }, [classicsQuery, classicsSkillFilter, resolved.candidates]);
+
+  if (!open) return null;
 
   return (
     <div
@@ -465,7 +485,7 @@ export const WorkoutMixDrawer: React.FC<WorkoutMixDrawerProps> = ({
               </section>
 
               {/* Classic Master Excerpts Catalog */}
-              <section className="space-y-2">
+              <section className="space-y-2.5">
                 <div className="flex items-center justify-between">
                   <div
                     className="text-[11px] font-semibold uppercase tracking-[0.08em]"
@@ -480,6 +500,88 @@ export const WorkoutMixDrawer: React.FC<WorkoutMixDrawerProps> = ({
                   </span>
                 </div>
 
+                {/* Search & Skill Filter */}
+                <div className="space-y-2">
+                  <div className="relative">
+                    <Search
+                      className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2"
+                      style={{ color: 'var(--ink-muted)' }}
+                    />
+                    <input
+                      type="search"
+                      value={classicsQuery}
+                      onChange={(e) => setClassicsQuery(e.target.value)}
+                      placeholder="Search title, composer, key (e.g. Gm, thirds)…"
+                      aria-label="Search classic excerpts"
+                      className="selectable-text min-h-[38px] w-full rounded-xl pl-8 pr-8 text-[12.5px] outline-none"
+                      style={{
+                        backgroundColor: 'var(--bg-paper)',
+                        border: '1px solid var(--border-subtle)',
+                        color: 'var(--ink-primary)',
+                      }}
+                    />
+                    {classicsQuery && (
+                      <button
+                        type="button"
+                        onClick={() => setClassicsQuery('')}
+                        aria-label="Clear search"
+                        className="absolute right-2 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-md"
+                        style={{ color: 'var(--ink-muted)' }}
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    )}
+                  </div>
+                  <div className="flex flex-wrap gap-1">
+                    <button
+                      type="button"
+                      onClick={() => setClassicsSkillFilter('all')}
+                      aria-pressed={classicsSkillFilter === 'all'}
+                      className="rounded-lg px-2 py-1 text-[11px] font-medium transition-colors"
+                      style={{
+                        backgroundColor:
+                          classicsSkillFilter === 'all' ? 'var(--accent-primary)' : 'var(--bg-subtle)',
+                        color:
+                          classicsSkillFilter === 'all'
+                            ? 'var(--accent-primary-ink)'
+                            : 'var(--ink-secondary)',
+                      }}
+                    >
+                      All Skills
+                    </button>
+                    {ALL_SKILL_IDS.map((skillId) => {
+                      const active = classicsSkillFilter === skillId;
+                      return (
+                        <button
+                          key={skillId}
+                          type="button"
+                          onClick={() => setClassicsSkillFilter(active ? 'all' : skillId)}
+                          aria-pressed={active}
+                          className="rounded-lg px-2 py-1 text-[11px] font-medium transition-colors"
+                          style={{
+                            backgroundColor: active ? 'var(--accent-primary)' : 'var(--bg-subtle)',
+                            color: active ? 'var(--accent-primary-ink)' : 'var(--ink-secondary)',
+                          }}
+                        >
+                          {SKILL_DISPLAY[skillId].short}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {filteredExcerpts.length === 0 ? (
+                  <div
+                    className="rounded-xl p-4 text-center text-[12.5px]"
+                    style={{
+                      backgroundColor: 'var(--bg-paper)',
+                      border: '1px solid var(--border-subtle)',
+                      color: 'var(--ink-muted)',
+                    }}
+                  >
+                    No classic works match that filter.
+                  </div>
+                ) : (
                 <div className="space-y-2">
                   {filteredExcerpts.map((excerpt) => {
                     const isActive = activeReferenceId
@@ -544,6 +646,7 @@ export const WorkoutMixDrawer: React.FC<WorkoutMixDrawerProps> = ({
                     );
                   })}
                 </div>
+                )}
               </section>
             </>
           ) : (

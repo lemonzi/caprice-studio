@@ -81,6 +81,8 @@ export interface SteerKeyContext {
   comfortLevel?: ComfortLevel;
   selectedClassicComposers?: readonly string[];
   classicsFavoritesOnly?: boolean;
+  favoriteIds?: readonly string[];
+  preferredBarCount?: 'auto' | 8 | 12 | 16;
 }
 
 export interface LlmConnectionResult {
@@ -102,9 +104,16 @@ function getEffectiveModel(config: LlmProviderConfig): string {
   return trimmed || GEMINI_DEFAULT_MODEL;
 }
 
-export function isLlmReady(config: LlmProviderConfig | null | undefined): boolean {
+export function isLlmReady(
+  config: LlmProviderConfig | null | undefined,
+  options?: { agyHarnessAvailable?: boolean },
+): boolean {
   if (!config) return false;
-  if (config.provider === 'agy_harness') return true;
+  if (config.provider === 'agy_harness') {
+    return options?.agyHarnessAvailable !== undefined
+      ? Boolean(options.agyHarnessAvailable)
+      : true;
+  }
   return Boolean(config.apiKey?.trim());
 }
 
@@ -186,6 +195,15 @@ export function computeSteerKey(ctx: SteerKeyContext): string {
           .join(',')
       : '';
 
+  const favoriteIds =
+    mode === 'classics' && ctx.classicsFavoritesOnly
+      ? [...(ctx.favoriteIds ?? [])]
+          .map((id) => id.trim())
+          .filter(Boolean)
+          .sort()
+          .join(',')
+      : '';
+
   const canonical = JSON.stringify({
     mode,
     focusMode: ctx.focusMode ?? 'auto',
@@ -193,6 +211,8 @@ export function computeSteerKey(ctx: SteerKeyContext): string {
     comfortLevel: ctx.comfortLevel ?? 'returning_flow',
     composers,
     favoritesOnly: mode === 'classics' ? Boolean(ctx.classicsFavoritesOnly) : false,
+    favoriteIds,
+    preferredBarCount: mode === 'studio' ? (ctx.preferredBarCount ?? 'auto') : 'auto',
     steer: steer
       ? {
           summary: steer.summaryLabel?.trim() ?? '',
@@ -360,38 +380,54 @@ export async function callAgyHarness<T = unknown>(
 
   const requestId = enqueueData.id;
   const responseUrl = `./__agy/response/${encodeURIComponent(requestId)}`;
+  const cancelPendingRequest = () => {
+    void fetch(`./__agy/request/${encodeURIComponent(requestId)}`, {
+      method: 'DELETE',
+    }).catch(() => {
+      // Best-effort cleanup on abort/timeout
+    });
+  };
 
-  while (Date.now() < deadline) {
-    if (options.signal?.aborted) {
-      throw new DOMException('Aborted', 'AbortError');
+  try {
+    while (Date.now() < deadline) {
+      if (options.signal?.aborted) {
+        cancelPendingRequest();
+        throw new DOMException('Aborted', 'AbortError');
+      }
+
+      const remaining = Math.max(1000, deadline - Date.now());
+      const pollResp = await fetchWithTimeout(
+        responseUrl,
+        {
+          method: 'GET',
+          headers: { Accept: 'application/json' },
+        },
+        Math.min(10_000, remaining),
+        options.signal,
+      );
+
+      if (pollResp.status === 200) {
+        const data = (await pollResp.json()) as unknown;
+        return unwrapAgyPayload<T>(data);
+      }
+
+      if (pollResp.status !== 202) {
+        throw new Error(await readErrorBody(pollResp));
+      }
+
+      const waitMs = Math.min(pollIntervalMs, Math.max(0, deadline - Date.now()));
+      if (waitMs > 0) {
+        await sleepAbortable(waitMs, options.signal);
+      }
     }
-
-    const remaining = Math.max(1000, deadline - Date.now());
-    const pollResp = await fetchWithTimeout(
-      responseUrl,
-      {
-        method: 'GET',
-        headers: { Accept: 'application/json' },
-      },
-      Math.min(10_000, remaining),
-      options.signal,
-    );
-
-    if (pollResp.status === 200) {
-      const data = (await pollResp.json()) as unknown;
-      return unwrapAgyPayload<T>(data);
+  } catch (err) {
+    if (err instanceof Error && err.name === 'AbortError') {
+      cancelPendingRequest();
     }
-
-    if (pollResp.status !== 202) {
-      throw new Error(await readErrorBody(pollResp));
-    }
-
-    const waitMs = Math.min(pollIntervalMs, Math.max(0, deadline - Date.now()));
-    if (waitMs > 0) {
-      await sleepAbortable(waitMs, options.signal);
-    }
+    throw err;
   }
 
+  cancelPendingRequest();
   throw new Error(
     `AGY Harness timed out after ${Math.round(timeoutMs / 1000)}s waiting for subagent response.`,
   );

@@ -1492,6 +1492,7 @@ function drawSafeCurve(
   coveredNotes: SlurSegmentNotes[],
   explicitInvert: boolean | undefined,
   slurCeilingByNote: Map<string, number>,
+  belowSlurObstacles: SvgBounds[] | undefined,
   context: ReturnType<Renderer['getContext']>,
   ink: ThemeInkPalette,
 ): void {
@@ -1584,11 +1585,12 @@ function drawSafeCurve(
       }
     }
 
-    // 4. Proportional arch height (sleek, never ballooned!)
+    // 4. Proportional arch height (sleek, never ballooned!) & tapered half-thickness
+    const halfThick = Math.min(1.35, Math.max(0.95, 0.92 + spanX * 0.003));
     let arch = Math.min(14.5, Math.max(5.5, 4.2 + spanX * 0.08));
     const maxArch = Math.min(18.5, Math.max(7.5, spanX * 0.22));
 
-    // 5. Obstacle-aware clearance: lift whole slur (65%) + gently deepen arch (35%)
+    // 5. Obstacle-aware clearance against the INNER curve edge (lift whole slur + gently deepen arch)
     if (coveredNotes.length >= 2) {
       let maxDeficit = 0;
       let interiorDeficit = 0;
@@ -1605,7 +1607,8 @@ function drawSafeCurve(
         const linearY = y0 * (1 - t) + y1 * t;
         // Cubic Bezier height contribution at parameter t (control points at 0.22 & 0.78)
         const bezierWeight = 3 * t * (1 - t);
-        const curveY = linearY + side * bezierWeight * arch;
+        const innerOffset = Math.max(2.2, arch - halfThick);
+        const curveY = linearY + side * bezierWeight * innerOffset;
 
         if (side < 0) {
           const stemUp =
@@ -1661,7 +1664,6 @@ function drawSafeCurve(
     const by2 = y0 + dy * (1 - inset);
 
     // Tapered thickness: razor-thin tips swelling smoothly to 2.1–2.7px at center
-    const halfThick = Math.min(1.35, Math.max(0.95, 0.92 + spanX * 0.003));
     const outerArch = arch + halfThick;
     const innerArch = Math.max(2.2, arch - halfThick);
 
@@ -1696,7 +1698,7 @@ function drawSafeCurve(
       svgGroup.appendChild(pathEl);
     }
 
-    // 7. Record exact slur ceiling Y for EVERY note under an ABOVE-staff slur so fingerings NEVER collide!
+    // 7. Record exact slur ceiling Y above staff (fingerings) & floor bounds below staff (dynamics/hairpins)
     if (side < 0) {
       for (const item of coveredNotes) {
         const nx = getNoteCenterX(
@@ -1720,6 +1722,24 @@ function drawSafeCurve(
           prev !== undefined ? Math.min(prev, ceilingY) : ceilingY,
         );
       }
+    } else if (belowSlurObstacles) {
+      let maxOuterY = Math.max(y0, y1);
+      for (let i = 1; i < 10; i++) {
+        const t = i / 10;
+        const oneMinusT = 1 - t;
+        const bezierY =
+          oneMinusT * oneMinusT * oneMinusT * y0 +
+          3 * oneMinusT * oneMinusT * t * oy1 +
+          3 * oneMinusT * t * t * oy2 +
+          t * t * t * y1;
+        if (bezierY > maxOuterY) maxOuterY = bezierY;
+      }
+      belowSlurObstacles.push({
+        minX: Math.min(x0, x1),
+        maxX: Math.max(x0, x1),
+        minY: Math.min(y0, y1),
+        maxY: maxOuterY + 2,
+      });
     }
   } catch {
     // Gracefully skip any malformed curve without crashing score render
@@ -1731,9 +1751,19 @@ function drawReflowSafeSlurs(
   systems: number[][],
   renderedByMeasure: Map<number, RenderedMeasureNotes>,
   slurCeilingByNote: Map<string, number>,
+  belowSlurObstaclesBySystem: Map<number, SvgBounds[]>,
   context: ReturnType<Renderer['getContext']>,
   ink: ThemeInkPalette,
 ): void {
+  const getBelowBucket = (sysIdx: number): SvgBounds[] => {
+    let bucket = belowSlurObstaclesBySystem.get(sysIdx);
+    if (!bucket) {
+      bucket = [];
+      belowSlurObstaclesBySystem.set(sysIdx, bucket);
+    }
+    return bucket;
+  };
+
   for (const slur of slurs) {
     const startEntry = renderedByMeasure.get(slur.startMeasure);
     const endEntry = renderedByMeasure.get(slur.endMeasure);
@@ -1774,6 +1804,7 @@ function drawReflowSafeSlurs(
         covered,
         slur.invert,
         slurCeilingByNote,
+        getBelowBucket(startSys),
         context,
         ink,
       );
@@ -1807,6 +1838,7 @@ function drawReflowSafeSlurs(
             covered,
             slur.invert,
             slurCeilingByNote,
+            getBelowBucket(sys),
             context,
             ink,
           );
@@ -1817,6 +1849,7 @@ function drawReflowSafeSlurs(
             covered,
             slur.invert,
             slurCeilingByNote,
+            getBelowBucket(sys),
             context,
             ink,
           );
@@ -1843,6 +1876,7 @@ function drawReflowSafeSlurs(
             covered,
             slur.invert,
             slurCeilingByNote,
+            getBelowBucket(sys),
             context,
             ink,
           );
@@ -1853,6 +1887,7 @@ function drawReflowSafeSlurs(
             covered,
             slur.invert,
             slurCeilingByNote,
+            getBelowBucket(sys),
             context,
             ink,
           );
@@ -1885,6 +1920,7 @@ function drawReflowSafeSlurs(
             covered,
             slur.invert,
             slurCeilingByNote,
+            getBelowBucket(sys),
             context,
             ink,
           );
@@ -2450,6 +2486,7 @@ function renderPostLayoutBelowStaffLayers(
   svg: SVGSVGElement,
   layout: ScoreLayout,
   renderedByMeasure: Map<number, RenderedMeasureNotes>,
+  belowSlurObstaclesBySystem: Map<number, SvgBounds[]>,
   ink: ThemeInkPalette,
 ): number[] {
   const doc = svg.ownerDocument;
@@ -2479,10 +2516,18 @@ function renderPostLayoutBelowStaffLayers(
         VEX_STAVE_TOP_LINE_OFFSET +
         VEX_STAVE_HEIGHT_UNITS;
 
-    // Collect rendered obstacle boxes across the entire system (notes + downward beams)
+    // Collect rendered obstacle boxes across the entire system (notes + downward beams + below-staff slurs)
     const systemObstacles: SvgBounds[] = [];
     const measureBottomByIdx = new Map<number, number>();
     let systemMaxObstacleY = bottomStaffY;
+
+    const belowSlurs = belowSlurObstaclesBySystem.get(sysIdx) ?? [];
+    for (const slurBox of belowSlurs) {
+      systemObstacles.push(slurBox);
+      if (slurBox.maxY > systemMaxObstacleY) {
+        systemMaxObstacleY = slurBox.maxY;
+      }
+    }
 
     for (const measureIdx of rowMeasureIndices) {
       const entry = renderedByMeasure.get(measureIdx);
@@ -3134,12 +3179,14 @@ export function renderEtudeSvg(
 
   // --- Pass 3: Post-Layout Slurs, Below-Staff Dynamics/Expression, Hairpins, Above-Staff Overlays ---
   const slurCeilingByNote = new Map<string, number>();
+  const belowSlurObstaclesBySystem = new Map<number, SvgBounds[]>();
   if (etude.slurs && etude.slurs.length > 0) {
     drawReflowSafeSlurs(
       etude.slurs,
       layout.systems,
       renderedByMeasure,
       slurCeilingByNote,
+      belowSlurObstaclesBySystem,
       context,
       ink,
     );
@@ -3147,11 +3194,12 @@ export function renderEtudeSvg(
 
   const svg = container.querySelector('svg');
   if (svg) {
-    // Layers B2/B3: Below-staff dynamics & expression text placed strictly below low notes/accidentals/beams
+    // Layers B2/B3: Below-staff dynamics & expression text placed strictly below low notes/accidentals/beams/slurs
     const systemHairpinYShift = renderPostLayoutBelowStaffLayers(
       svg,
       layout,
       renderedByMeasure,
+      belowSlurObstaclesBySystem,
       ink,
     );
 

@@ -152,9 +152,9 @@ export const TopBar: React.FC<TopBarProps> = ({
           </button>
         )}
 
-        {repertoireSource === 'studio' && isAiConnected && steerBadgeText && (
+        {isAiConnected && steerBadgeText && (
           <div
-            className="hidden max-w-[140px] items-center gap-1 rounded-full pl-2 pr-1 text-[11.5px] font-medium sm:flex sm:max-w-[260px] sm:pl-2.5 sm:text-[12px]"
+            className="flex max-w-[96px] items-center gap-1 rounded-full pl-2 pr-1 text-[11px] font-medium sm:max-w-[260px] sm:pl-2.5 sm:text-[12px]"
             style={{
               backgroundColor: 'var(--accent-soft)',
               color: 'var(--accent-primary)',
@@ -163,7 +163,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           >
             <span className="truncate py-1">{steerBadgeText}</span>
             {activeSteer?.remainingEtudes !== undefined && activeSteer.remainingEtudes > 0 && (
-              <span className="shrink-0 font-mono text-[11px] opacity-80 tabular-nums">
+              <span className="shrink-0 font-mono text-[10.5px] opacity-80 tabular-nums sm:text-[11px]">
                 ({activeSteer.remainingEtudes})
               </span>
             )}

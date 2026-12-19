@@ -183,9 +183,62 @@ function readJsonBody(req: IncomingMessage): Promise<Record<string, unknown>> {
   });
 }
 
-export function attachBridgeMiddleware(middlewares: Connect.Server, bridgeRoot: string): void {
+function cleanStalePendingFiles(pendingDir: string, maxAgeMs = 10 * 60_000): void {
+  let names: string[];
+  try {
+    names = fs.readdirSync(pendingDir);
+  } catch {
+    return;
+  }
+  const now = Date.now();
+  for (const name of names) {
+    if (!name.endsWith('.json') || name.startsWith('refill_')) continue;
+    const fullPath = path.join(pendingDir, name);
+    try {
+      const stat = fs.statSync(fullPath);
+      if (now - stat.mtimeMs > maxAgeMs) {
+        fs.unlinkSync(fullPath);
+      }
+    } catch {
+      // Ignore unlink/stat race
+    }
+  }
+}
+
+function isAllowedOrigin(req: IncomingMessage): boolean {
+  const origin = req.headers.origin;
+  if (!origin) return true; // Non-browser CLI clients (curl, watchers) omit Origin
+  const host = req.headers.host;
+  try {
+    const parsedOrigin = new URL(origin);
+    if (host && parsedOrigin.host === host) return true;
+    const hn = parsedOrigin.hostname.toLowerCase();
+    return hn === 'localhost' || hn === '127.0.0.1' || hn === '::1';
+  } catch {
+    return false;
+  }
+}
+
+function isAuthorized(req: IncomingMessage): boolean {
+  const requiredToken = process.env.AGY_BRIDGE_TOKEN?.trim();
+  if (!requiredToken) return true;
+  const headerToken = req.headers['x-agy-token'];
+  if (typeof headerToken === 'string' && headerToken === requiredToken) return true;
+  try {
+    const parsedUrl = new URL(req.url ?? '', 'http://localhost');
+    return parsedUrl.searchParams.get('token') === requiredToken;
+  } catch {
+    return false;
+  }
+}
+
+export function attachBridgeMiddleware(
+  middlewares: Connect.Server,
+  bridgeRoot: string,
+): () => void {
   const dirs = ensureBridgeDirs(bridgeRoot);
   const sseClients = new Set<ServerResponse>();
+  let watcher: fs.FSWatcher | null = null;
 
   const broadcastSse = (eventName: string, data: unknown) => {
     const frame = `event: ${eventName}\ndata: ${JSON.stringify(data)}\n\n`;
@@ -204,7 +257,7 @@ export function attachBridgeMiddleware(middlewares: Connect.Server, bridgeRoot: 
 
   // Watch .agy-bridge/responses for newly written response files and notify SSE clients
   try {
-    const watcher = fs.watch(dirs.responsesDir, (_eventType, filename) => {
+    watcher = fs.watch(dirs.responsesDir, (_eventType, filename) => {
       if (!filename || !filename.endsWith('.json')) return;
       const id = filename.slice(0, -'.json'.length);
       if (SAFE_ID_RE.test(id)) {
@@ -232,6 +285,33 @@ export function attachBridgeMiddleware(middlewares: Connect.Server, bridgeRoot: 
   }, 25_000);
   keepalive.unref?.();
 
+  // Periodic GC for abandoned non-refill pending requests (>10 min old)
+  const gcTimer = setInterval(() => {
+    cleanStalePendingFiles(dirs.pendingDir);
+  }, 60_000);
+  gcTimer.unref?.();
+
+  const cleanup = () => {
+    clearInterval(keepalive);
+    clearInterval(gcTimer);
+    if (watcher) {
+      try {
+        watcher.close();
+      } catch {
+        // Ignore close error
+      }
+      watcher = null;
+    }
+    for (const client of Array.from(sseClients)) {
+      try {
+        client.end();
+      } catch {
+        // Ignore end error
+      }
+      sseClients.delete(client);
+    }
+  };
+
   middlewares.use((req, res, next) => {
     const rawUrl = req.url ?? '';
     const pathname = rawUrl.split('?')[0] ?? '';
@@ -244,6 +324,18 @@ export function attachBridgeMiddleware(middlewares: Connect.Server, bridgeRoot: 
 
     const subPath = pathname.slice(agyIdx);
     const method = (req.method ?? 'GET').toUpperCase();
+
+    // Reject cross-origin requests from untrusted pages and enforce optional AGY_BRIDGE_TOKEN
+    if (subPath !== '/__agy/health') {
+      if (!isAllowedOrigin(req)) {
+        sendJson(res, 403, { error: 'Cross-origin request rejected by AGY bridge.' });
+        return;
+      }
+      if (!isAuthorized(req)) {
+        sendJson(res, 401, { error: 'Missing or invalid AGY bridge token.' });
+        return;
+      }
+    }
 
     // 1. GET /__agy/health
     if (method === 'GET' && subPath === '/__agy/health') {
@@ -272,9 +364,10 @@ export function attachBridgeMiddleware(middlewares: Connect.Server, bridgeRoot: 
       void (async () => {
         try {
           const body = await readJsonBody(req);
-          const rawId = typeof body.id === 'string' && SAFE_ID_RE.test(body.id)
-            ? body.id
-            : `agy_${Date.now().toString(36)}_${crypto.randomBytes(4).toString('hex')}`;
+          const rawId =
+            typeof body.id === 'string' && SAFE_ID_RE.test(body.id) && !body.id.startsWith('refill_')
+              ? body.id
+              : `agy_${Date.now().toString(36)}_${crypto.randomBytes(4).toString('hex')}`;
           const kind = typeof body.kind === 'string' && body.kind.trim() ? body.kind.trim() : 'unknown';
           const payload = body.payload ?? {};
           const payloadObj =
@@ -289,18 +382,20 @@ export function attachBridgeMiddleware(middlewares: Connect.Server, bridgeRoot: 
                 : undefined;
 
           ensureBridgeDirs(bridgeRoot);
+          cleanStalePendingFiles(dirs.pendingDir);
 
           // Instant prefetch hit for compose_etude / pick_classic when (kind, steerKey) matches
           if (steerKey && isPrefetchKind(kind)) {
             const matches = listPrefetchEntries(dirs.prefetchDir, { steerKey, kind });
-            if (matches.length > 0) {
-              const popped = matches[0];
+            for (let i = 0; i < matches.length; i += 1) {
+              const candidate = matches[i];
               try {
-                fs.unlinkSync(popped.filePath);
+                fs.unlinkSync(candidate.filePath);
               } catch {
-                // Ignore unlink race
+                // Another concurrent request popped this entry first; try next
+                continue;
               }
-              const remainingBuffered = Math.max(0, matches.length - 1);
+              const remainingBuffered = Math.max(0, matches.length - i - 1);
 
               // Signal the AGY harness to refill in the background without blocking the player
               if (remainingBuffered < PREFETCH_TARGET) {
@@ -317,7 +412,7 @@ export function attachBridgeMiddleware(middlewares: Connect.Server, bridgeRoot: 
               sendJson(res, 200, {
                 id: rawId,
                 status: 'ready',
-                response: popped.record.response,
+                response: candidate.record.response,
                 buffered: remainingBuffered,
                 target: PREFETCH_TARGET,
               });
@@ -347,9 +442,42 @@ export function attachBridgeMiddleware(middlewares: Connect.Server, bridgeRoot: 
       return;
     }
 
+    // 3b. DELETE /__agy/request/:id (cancel aborted/timed-out request)
+    if (method === 'DELETE' && subPath.startsWith('/__agy/request/')) {
+      let id: string;
+      try {
+        id = decodeURIComponent(subPath.slice('/__agy/request/'.length));
+      } catch {
+        sendJson(res, 400, { error: 'Invalid request ID' });
+        return;
+      }
+      if (!SAFE_ID_RE.test(id) || id.startsWith('refill_')) {
+        sendJson(res, 400, { error: 'Invalid request ID' });
+        return;
+      }
+      const pendingFile = path.join(dirs.pendingDir, `${id}.json`);
+      let deleted = false;
+      try {
+        if (fs.existsSync(pendingFile)) {
+          fs.unlinkSync(pendingFile);
+          deleted = true;
+        }
+      } catch {
+        // Ignore cleanup race
+      }
+      sendJson(res, 200, { ok: true, id, deleted });
+      return;
+    }
+
     // 4. GET /__agy/response/:id
     if (method === 'GET' && subPath.startsWith('/__agy/response/')) {
-      const id = decodeURIComponent(subPath.slice('/__agy/response/'.length));
+      let id: string;
+      try {
+        id = decodeURIComponent(subPath.slice('/__agy/response/'.length));
+      } catch {
+        sendJson(res, 400, { error: 'Invalid request ID' });
+        return;
+      }
       if (!SAFE_ID_RE.test(id)) {
         sendJson(res, 400, { error: 'Invalid request ID' });
         return;
@@ -603,6 +731,8 @@ export function attachBridgeMiddleware(middlewares: Connect.Server, bridgeRoot: 
 
     next();
   });
+
+  return cleanup;
 }
 
 export function agyBridgePlugin(): Plugin {
@@ -610,10 +740,12 @@ export function agyBridgePlugin(): Plugin {
   return {
     name: 'caprice-agy-bridge',
     configureServer(server) {
-      attachBridgeMiddleware(server.middlewares, bridgeRoot);
+      const cleanup = attachBridgeMiddleware(server.middlewares, bridgeRoot);
+      server.httpServer?.once('close', cleanup);
     },
     configurePreviewServer(server) {
-      attachBridgeMiddleware(server.middlewares, bridgeRoot);
+      const cleanup = attachBridgeMiddleware(server.middlewares, bridgeRoot);
+      server.httpServer?.once('close', cleanup);
     },
   };
 }

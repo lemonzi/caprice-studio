@@ -1745,6 +1745,70 @@ describe('Prompt Hillclimb Regressions (Steer Preservation & Validator-Aligned C
     expect(systemPrompt).toContain('POLO VOICE-LEADING LAW');
     expect(systemPrompt).toContain('DOUBLE-STOP FINGER SPAN & SIGN LAW');
   });
+
+  it('gates AGY readiness on agyHarnessAvailable, honors preferredBarCount, hashes favoriteIds, and compacts Classic bookmarks', async () => {
+    const { computeSteerKey } = await import('../llmClient');
+    const { isSameBookmarkTarget } = await import('../storage');
+
+    const agyCfg: LlmProviderConfig = {
+      ...createDefaultLlmConfig(),
+      provider: 'agy_harness',
+      enabled: true,
+    };
+    expect(isLlmReady(agyCfg)).toBe(true);
+    expect(isLlmReady(agyCfg, { agyHarnessAvailable: false })).toBe(false);
+    expect(isLlmReady(agyCfg, { agyHarnessAvailable: true })).toBe(true);
+
+    let profile = createDefaultProfile('solid_returning');
+    expect(profile.preferences.preferredBarCount).toBe('auto');
+    const session = createInitialSession();
+    const overrideProfile = {
+      ...profile,
+      preferences: { ...profile.preferences, preferredBarCount: 8 as const },
+    };
+    const plan = selectNextWorkoutPlan(overrideProfile, session, {
+      viewport: { width: 1024, height: 1366 },
+    });
+    expect(plan.barCount).toBe(8);
+
+    const keyA = computeSteerKey({
+      repertoireSource: 'classics',
+      classicsFavoritesOnly: true,
+      favoriteIds: ['kreutzer_02'],
+    });
+    const keyB = computeSteerKey({
+      repertoireSource: 'classics',
+      classicsFavoritesOnly: true,
+      favoriteIds: ['kreutzer_02', 'polo_01'],
+    });
+    expect(keyA).not.toBe(keyB);
+
+    const keyStudioAuto = computeSteerKey({
+      repertoireSource: 'studio',
+      preferredBarCount: 'auto',
+    });
+    const keyStudio8 = computeSteerKey({
+      repertoireSource: 'studio',
+      preferredBarCount: 8,
+    });
+    expect(keyStudioAuto).not.toBe(keyStudio8);
+
+    // Classic bookmarks match across slice offsets and persist compactly with empty measures
+    const refSlice = makeSampleEtude({ id: 'ref_kreutzer_02@16', source: 'reference' });
+    expect(isSameBookmarkTarget('ref_kreutzer_02@16', 'ref_kreutzer_02')).toBe(true);
+    profile = toggleBookmark(profile, refSlice);
+    expect(profile.bookmarks).toHaveLength(1);
+
+    const reloaded = loadProfile();
+    expect(reloaded.bookmarks).toHaveLength(1);
+    expect(reloaded.bookmarks[0].etude.id).toBe('ref_kreutzer_02@16');
+    expect(reloaded.bookmarks[0].etude.source).toBe('reference');
+    expect(reloaded.bookmarks[0].etude.measures).toEqual([]);
+
+    // Toggling the bar-0 slice unbookmarks the same work
+    profile = toggleBookmark(reloaded, makeSampleEtude({ id: 'ref_kreutzer_02', source: 'reference' }));
+    expect(profile.bookmarks).toHaveLength(0);
+  });
 });
 
 

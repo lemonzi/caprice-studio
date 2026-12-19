@@ -168,7 +168,7 @@ export const AiComposerDrawer: React.FC<AiComposerDrawerProps> = ({
   if (!open) return null;
 
   const isAgyMode = draft.provider === 'agy_harness';
-  const isConfigured = isLlmReady(draft);
+  const isConfigured = isLlmReady(draft, { agyHarnessAvailable });
   const journalContextPreview = buildJournalContextForLlm(practiceNotes);
   const shortTermBullets = renderBulletLines(practiceNotes.shortTermSession);
   const longTermBullets = renderBulletLines(practiceNotes.longTermStyle);
@@ -390,7 +390,7 @@ export const AiComposerDrawer: React.FC<AiComposerDrawerProps> = ({
               >
                 <div className="min-w-0">
                   <div className="font-semibold" style={{ color: 'var(--ink-primary)' }}>
-                    Sent verbatim to Gemini ({profile.totalEtudesCompleted} studies)
+                    Sent verbatim to {isAgyMode ? 'AGY Harness' : 'Gemini'} ({profile.totalEtudesCompleted} studies)
                   </div>
                   <div className="mt-0.5 text-[11px]">
                     Holistically updated — compact &amp; bounded, never a raw append log.
@@ -720,7 +720,7 @@ export const AiComposerDrawer: React.FC<AiComposerDrawerProps> = ({
                   className="flex w-full items-center justify-between text-[12px] font-semibold"
                   style={{ color: 'var(--accent-primary)' }}
                 >
-                  <span>View exact Markdown context sent to Gemini</span>
+                  <span>View exact Markdown context sent to {isAgyMode ? 'AGY Harness' : 'Gemini'}</span>
                   {journalContextExpanded ? (
                     <ChevronUp className="h-4 w-4" />
                   ) : (

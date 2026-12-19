@@ -144,7 +144,7 @@ export function useVoiceSteer({
   const recorderRef = useRef<MediaRecorder | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const chunksRef = useRef<BlobPart[]>([]);
-  const cancelledRef = useRef(false);
+  const captureIdRef = useRef(0);
   const timerRef = useRef<number | null>(null);
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const finalTranscriptRef = useRef('');
@@ -208,13 +208,13 @@ export function useVoiceSteer({
 
   useEffect(() => {
     return () => {
-      cancelledRef.current = true;
+      captureIdRef.current += 1;
       cleanupAll();
     };
   }, [cleanupAll]);
 
   const cancelListening = useCallback(() => {
-    cancelledRef.current = true;
+    captureIdRef.current += 1;
     submittedRef.current = true;
     cleanupAll();
     setInterimTranscript('');
@@ -224,7 +224,6 @@ export function useVoiceSteer({
   }, [cleanupAll]);
 
   const stopAndSubmit = useCallback(() => {
-    cancelledRef.current = false;
     stopTimer();
     if (recorderRef.current && recorderRef.current.state === 'recording') {
       try {
@@ -244,7 +243,7 @@ export function useVoiceSteer({
     }
   }, [releaseMediaTracks, stopTimer]);
 
-  const startMediaRecorder = useCallback(async () => {
+  const startMediaRecorder = useCallback(async (captureId: number) => {
     if (!hasMediaRecorderSupport()) {
       setError('Microphone recording is unavailable in this browser. Type your steer instead.');
       setState('error');
@@ -253,7 +252,7 @@ export function useVoiceSteer({
 
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      if (cancelledRef.current) {
+      if (captureIdRef.current !== captureId) {
         for (const t of stream.getTracks()) t.stop();
         return;
       }
@@ -268,12 +267,14 @@ export function useVoiceSteer({
       recorderRef.current = recorder;
 
       recorder.ondataavailable = (ev: BlobEvent) => {
+        if (captureIdRef.current !== captureId) return;
         if (ev.data && ev.data.size > 0) {
           chunksRef.current.push(ev.data);
         }
       };
 
       recorder.onerror = () => {
+        if (captureIdRef.current !== captureId) return;
         stopTimer();
         releaseMediaTracks();
         recorderRef.current = null;
@@ -282,6 +283,7 @@ export function useVoiceSteer({
       };
 
       recorder.onstop = async () => {
+        if (captureIdRef.current !== captureId) return;
         stopTimer();
         const resolvedMime = recorder.mimeType || chosenMime || 'audio/webm';
         const parts = chunksRef.current.slice();
@@ -290,19 +292,21 @@ export function useVoiceSteer({
         releaseMediaTracks();
         setRecordingSeconds(0);
 
-        if (cancelledRef.current || parts.length === 0) {
+        if (parts.length === 0) {
           setState('idle');
           return;
         }
 
         try {
           const blob = new Blob(parts, { type: resolvedMime });
+          if (captureIdRef.current !== captureId) return;
           if (blob.size < 256) {
             setState('error');
             setError('No speech detected. Tap Speak and talk naturally between etudes.');
             return;
           }
           const base64 = await blobToBase64(blob);
+          if (captureIdRef.current !== captureId) return;
           setState('idle');
           onCaptureRef.current(
             {
@@ -313,6 +317,7 @@ export function useVoiceSteer({
             'voice_audio',
           );
         } catch {
+          if (captureIdRef.current !== captureId) return;
           setState('error');
           setError('Could not prepare voice clip. Try speaking again or type your steer.');
         }
@@ -324,6 +329,7 @@ export function useVoiceSteer({
 
       const startedAt = Date.now();
       timerRef.current = window.setInterval(() => {
+        if (captureIdRef.current !== captureId) return;
         const elapsed = Math.floor((Date.now() - startedAt) / 1000);
         setRecordingSeconds(elapsed);
         if (elapsed >= maxDurationSec) {
@@ -331,6 +337,7 @@ export function useVoiceSteer({
         }
       }, 250);
     } catch (err) {
+      if (captureIdRef.current !== captureId) return;
       releaseMediaTracks();
       const domErr = err as { name?: string };
       if (domErr?.name === 'NotAllowedError' || domErr?.name === 'PermissionDeniedError') {
@@ -344,7 +351,7 @@ export function useVoiceSteer({
     }
   }, [maxDurationSec, releaseMediaTracks, stopAndSubmit, stopTimer]);
 
-  const startWebSpeech = useCallback(() => {
+  const startWebSpeech = useCallback((captureId: number) => {
     const Ctor = getSpeechRecognitionCtor();
     if (!Ctor) {
       setError('Speech recognition is unavailable in this browser. Type your steer instead.');
@@ -365,6 +372,7 @@ export function useVoiceSteer({
       setInterimTranscript('');
 
       recognition.onresult = (event: SpeechRecognitionEventLike) => {
+        if (captureIdRef.current !== captureId) return;
         let finalText = '';
         let interimText = '';
         for (let i = 0; i < event.results.length; i += 1) {
@@ -385,7 +393,7 @@ export function useVoiceSteer({
       };
 
       recognition.onerror = (event: SpeechRecognitionErrorEventLike) => {
-        if (cancelledRef.current) return;
+        if (captureIdRef.current !== captureId) return;
         recognitionRef.current = null;
         if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
           setError('Microphone permission was declined. Allow mic access or use typed Steer.');
@@ -403,8 +411,9 @@ export function useVoiceSteer({
       };
 
       recognition.onend = () => {
+        if (captureIdRef.current !== captureId) return;
         recognitionRef.current = null;
-        if (cancelledRef.current || submittedRef.current) {
+        if (submittedRef.current) {
           setState('idle');
           return;
         }
@@ -421,24 +430,26 @@ export function useVoiceSteer({
       recognition.start();
       setState('listening');
     } catch {
+      if (captureIdRef.current !== captureId) return;
       setError('Could not start speech recognition. Use typed Steer instead.');
       setState('error');
     }
   }, []);
 
   const startListening = useCallback(() => {
-    cancelledRef.current = false;
+    cleanupAll();
+    const captureId = ++captureIdRef.current;
     submittedRef.current = false;
     setError(null);
     setInterimTranscript('');
     setRecordingSeconds(0);
 
     if (activeMode === 'gemini_native_audio') {
-      void startMediaRecorder();
+      void startMediaRecorder(captureId);
     } else {
-      startWebSpeech();
+      startWebSpeech(captureId);
     }
-  }, [activeMode, startMediaRecorder, startWebSpeech]);
+  }, [activeMode, cleanupAll, startMediaRecorder, startWebSpeech]);
 
   const clearError = useCallback(() => {
     setError(null);

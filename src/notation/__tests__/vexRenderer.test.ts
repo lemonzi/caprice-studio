@@ -1230,4 +1230,36 @@ describe('renderEtudeSvg VexFlow 4.2.5 SVG engraving', () => {
       }
     }
   });
+
+  it('clears below-staff slurs when placing dynamics below stems-up phrases', () => {
+    const events: VoiceEvent[] = [
+      { index: 0, pitches: [makePitch('g/4', 67, 'D', 3)], duration: 'q', dynamic: 'p' },
+      { index: 1, pitches: [makePitch('e/4', 64, 'D', 1)], duration: 'q' },
+      { index: 2, pitches: [makePitch('d/4', 62, 'D', 0)], duration: 'q' },
+      { index: 3, pitches: [makePitch('g/4', 67, 'D', 3)], duration: 'q' },
+    ];
+    const etude = makeStandardEtude({
+      id: 'below-slur-dynamic-clearance',
+      keySignature: 'G',
+      measures: [{ index: 0, harmony: 'I', events }],
+      slurs: [{ startMeasure: 0, startEvent: 0, endMeasure: 0, endEvent: 3 }],
+      hairpins: [],
+    });
+
+    const container = makeSizedContainer(1024, 768);
+    renderEtudeSvg(container, etude, DEFAULT_OPTIONS);
+    const svg = container.querySelector('svg')!;
+    const slurPath = svg.querySelector('path.vf-slur-curve');
+    const dynEl = svg.querySelector('.vf-dynamic');
+    expect(slurPath).not.toBeNull();
+    expect(dynEl).not.toBeNull();
+
+    const coords = Array.from(
+      (slurPath!.getAttribute('d') ?? '').matchAll(/[-\d.]+\s+([-\d.]+)/g),
+    ).map((m) => Number(m[1]));
+    const slurMaxY = Math.max(...coords);
+    const dynBaselineY = Number(dynEl!.getAttribute('y') ?? 0);
+    // Dynamic baseline sits strictly below the downward slur control points
+    expect(dynBaselineY).toBeGreaterThan(slurMaxY - 4);
+  });
 });

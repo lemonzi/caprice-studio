@@ -600,4 +600,10 @@ describe('Public-Domain Verbatim Reference Library', () => {
       expect(h.endMeasure).toBeLessThan(kayserSliced.measures.length);
     }
   });
+
+  it('throws on unknown excerptId and preserves source: "reference" through validation', async () => {
+    await expect(loadReferenceEtude('does_not_exist_999')).rejects.toThrow(/not found/i);
+    const kreutzer = await loadReferenceEtude('kreutzer_2');
+    expect(kreutzer.source).toBe('reference');
+  });
 });

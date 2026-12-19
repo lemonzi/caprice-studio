@@ -17,7 +17,7 @@ describe('agyBridgePlugin — (kind, steerKey) isolation & /__agy/prefetch/warm'
       },
     } as unknown as Connect.Server;
 
-    attachBridgeMiddleware(fakeConnect, tmpBridgeRoot);
+    const cleanup = attachBridgeMiddleware(fakeConnect, tmpBridgeRoot);
 
     const server = http.createServer((req, res) => {
       let idx = 0;
@@ -39,10 +39,10 @@ describe('agyBridgePlugin — (kind, steerKey) isolation & /__agy/prefetch/warm'
     const baseUrl = `http://127.0.0.1:${port}`;
 
     try {
-      const postJson = async (pathname: string, body: unknown) => {
+      const postJson = async (pathname: string, body: unknown, headers?: Record<string, string>) => {
         const resp = await fetch(`${baseUrl}${pathname}`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', ...headers },
           body: JSON.stringify(body),
         });
         return { status: resp.status, data: (await resp.json()) as Record<string, unknown> };
@@ -150,7 +150,34 @@ describe('agyBridgePlugin — (kind, steerKey) isolation & /__agy/prefetch/warm'
       });
       expect(cleared.data.cleared).toBe(1);
       expect(cleared.data.kept).toBe(3);
+
+      // 5. Security & hygiene checks: cross-origin rejected, malformed percent-encoding 400, DELETE removes pending file
+      const crossOrigin = await postJson(
+        '/__agy/push',
+        { type: 'classic', excerptId: 'kreutzer_02' },
+        { Origin: 'https://evil.example' },
+      );
+      expect(crossOrigin.status).toBe(403);
+
+      const badDecodeResp = await fetch(`${baseUrl}/__agy/response/%E0%A4%A`);
+      expect(badDecodeResp.status).toBe(400);
+
+      const enqueued = await postJson('/__agy/request', {
+        kind: 'semantic_steer',
+        payload: { input: { kind: 'text', transcript: 'test cancel' } },
+      });
+      expect(enqueued.data.status).toBe('pending');
+      const reqId = String(enqueued.data.id);
+      expect(fs.existsSync(path.join(pendingDir, `${reqId}.json`))).toBe(true);
+      const delResp = await fetch(`${baseUrl}/__agy/request/${encodeURIComponent(reqId)}`, {
+        method: 'DELETE',
+      });
+      const delData = (await delResp.json()) as { ok: boolean; deleted: boolean };
+      expect(delResp.status).toBe(200);
+      expect(delData).toEqual({ ok: true, id: reqId, deleted: true });
+      expect(fs.existsSync(path.join(pendingDir, `${reqId}.json`))).toBe(false);
     } finally {
+      cleanup();
       await new Promise<void>((resolve) => server.close(() => resolve()));
       fs.rmSync(tmpBridgeRoot, { recursive: true, force: true });
     }

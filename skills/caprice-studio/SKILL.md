@@ -140,7 +140,7 @@ curl -s -X POST http://localhost:4173/__agy/push \
 # Push a Classic repertoire excerpt directly onto the ScoreStage
 curl -s -X POST http://localhost:4173/__agy/push \
   -H "Content-Type: application/json" \
-  -d '{"type":"classic","excerptId":"kreutzer_02","bowingVariant":"slur_2_2","coachingReply":"Kreutzer #2 with 2+2 slurs."}'
+  -d '{"type":"classic","excerptId":"kreutzer_2","bowingVariant":"slur_2_2","coachingReply":"Kreutzer #2 with 2+2 slurs."}'
 ```
 
 The browser subscribes to `GET ./__agy/events` (`EventSource`), validates any pushed etude through `validateAndRepairEtude`, and renders it immediately on the stand.

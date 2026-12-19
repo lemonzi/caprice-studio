@@ -104,7 +104,7 @@ export function createDefaultPreferences(): PlayerPreferences {
     selectedClassicComposers: [],
     classicsFavoritesOnly: false,
     mirrorDock: false,
-    preferredBarCount: 12,
+    preferredBarCount: 'auto',
   };
 }
 
@@ -362,13 +362,24 @@ function sanitizeSteerLogEntry(raw: unknown, idx: number): SteerLogEntry | null 
   };
 }
 
+function normalizeBookmarkKey(rawId: string): string {
+  if (!rawId.startsWith('ref_')) return rawId;
+  const clean = rawId.slice(4).split('__')[0].split('@')[0];
+  return `ref_${clean}`;
+}
+
+export function isSameBookmarkTarget(idA: string, idB: string): boolean {
+  return normalizeBookmarkKey(idA) === normalizeBookmarkKey(idB);
+}
+
 function sanitizeBookmarkedEtude(raw: unknown): BookmarkedEtude | null {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
   const bm = raw as Record<string, unknown>;
   if (!bm.etude || typeof bm.etude !== 'object' || Array.isArray(bm.etude)) return null;
   const e = bm.etude as Record<string, unknown>;
   if (typeof e.id !== 'string' || !e.id) return null;
-  if (!Array.isArray(e.measures) || e.measures.length === 0) return null;
+  const isRef = e.id.startsWith('ref_');
+  if (!isRef && (!Array.isArray(e.measures) || e.measures.length === 0)) return null;
 
   const tsObj =
     e.timeSignature && typeof e.timeSignature === 'object' && !Array.isArray(e.timeSignature)
@@ -418,7 +429,7 @@ function sanitizeBookmarkedEtude(raw: unknown): BookmarkedEtude | null {
         : 76,
     tempoMarking:
       typeof e.tempoMarking === 'string' && e.tempoMarking ? e.tempoMarking : 'Moderato',
-    measures: e.measures as Etude['measures'],
+    measures: Array.isArray(e.measures) ? (e.measures as Etude['measures']) : [],
     slurs: Array.isArray(e.slurs) ? (e.slurs as Etude['slurs']) : [],
     hairpins: Array.isArray(e.hairpins) ? (e.hairpins as Etude['hairpins']) : [],
     physicalLoad:
@@ -434,7 +445,9 @@ function sanitizeBookmarkedEtude(raw: unknown): BookmarkedEtude | null {
     source:
       typeof e.source === 'string' && VALID_ETUDE_SOURCES.has(e.source)
         ? (e.source as Etude['source'])
-        : 'algorithmic',
+        : isRef
+          ? 'reference'
+          : 'algorithmic',
     ...(typeof e.seed === 'number' && Number.isFinite(e.seed) ? { seed: e.seed } : {}),
     createdAt:
       typeof e.createdAt === 'string' && e.createdAt
@@ -458,8 +471,10 @@ function sanitizePreferences(raw: unknown): PlayerPreferences {
   const obj = raw as Record<string, unknown>;
 
   const barCount = obj.preferredBarCount;
-  const preferredBarCount: 8 | 12 | 16 =
-    barCount === 8 || barCount === 12 || barCount === 16 ? barCount : defaults.preferredBarCount;
+  const preferredBarCount: 'auto' | 8 | 12 | 16 =
+    barCount === 'auto' || barCount === 8 || barCount === 12 || barCount === 16
+      ? barCount
+      : defaults.preferredBarCount;
 
   const selectedClassicComposers = Array.isArray(obj.selectedClassicComposers)
     ? Array.from(
@@ -571,6 +586,19 @@ function sanitizeProfile(raw: unknown): PlayerProfile {
  * Strips any unexpected fields (especially credentials) so backups ONLY contain PlayerProfile data.
  */
 function pickSafeProfilePayload(profile: PlayerProfile): PlayerProfile {
+  const compactedBookmarks = profile.bookmarks.slice(0, MAX_BOOKMARKS).map((bm) =>
+    bm.etude.id.startsWith('ref_')
+      ? {
+          ...bm,
+          etude: {
+            ...bm.etude,
+            measures: [],
+            slurs: [],
+            hairpins: [],
+          },
+        }
+      : bm,
+  );
   return sanitizeProfile({
     schemaVersion: 1,
     createdAt: profile.createdAt,
@@ -578,7 +606,7 @@ function pickSafeProfilePayload(profile: PlayerProfile): PlayerProfile {
     mastery: profile.mastery,
     history: profile.history.slice(-MAX_HISTORY_ENTRIES),
     steerLog: profile.steerLog.slice(-MAX_STEER_LOG_ENTRIES),
-    bookmarks: profile.bookmarks.slice(0, MAX_BOOKMARKS),
+    bookmarks: compactedBookmarks,
     totalEtudesCompleted: profile.totalEtudesCompleted,
     totalSessions: profile.totalSessions,
     preferences: profile.preferences,
@@ -787,9 +815,9 @@ export function importProfileJson(rawJson: string): PlayerProfile {
  * Toggles an etude in the user's bookmarks list (immutable; persists automatically).
  */
 export function toggleBookmark(profile: PlayerProfile, etude: Etude, note?: string): PlayerProfile {
-  const exists = profile.bookmarks.some((bm) => bm.etude.id === etude.id);
+  const exists = profile.bookmarks.some((bm) => isSameBookmarkTarget(bm.etude.id, etude.id));
   const bookmarks: BookmarkedEtude[] = exists
-    ? profile.bookmarks.filter((bm) => bm.etude.id !== etude.id)
+    ? profile.bookmarks.filter((bm) => !isSameBookmarkTarget(bm.etude.id, etude.id))
     : [
         {
           etude,

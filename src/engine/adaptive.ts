@@ -1474,7 +1474,11 @@ export function selectNextWorkoutPlan(
     activeFrictionTags,
   );
 
-  const forcedBarCount = request?.barCount ?? request?.measureCount;
+  const prefBarCount = profile.preferences.preferredBarCount;
+  const forcedBarCount =
+    request?.barCount ??
+    request?.measureCount ??
+    (typeof prefBarCount === 'number' ? prefBarCount : undefined);
   const effectiveViewport = request?.viewport
     ? {
         width: request.viewport.width,

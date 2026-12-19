@@ -9,6 +9,7 @@ export interface ScoreStageProps {
   renderOptions: RenderOptions;
   repertoireSource: RepertoireSourceMode;
   isAiConnected: boolean;
+  aiProviderLabel?: string;
   studioError?: string | null;
   repertoireError?: string | null;
   classicsAiNotice?: string | null;
@@ -37,6 +38,7 @@ export const ScoreStage: React.FC<ScoreStageProps> = ({
   renderOptions,
   repertoireSource,
   isAiConnected,
+  aiProviderLabel = 'Gemini',
   studioError,
   repertoireError,
   classicsAiNotice,
@@ -369,13 +371,13 @@ export const ScoreStage: React.FC<ScoreStageProps> = ({
             )}
 
             {/* Classic Urtext Composer Attribution (Classics mode ONLY; never shown for Studio AI etudes) */}
-            {referenceMeta && (
+            {referenceMeta && etude && (
               <div className="shrink-0 px-4 pb-0.5 text-center sm:px-6">
                 <p
                   className="truncate font-serif text-[13px] italic leading-tight sm:text-[14px]"
                   style={{ color: 'var(--ink-secondary)' }}
                 >
-                  {referenceMeta.composer} · {referenceMeta.barRange}
+                  {etude.subtitle || `${referenceMeta.composer} · ${referenceMeta.barRange}`}
                 </p>
               </div>
             )}
@@ -483,7 +485,7 @@ export const ScoreStage: React.FC<ScoreStageProps> = ({
                     <AlertCircle className="h-6 w-6" />
                   </div>
                   <p className="font-serif text-[20px] font-semibold">
-                    Gemini could not compose this Studio study
+                    {aiProviderLabel} could not compose this Studio study
                   </p>
                   <p className="max-w-md text-[13px]" style={{ color: 'var(--ink-secondary)' }}>
                     {studioError}
@@ -499,7 +501,7 @@ export const ScoreStage: React.FC<ScoreStageProps> = ({
                           color: 'var(--accent-primary-ink)',
                         }}
                       >
-                        Retry with Gemini
+                        Retry with {aiProviderLabel}
                       </button>
                     )}
                     {onConnectGemini && (
@@ -513,7 +515,7 @@ export const ScoreStage: React.FC<ScoreStageProps> = ({
                           border: '1px solid var(--border-strong)',
                         }}
                       >
-                        Check Gemini Key
+                        {aiProviderLabel === 'AGY' ? 'Check AI Settings' : 'Check Gemini Key'}
                       </button>
                     )}
                     {onSwitchToClassics && (

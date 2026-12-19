@@ -39,6 +39,7 @@ export interface VoiceSteerOverlayProps {
   connectAiModalOpen: boolean;
   pendingSteerText: string | null;
   agyHarnessAvailable?: boolean;
+  aiProviderLabel?: string;
   onStopAndSubmitVoice: () => void;
   onCancelVoice: () => void;
   onDismissVoiceError: () => void;
@@ -74,6 +75,7 @@ export const VoiceSteerOverlay: React.FC<VoiceSteerOverlayProps> = ({
   connectAiModalOpen,
   pendingSteerText,
   agyHarnessAvailable = false,
+  aiProviderLabel = 'Gemini',
   onStopAndSubmitVoice,
   onCancelVoice,
   onDismissVoiceError,
@@ -226,7 +228,7 @@ export const VoiceSteerOverlay: React.FC<VoiceSteerOverlayProps> = ({
                 style={{ color: 'var(--accent-primary)' }}
               />
               <span className="text-[13.5px] font-medium">
-                Tuning next etude with Gemini…
+                Tuning next etude with {aiProviderLabel}…
               </span>
             </div>
           )}

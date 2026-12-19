@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Bookmark, Clock, PlayCircle, Sparkles, X } from 'lucide-react';
+import { isSameBookmarkTarget } from '../engine/storage';
 import type {
   BookmarkedEtude,
   Etude,
@@ -49,7 +50,8 @@ export const HistoryDrawer: React.FC<HistoryDrawerProps> = ({
 
   if (!open) return null;
 
-  const bookmarkedIds = new Set(bookmarks.map((b) => b.etude.id));
+  const isEtudeSaved = (id: string) =>
+    bookmarks.some((b) => isSameBookmarkTarget(b.etude.id, id));
 
   return (
     <div
@@ -144,7 +146,9 @@ export const HistoryDrawer: React.FC<HistoryDrawerProps> = ({
                   <div className="space-y-2">
                     {[...sessionEtudes].reverse().map((etude) => {
                       const isCurrent = etude.id === currentEtudeId;
-                      const isSaved = bookmarkedIds.has(etude.id);
+                      const isSaved = isEtudeSaved(etude.id);
+                      const providerLabel =
+                        etude.llmMeta?.provider === 'agy_harness' ? 'AGY' : 'Gemini';
                       return (
                         <div
                           key={etude.id}
@@ -179,7 +183,7 @@ export const HistoryDrawer: React.FC<HistoryDrawerProps> = ({
                                     }}
                                   >
                                     <Sparkles className="h-2.5 w-2.5" />
-                                    Gemini
+                                    {providerLabel}
                                   </span>
                                 )}
                               </div>

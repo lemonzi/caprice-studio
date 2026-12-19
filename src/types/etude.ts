@@ -475,7 +475,7 @@ export interface PlayerPreferences {
   selectedClassicComposers?: string[];
   classicsFavoritesOnly?: boolean;
   mirrorDock: boolean;
-  preferredBarCount: 8 | 12 | 16;
+  preferredBarCount: 'auto' | 8 | 12 | 16;
 }
 
 export interface SessionState {

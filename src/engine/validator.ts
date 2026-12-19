@@ -1230,7 +1230,12 @@ export function validateAndRepairEtude(rawEtude: unknown): {
     practiceFocus: Array.isArray(src.practiceFocus)
       ? src.practiceFocus.filter((x): x is string => typeof x === 'string')
       : [],
-    source: src.source === 'llm' ? 'llm' : 'algorithmic',
+    source:
+      src.source === 'llm'
+        ? 'llm'
+        : src.source === 'reference'
+          ? 'reference'
+          : 'algorithmic',
     ...(typeof src.seed === 'number' ? { seed: src.seed } : {}),
     ...(src.llmMeta ? { llmMeta: { ...src.llmMeta } } : {}),
     createdAt:

@@ -38,7 +38,7 @@ const DENSITY_OPTIONS: ReadonlyArray<{
 ];
 
 const SCALE_OPTIONS: readonly NotationScale[] = [92, 100, 112];
-const BAR_COUNT_OPTIONS: readonly (8 | 12 | 16)[] = [8, 12, 16];
+const BAR_COUNT_OPTIONS: readonly ('auto' | 8 | 12 | 16)[] = ['auto', 8, 12, 16];
 
 export const StandDisplayPopover: React.FC<StandDisplayPopoverProps> = ({
   open,
@@ -138,8 +138,8 @@ export const StandDisplayPopover: React.FC<StandDisplayPopoverProps> = ({
           </div>
         </section>
 
-        {/* 3. Notation Scale & Etude Length */}
-        <section className="mb-4 grid grid-cols-2 gap-3">
+        {/* 3. Notation Scale & Studio Etude Length */}
+        <section className="mb-4 space-y-3">
           <div>
             <div
               className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.08em]"
@@ -175,20 +175,23 @@ export const StandDisplayPopover: React.FC<StandDisplayPopoverProps> = ({
 
           <div>
             <div
-              className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.08em]"
+              className="mb-1.5 flex items-baseline justify-between gap-2 text-[11px] font-semibold uppercase tracking-[0.08em]"
               style={{ color: 'var(--ink-muted)' }}
             >
-              Bars
+              <span>Studio Bars</span>
+              <span className="text-[10px] font-normal normal-case tracking-normal opacity-80">
+                Auto fits stand
+              </span>
             </div>
             <div
-              className="grid grid-cols-3 gap-1 rounded-xl p-1"
+              className="grid grid-cols-4 gap-1 rounded-xl p-1"
               style={{ backgroundColor: 'var(--bg-subtle)' }}
             >
               {BAR_COUNT_OPTIONS.map((bars) => {
                 const active = preferences.preferredBarCount === bars;
                 return (
                   <button
-                    key={bars}
+                    key={String(bars)}
                     type="button"
                     onClick={() => onUpdatePreferences({ preferredBarCount: bars })}
                     className="min-h-[32px] rounded-lg font-mono text-[11px] font-medium tabular-nums"
@@ -198,8 +201,13 @@ export const StandDisplayPopover: React.FC<StandDisplayPopoverProps> = ({
                       boxShadow: active ? '0 1px 2px rgba(0,0,0,0.08)' : 'none',
                     }}
                     aria-pressed={active}
+                    title={
+                      bars === 'auto'
+                        ? 'Fit Studio etude bar count automatically to this screen'
+                        : `Request ${bars}-bar Studio etudes`
+                    }
                   >
-                    {bars}
+                    {bars === 'auto' ? 'Auto' : bars}
                   </button>
                 );
               })}

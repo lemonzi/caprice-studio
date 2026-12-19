@@ -317,7 +317,7 @@ function resolveCatalogWork(
       return { meta: work, parsedStartBar, legacySection: legacy };
     }
   }
-  return { meta: catalog.excerpts[0], parsedStartBar };
+  throw new Error(`Classic repertoire excerpt "${clean || rawId}" was not found in the catalog.`);
 }
 
 function getDefaultViewport(): ViewportDimensions {
@@ -1186,6 +1186,7 @@ function compileReferenceEtude(
   // end on a clean harmonic downbeat arrival bar (quarter/dotted-quarter on beat 1 + rests).
   const sliceBarCount = barStrings.length;
   let lastBarReplaced = false;
+  let lastBarAppended = false;
   const lastMeasure = measures[measures.length - 1];
   const lastEvent = lastMeasure?.events[lastMeasure.events.length - 1];
   const endsAbruptly =
@@ -1197,6 +1198,7 @@ function compileReferenceEtude(
     const canAppendCleanly =
       measures.length > 4 && measures.length % bps === bps - 1;
     if (canAppendCleanly) {
+      lastBarAppended = true;
       measures.push(
         buildNaturalEndingMeasure(
           meta,
@@ -1240,6 +1242,7 @@ function compileReferenceEtude(
       if (m < slicePlan.startBar || m >= slicePlan.endBar) continue;
       if (!VALID_DYNAMIC_MARKS.has(dyn)) continue;
       const localM = m - slicePlan.startBar;
+      if (lastBarReplaced && localM === sliceBarCount - 1) continue;
       const targetEv = measures[localM]?.events[e];
       if (!targetEv || targetEv.isRest) continue;
       targetEv.dynamic = dyn as DynamicMark;
@@ -1276,7 +1279,7 @@ function compileReferenceEtude(
       }
       const lsm = sm - slicePlan.startBar;
       const lem = em - slicePlan.startBar;
-      if (lastBarReplaced && lsm === sliceBarCount - 1) continue;
+      if (lastBarReplaced && (lsm === sliceBarCount - 1 || lem === sliceBarCount - 1)) continue;
       const startEv = measures[lsm]?.events[se];
       const endEv = measures[lem]?.events[ee];
       if (!startEv || startEv.isRest || !endEv || endEv.isRest) continue;
@@ -1306,7 +1309,7 @@ function compileReferenceEtude(
       }
       const lsm = sm - slicePlan.startBar;
       const lem = em - slicePlan.startBar;
-      if (lastBarReplaced && lsm === sliceBarCount - 1) continue;
+      if (lastBarReplaced && (lsm === sliceBarCount - 1 || lem === sliceBarCount - 1)) continue;
       const startEv = measures[lsm]?.events[se];
       const endEv = measures[lem]?.events[ee];
       if (!startEv || startEv.isRest || !endEv || endEv.isRest) continue;
@@ -1330,7 +1333,9 @@ function compileReferenceEtude(
 
   const etudeId =
     slicePlan.startBar > 0 ? `ref_${meta.id}@${slicePlan.startBar}` : `ref_${meta.id}`;
-  const barRangeText = slicePlan.barRangeLabel;
+  const barRangeText = lastBarAppended
+    ? `${slicePlan.barRangeLabel} + end`
+    : slicePlan.barRangeLabel;
 
   const rawEtude: Etude = {
     id: etudeId,
@@ -1362,7 +1367,7 @@ function compileReferenceEtude(
       barRangeText,
       meta.publicDomainNote,
     ],
-    source: 'algorithmic',
+    source: 'reference',
     createdAt: new Date().toISOString(),
   };
 

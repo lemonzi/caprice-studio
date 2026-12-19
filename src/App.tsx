@@ -74,6 +74,7 @@ import { executeSemanticSteer } from './engine/steer';
 import {
   exportProfileJson,
   importProfileJson,
+  isSameBookmarkTarget,
   loadLlmConfig,
   loadProfile,
   resetProfile,
@@ -132,7 +133,7 @@ interface SteerUndoSnapshot {
   sessionEtudes: Etude[];
 }
 
-type PrefetchBackendKind = 'offline' | 'gemini' | 'agy_harness';
+type PrefetchBackendKind = string;
 
 interface PrefetchedStudioEntry {
   steerKey: string;
@@ -151,9 +152,13 @@ interface PrefetchedClassicEntry {
 
 const GEMINI_BYOK_PREFETCH_TARGET = 2;
 
-function getPrefetchBackendKind(config: LlmProviderConfig): PrefetchBackendKind {
-  if (!isLlmReady(config)) return 'offline';
-  return config.provider === 'agy_harness' ? 'agy_harness' : 'gemini';
+function getPrefetchBackendKind(
+  config: LlmProviderConfig,
+  agyAvailable: boolean,
+): PrefetchBackendKind {
+  if (!isLlmReady(config, { agyHarnessAvailable: agyAvailable })) return 'offline';
+  if (config.provider === 'agy_harness') return 'agy_harness';
+  return `gemini:${config.model?.trim() || GEMINI_DEFAULT_MODEL}`;
 }
 
 function getRequestViewport(preferences: PlayerPreferences): GenerationRequest['viewport'] {
@@ -200,6 +205,7 @@ export default function App() {
 
   // Async AI & Steer States
   const [agyHarnessAvailable, setAgyHarnessAvailable] = useState(false);
+  const agyHarnessAvailableRef = useRef(false);
   const [isComposingAi, setIsComposingAi] = useState(false);
   const [composingStatusText, setComposingStatusText] = useState<string | undefined>(undefined);
   const [studioError, setStudioError] = useState<string | null>(null);
@@ -250,6 +256,10 @@ export default function App() {
     llmConfigRef.current = llmConfig;
     saveLlmConfig(llmConfig);
   }, [llmConfig]);
+
+  useEffect(() => {
+    agyHarnessAvailableRef.current = agyHarnessAvailable;
+  }, [agyHarnessAvailable]);
 
   useEffect(() => {
     practiceNotesRef.current = practiceNotes;
@@ -319,6 +329,8 @@ export default function App() {
         comfortLevel: targetProfile.preferences.comfortLevel,
         selectedClassicComposers: targetProfile.preferences.selectedClassicComposers,
         classicsFavoritesOnly: Boolean(targetProfile.preferences.classicsFavoritesOnly),
+        favoriteIds: getBookmarkedReferenceIds(targetProfile.bookmarks),
+        preferredBarCount: targetProfile.preferences.preferredBarCount,
       }),
     [],
   );
@@ -334,7 +346,7 @@ export default function App() {
       if (allExcerpts.length === 0) return;
 
       const classicSteerKey = getModeSteerKey('classics', targetProfile, targetSession);
-      const backend = getPrefetchBackendKind(targetConfig);
+      const backend = getPrefetchBackendKind(targetConfig, agyHarnessAvailableRef.current);
       classicSteerKeyRef.current = classicSteerKey;
       classicPrefetchQueueRef.current = classicPrefetchQueueRef.current.filter(
         (e) => e.steerKey === classicSteerKey && e.provider === backend,
@@ -377,7 +389,7 @@ export default function App() {
           (warm) => {
             if (!warm || warm.buffered <= 0) return;
             if (classicSteerKeyRef.current !== classicSteerKey) return;
-            if (getPrefetchBackendKind(llmConfigRef.current) !== 'agy_harness') return;
+            if (getPrefetchBackendKind(llmConfigRef.current, agyHarnessAvailableRef.current) !== 'agy_harness') return;
             if (classicPrefetchQueueRef.current.length > 0 || classicPrefetchInFlightRef.current > 0) {
               return;
             }
@@ -437,8 +449,9 @@ export default function App() {
         return;
       }
 
+      const isGeminiBackend = backend.startsWith('gemini:');
       const maxTarget =
-        backend === 'gemini'
+        isGeminiBackend
           ? Math.min(PREFETCH_TARGET, GEMINI_BYOK_PREFETCH_TARGET)
           : PREFETCH_TARGET;
       const targetBuffer = Math.min(maxTarget, Math.max(1, activeCandidates.length));
@@ -462,7 +475,7 @@ export default function App() {
           .then((etude) => {
             if (controller.signal.aborted) return;
             if (classicSteerKeyRef.current !== classicSteerKey) return;
-            if (getPrefetchBackendKind(llmConfigRef.current) !== 'offline') return;
+            if (getPrefetchBackendKind(llmConfigRef.current, agyHarnessAvailableRef.current) !== 'offline') return;
             const refSlug = normalizeReferenceId(etude.id);
             if (classicPrefetchQueueRef.current.length < targetBuffer) {
               classicPrefetchQueueRef.current = [
@@ -487,7 +500,7 @@ export default function App() {
             if (
               !controller.signal.aborted &&
               classicSteerKeyRef.current === classicSteerKey &&
-              getPrefetchBackendKind(llmConfigRef.current) === 'offline' &&
+              getPrefetchBackendKind(llmConfigRef.current, agyHarnessAvailableRef.current) === 'offline' &&
               classicPrefetchQueueRef.current.length < targetBuffer
             ) {
               topUpClassicPrefetch(profileRef.current, sessionRef.current, llmConfigRef.current);
@@ -522,13 +535,13 @@ export default function App() {
           });
           if (controller.signal.aborted) return;
           if (classicSteerKeyRef.current !== classicSteerKey) return;
-          if (getPrefetchBackendKind(llmConfigRef.current) !== 'gemini') return;
+          if (getPrefetchBackendKind(llmConfigRef.current, agyHarnessAvailableRef.current) !== backend) return;
           if (classicPrefetchQueueRef.current.length < targetBuffer) {
             classicPrefetchQueueRef.current = [
               ...classicPrefetchQueueRef.current,
               {
                 steerKey: classicSteerKey,
-                provider: 'gemini',
+                provider: backend,
                 etude: loaded,
                 coachingReply: picked.coachingReply,
                 excerptId: picked.excerptId,
@@ -548,7 +561,7 @@ export default function App() {
           if (
             !controller.signal.aborted &&
             classicSteerKeyRef.current === classicSteerKey &&
-            getPrefetchBackendKind(llmConfigRef.current) === 'gemini' &&
+            getPrefetchBackendKind(llmConfigRef.current, agyHarnessAvailableRef.current) === backend &&
             classicPrefetchQueueRef.current.length < targetBuffer
           ) {
             topUpClassicPrefetch(profileRef.current, sessionRef.current, llmConfigRef.current);
@@ -564,10 +577,10 @@ export default function App() {
       targetSession: SessionState = sessionRef.current,
       targetConfig: LlmProviderConfig = llmConfigRef.current,
     ) => {
-      if (!isLlmReady(targetConfig)) return;
+      if (!isLlmReady(targetConfig, { agyHarnessAvailable: agyHarnessAvailableRef.current })) return;
 
       const studioSteerKey = getModeSteerKey('studio', targetProfile, targetSession);
-      const backend = getPrefetchBackendKind(targetConfig);
+      const backend = getPrefetchBackendKind(targetConfig, agyHarnessAvailableRef.current);
       studioSteerKeyRef.current = studioSteerKey;
       studioPrefetchQueueRef.current = studioPrefetchQueueRef.current.filter(
         (e) => e.steerKey === studioSteerKey && e.provider === backend,
@@ -595,7 +608,7 @@ export default function App() {
           (warm) => {
             if (!warm || warm.buffered <= 0) return;
             if (studioSteerKeyRef.current !== studioSteerKey) return;
-            if (getPrefetchBackendKind(llmConfigRef.current) !== 'agy_harness') return;
+            if (getPrefetchBackendKind(llmConfigRef.current, agyHarnessAvailableRef.current) !== 'agy_harness') return;
             if (studioPrefetchQueueRef.current.length > 0 || studioPrefetchInFlightRef.current > 0) {
               return;
             }
@@ -659,11 +672,11 @@ export default function App() {
         .then((etude) => {
           if (controller.signal.aborted) return;
           if (studioSteerKeyRef.current !== studioSteerKey) return;
-          if (getPrefetchBackendKind(llmConfigRef.current) !== 'gemini') return;
+          if (getPrefetchBackendKind(llmConfigRef.current, agyHarnessAvailableRef.current) !== backend) return;
           if (studioPrefetchQueueRef.current.length < PREFETCH_TARGET) {
             studioPrefetchQueueRef.current = [
               ...studioPrefetchQueueRef.current,
-              { steerKey: studioSteerKey, provider: 'gemini', etude },
+              { steerKey: studioSteerKey, provider: backend, etude },
             ];
           }
         })
@@ -678,7 +691,7 @@ export default function App() {
           if (
             !controller.signal.aborted &&
             studioSteerKeyRef.current === studioSteerKey &&
-            getPrefetchBackendKind(llmConfigRef.current) === 'gemini' &&
+            getPrefetchBackendKind(llmConfigRef.current, agyHarnessAvailableRef.current) === backend &&
             studioPrefetchQueueRef.current.length < targetBuffer
           ) {
             topUpStudioPrefetch(profileRef.current, sessionRef.current, llmConfigRef.current);
@@ -708,7 +721,7 @@ export default function App() {
       options?: { forceClear?: boolean; warmAfter?: boolean },
     ) => {
       const activeConfig = configOverride ?? llmConfigRef.current;
-      const backend = getPrefetchBackendKind(activeConfig);
+      const backend = getPrefetchBackendKind(activeConfig, agyHarnessAvailableRef.current);
       const nextStudioKey = getModeSteerKey('studio', nextProfile, nextSession);
       const nextClassicKey = getModeSteerKey('classics', nextProfile, nextSession);
 
@@ -742,7 +755,11 @@ export default function App() {
           );
 
       const shouldWarm = options?.warmAfter !== false;
-      if ((studioChanged || classicChanged) && activeConfig.provider === 'agy_harness') {
+      if (
+        (studioChanged || classicChanged) &&
+        activeConfig.provider === 'agy_harness' &&
+        agyHarnessAvailableRef.current
+      ) {
         void clearAgyPrefetch([nextStudioKey, nextClassicKey], activeConfig).finally(() => {
           if (shouldWarm) {
             ensureDualPrefetch(nextProfile, nextSession, activeConfig);
@@ -800,44 +817,8 @@ export default function App() {
   );
 
   useEffect(() => {
-    let active = true;
-    void (async () => {
-      try {
-        await initReferenceLibrary();
-        if (!active) return;
-        catalogReadyRef.current = true;
-        setRepertoireCatalogTick((n) => n + 1);
-        const currentProfile = profileRef.current;
-        const favoriteIds = getBookmarkedReferenceIds(currentProfile.bookmarks);
-        const resolved = resolveClassicCandidates({
-          selectedComposers: currentProfile.preferences.selectedClassicComposers,
-          favoritesOnly: Boolean(currentProfile.preferences.classicsFavoritesOnly),
-          favoriteIds,
-        });
-        const opening = await selectRandomReferenceEtudeAsync(
-          [],
-          resolved.activeComposers,
-          undefined,
-          undefined,
-          resolved.usingFavoritesPool ? resolved.candidates.map((c) => c.id) : undefined,
-          { viewport: getCurrentViewport() },
-        );
-        if (!active) return;
-        const refSlug = normalizeReferenceId(opening.id);
-        recentReferenceIdsRef.current = [refSlug];
-        setSessionEtudes((prev) => (prev.length === 0 ? [opening] : prev));
-        ensureDualPrefetch(currentProfile, sessionRef.current, llmConfigRef.current);
-      } catch (err) {
-        if (!active) return;
-        setRepertoireError(
-          err instanceof Error ? err.message : 'Unable to load Classic repertoire library.',
-        );
-      }
-    })();
-    return () => {
-      active = false;
-    };
-  }, [ensureDualPrefetch]);
+    void loadOpeningClassicEtude(profileRef.current);
+  }, [loadOpeningClassicEtude]);
 
   // Re-slice active Classic work cleanly when rotating Portrait <-> Landscape <-> Compact
   useEffect(() => {
@@ -906,6 +887,7 @@ export default function App() {
     let active = true;
     void probeAgyHarness(1500).then((available) => {
       if (active) {
+        agyHarnessAvailableRef.current = available;
         setAgyHarnessAvailable(available);
       }
     });
@@ -921,10 +903,14 @@ export default function App() {
 
   const currentEtude: Etude | null = sessionEtudes[currentIndex] ?? sessionEtudes[0] ?? null;
   const canGoPrevious = currentIndex > 0;
-  const isAiConnected = isLlmReady(llmConfig);
+  const isAiConnected = isLlmReady(llmConfig, { agyHarnessAvailable });
+  const aiProviderLabel = llmConfig.provider === 'agy_harness' ? 'AGY' : 'Gemini';
 
   const isBookmarked = useMemo(
-    () => (currentEtude ? profile.bookmarks.some((b) => b.etude.id === currentEtude.id) : false),
+    () =>
+      currentEtude
+        ? profile.bookmarks.some((b) => isSameBookmarkTarget(b.etude.id, currentEtude.id))
+        : false,
     [profile.bookmarks, currentEtude],
   );
 
@@ -1017,6 +1003,11 @@ export default function App() {
         ? 'studio'
         : activeSource;
 
+      if (effectiveSource === 'studio' && !isLlmReady(activeConfig, { agyHarnessAvailable: agyHarnessAvailableRef.current })) {
+        setStudioError(null);
+        return;
+      }
+
       if (effectiveSource === 'studio' && activeSource !== 'studio') {
         const switchedProfile: PlayerProfile = {
           ...activeProfile,
@@ -1030,7 +1021,7 @@ export default function App() {
         setProfile(switchedProfile);
       }
 
-      const backend = getPrefetchBackendKind(activeConfig);
+      const backend = getPrefetchBackendKind(activeConfig, agyHarnessAvailableRef.current);
 
       if (effectiveSource === 'classics') {
         const classicSteerKey = getModeSteerKey('classics', activeProfile, activeSession);
@@ -1104,7 +1095,7 @@ export default function App() {
           return;
         }
 
-        if (isLlmReady(activeConfig)) {
+        if (isLlmReady(activeConfig, { agyHarnessAvailable: agyHarnessAvailableRef.current })) {
           composeAbortRef.current?.abort();
           const controller = new AbortController();
           composeAbortRef.current = controller;
@@ -1210,7 +1201,7 @@ export default function App() {
       }
 
       // Studio = Pure AI-Composed ONLY (never silently fall back to local algorithmic generation)
-      if (!isLlmReady(activeConfig)) {
+      if (!isLlmReady(activeConfig, { agyHarnessAvailable: agyHarnessAvailableRef.current })) {
         setStudioError(null);
         return;
       }
@@ -1335,34 +1326,47 @@ export default function App() {
     setComposingStatusText(undefined);
   }, []);
 
-  const handleUpdatePreferences = useCallback((patch: Partial<PlayerPreferences>) => {
-    setProfile((prev) => ({
-      ...prev,
-      updatedAt: new Date().toISOString(),
-      preferences: {
-        ...prev.preferences,
-        ...patch,
-      },
-    }));
-  }, []);
+  const handleUpdatePreferences = useCallback(
+    (patch: Partial<PlayerPreferences>) => {
+      const nextProfile: PlayerProfile = {
+        ...profileRef.current,
+        updatedAt: new Date().toISOString(),
+        preferences: {
+          ...profileRef.current.preferences,
+          ...patch,
+        },
+      };
+      setProfile(nextProfile);
+      if ('preferredBarCount' in patch) {
+        invalidatePrefetch(nextProfile, sessionRef.current);
+      }
+    },
+    [invalidatePrefetch],
+  );
 
   const handleToggleBookmark = useCallback(
     (targetEtude: Etude | null = currentEtude) => {
       if (!targetEtude) return;
-      setProfile((prev) => toggleBookmark(prev, targetEtude));
+      const nextProfile = toggleBookmark(profileRef.current, targetEtude);
+      setProfile(nextProfile);
+      if (nextProfile.preferences.classicsFavoritesOnly) {
+        invalidatePrefetch(nextProfile, sessionRef.current);
+      }
     },
-    [currentEtude],
+    [currentEtude, invalidatePrefetch],
   );
 
   const handleSelectPhysicalState = useCallback(
     (state: PhysicalState) => {
       const nextSession = applyManualPhysicalState(sessionRef.current, state);
-      setSession(nextSession);
-      invalidatePrefetch(profileRef.current, nextSession);
-      if (
+      const studioAiReady =
         profileRef.current.preferences.repertoireSource === 'studio' &&
-        isLlmReady(llmConfigRef.current)
-      ) {
+        isLlmReady(llmConfigRef.current, { agyHarnessAvailable: agyHarnessAvailableRef.current });
+      setSession(nextSession);
+      invalidatePrefetch(profileRef.current, nextSession, undefined, {
+        warmAfter: !studioAiReady,
+      });
+      if (studioAiReady) {
         void serveNextEtude({
           sessionOverride: nextSession,
         });
@@ -1374,12 +1378,14 @@ export default function App() {
   const handleSelectFocusMode = useCallback(
     (mode: WorkoutFocusMode) => {
       const nextSession = applyManualFocusMode(sessionRef.current, mode);
-      setSession(nextSession);
-      invalidatePrefetch(profileRef.current, nextSession);
-      if (
+      const studioAiReady =
         profileRef.current.preferences.repertoireSource === 'studio' &&
-        isLlmReady(llmConfigRef.current)
-      ) {
+        isLlmReady(llmConfigRef.current, { agyHarnessAvailable: agyHarnessAvailableRef.current });
+      setSession(nextSession);
+      invalidatePrefetch(profileRef.current, nextSession, undefined, {
+        warmAfter: !studioAiReady,
+      });
+      if (studioAiReady) {
         void serveNextEtude({
           sessionOverride: nextSession,
         });
@@ -1391,12 +1397,14 @@ export default function App() {
   const handleSelectComfortLevel = useCallback(
     (level: ComfortLevel) => {
       const nextProfile = applyComfortLevel(profileRef.current, level);
-      setProfile(nextProfile);
-      invalidatePrefetch(nextProfile, sessionRef.current);
-      if (
+      const studioAiReady =
         nextProfile.preferences.repertoireSource === 'studio' &&
-        isLlmReady(llmConfigRef.current)
-      ) {
+        isLlmReady(llmConfigRef.current, { agyHarnessAvailable: agyHarnessAvailableRef.current });
+      setProfile(nextProfile);
+      invalidatePrefetch(nextProfile, sessionRef.current, undefined, {
+        warmAfter: !studioAiReady,
+      });
+      if (studioAiReady) {
         void serveNextEtude({
           profileOverride: nextProfile,
         });
@@ -1426,7 +1434,7 @@ export default function App() {
             replaceCurrent: Boolean(current && current.source !== 'llm'),
           });
         }
-      } else if (isLlmReady(llmConfigRef.current)) {
+      } else if (isLlmReady(llmConfigRef.current, { agyHarnessAvailable: agyHarnessAvailableRef.current })) {
         const current = sessionEtudesRef.current[currentIndexRef.current];
         if (!current || current.source !== 'llm') {
           void serveNextEtude({
@@ -1503,7 +1511,7 @@ export default function App() {
   }, [invalidatePrefetch]);
 
   const handleSelectReferenceExcerpt = useCallback(
-    (excerptId: string, bowingVariant?: string) => {
+    (excerptId: string, bowingVariant?: string, onLoadedToast?: string) => {
       const variant = bowingVariant ?? referenceBowingVariant;
       if (bowingVariant) setReferenceBowingVariant(bowingVariant);
       const nextProfile: PlayerProfile = {
@@ -1527,6 +1535,9 @@ export default function App() {
             normalizeReferenceId(excerptId),
           ];
           appendAndSelectEtude(refEtude);
+          if (onLoadedToast) {
+            setStatusToast(onLoadedToast);
+          }
         } catch (err) {
           setRepertoireError(
             err instanceof Error ? err.message : 'Unable to load Classic repertoire excerpt.',
@@ -1638,7 +1649,7 @@ export default function App() {
       const activeNotes = practiceNotesRef.current;
       const activeEtude = sessionEtudesRef.current[currentIndexRef.current] ?? null;
 
-      if (!isLlmReady(activeConfig)) {
+      if (!isLlmReady(activeConfig, { agyHarnessAvailable: agyHarnessAvailableRef.current })) {
         setPendingSteer({
           input,
           source,
@@ -1847,10 +1858,11 @@ export default function App() {
             typeof data.bowingVariant === 'string' && data.bowingVariant.trim()
               ? data.bowingVariant.trim()
               : undefined;
-          handleSelectReferenceExcerpt(data.excerptId, variant);
-          if (typeof data.coachingReply === 'string' && data.coachingReply.trim()) {
-            setStatusToast(data.coachingReply.trim());
-          }
+          const reply =
+            typeof data.coachingReply === 'string' && data.coachingReply.trim()
+              ? data.coachingReply.trim()
+              : undefined;
+          handleSelectReferenceExcerpt(data.excerptId, variant, reply);
         }
       } catch {
         // Ignore malformed push payloads
@@ -1868,7 +1880,7 @@ export default function App() {
       voiceSteer.stopAndSubmit();
       return;
     }
-    if (!isLlmReady(llmConfigRef.current)) {
+    if (!isLlmReady(llmConfigRef.current, { agyHarnessAvailable: agyHarnessAvailableRef.current })) {
       connectReasonRef.current = 'voice';
       setPendingSteer(null);
       setConnectAiModalOpen(true);
@@ -2163,6 +2175,7 @@ export default function App() {
         renderOptions={renderOptions}
         repertoireSource={repertoireSource}
         isAiConnected={isAiConnected}
+        aiProviderLabel={aiProviderLabel}
         studioError={studioError}
         repertoireError={repertoireError}
         classicsAiNotice={classicsAiNotice}
@@ -2277,6 +2290,7 @@ export default function App() {
         connectAiModalOpen={connectAiModalOpen}
         pendingSteerText={pendingSteer?.previewText ?? null}
         agyHarnessAvailable={agyHarnessAvailable}
+        aiProviderLabel={aiProviderLabel}
         onStopAndSubmitVoice={voiceSteer.stopAndSubmit}
         onCancelVoice={voiceSteer.cancelListening}
         onDismissVoiceError={() => {
@@ -2351,16 +2365,29 @@ export default function App() {
         onImportPracticeNotesMd={handleImportPracticeNotesMd}
         onResetPracticeNotes={handleResetPracticeNotes}
         onSaveLlmConfig={(nextCfg) => {
+          const prevBackend = getPrefetchBackendKind(
+            llmConfigRef.current,
+            agyHarnessAvailableRef.current,
+          );
+          const nextBackend = getPrefetchBackendKind(
+            nextCfg,
+            agyHarnessAvailableRef.current,
+          );
           llmConfigRef.current = nextCfg;
           setLlmConfig(nextCfg);
           saveLlmConfig(nextCfg);
           setClassicsAiNotice(null);
           setStudioError(null);
-          if (
-            isLlmReady(nextCfg) &&
+          const needsFreshStudioEtude =
+            isLlmReady(nextCfg, { agyHarnessAvailable: agyHarnessAvailableRef.current }) &&
             profileRef.current.preferences.repertoireSource === 'studio' &&
-            sessionEtudesRef.current[currentIndexRef.current]?.source !== 'llm'
-          ) {
+            sessionEtudesRef.current[currentIndexRef.current]?.source !== 'llm';
+          if (prevBackend !== nextBackend) {
+            invalidatePrefetch(profileRef.current, sessionRef.current, nextCfg, {
+              warmAfter: !needsFreshStudioEtude,
+            });
+          }
+          if (needsFreshStudioEtude) {
             setAiDrawerOpen(false);
             void serveNextEtude({
               configOverride: nextCfg,
@@ -2385,11 +2412,31 @@ export default function App() {
         bookmarks={profile.bookmarks}
         onOpenEtude={(openedEtude) => {
           const existingIdx = sessionEtudesRef.current.findIndex((e) => e.id === openedEtude.id);
-          if (existingIdx !== -1) {
+          if (existingIdx !== -1 && sessionEtudesRef.current[existingIdx].measures.length > 0) {
             setCurrentIndex(existingIdx);
-          } else {
-            appendAndSelectEtude(openedEtude);
+            setHistoryOpen(false);
+            return;
           }
+          if (isReferenceEtude(openedEtude) && openedEtude.measures.length === 0) {
+            const { id: workId, startBar } = parseReferenceId(openedEtude.id);
+            const variant = openedEtude.bowingPatternId ?? referenceBowingVariantRef.current;
+            setHistoryOpen(false);
+            void loadReferenceEtude(workId, variant, {
+              viewport: getCurrentViewport(),
+              ...(startBar !== undefined ? { startBar } : {}),
+            })
+              .then((reloaded) => {
+                setRepertoireError(null);
+                appendAndSelectEtude(reloaded);
+              })
+              .catch((err) => {
+                setRepertoireError(
+                  err instanceof Error ? err.message : 'Unable to reopen bookmarked Classic study.',
+                );
+              });
+            return;
+          }
+          appendAndSelectEtude(openedEtude);
           setHistoryOpen(false);
         }}
         onToggleBookmark={handleToggleBookmark}

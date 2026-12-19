@@ -1,6 +1,6 @@
 # Caprice Studio
 
-An iPad and desktop music-stand companion for violinists—combining **1,189 sight-readable public-domain classic etude excerpts** with an **on-demand AI etude composer** and responsive Urtext notation.
+An iPad and desktop music-stand companion for violinists—combining **353 sight-readable public-domain classic etude works** (~1,126 multi-page sections) with an **on-demand AI etude composer** and responsive Urtext notation.
 
 **Live App:** [lemonzi.github.io/caprice-studio](https://lemonzi.github.io/caprice-studio/)
 
@@ -8,18 +8,18 @@ An iPad and desktop music-stand companion for violinists—combining **1,189 sig
 
 ## Features
 
-- **Classics Mode (10 Books · 1,189 Excerpts):**
-  - Sight-readable public-domain violin etude books split into stand-legible 11–16 bar pages and lazy-loaded at runtime from `public/repertoire/books/*.json`:
-    - **Rodolphe Kreutzer** — *42 Études ou Caprices* (213 excerpts)
-    - **Enrico Polo** — *30 Studi a corde doppie* (1922, 98 excerpts)
-    - **Jakob Dont** — *24 Preparatory Exercises to Kreutzer & Rode, Op. 37* (94 excerpts)
-    - **Hans Sitt** — *100 Etudes, Op. 32*, Books 1–3 (219 excerpts)
-    - **Franz Wohlfahrt** — *60 Studies, Op. 45* (169 excerpts)
-    - **Heinrich Ernst Kayser** — *36 Studies, Op. 20* (120 excerpts)
-    - **Jacques Féréol Mazas** — *Op. 36*, Books 1 & 2 (*Spéciales* & *Brillantes*, 205 excerpts)
-    - **Henry Schradieck** — *School of Violin Technics, Book 1* (60 excerpts)
-    - Plus curated **J.S. Bach** & **Niccolò Paganini** excerpts
-  - Per-composer author toggles, **Favorites Only (`★`)** mode, bowing variants (`Détaché`, `2+2`, `3+1`, `1+3`, `4-Note Legato`, `Martelé`), and natural downbeat arrival endings.
+- **Classics Mode (10 Books · 353 Works):**
+  - Whole public-domain violin etudes dynamically sliced into stand-legible pages and lazy-loaded at runtime from `public/repertoire/books/*.json`:
+    - **Rodolphe Kreutzer** — *42 Études ou Caprices* (42 works)
+    - **Enrico Polo** — *30 Studi a corde doppie* (1922, 30 works)
+    - **Jakob Dont** — *24 Preparatory Exercises to Kreutzer & Rode, Op. 37* (24 works)
+    - **Hans Sitt** — *100 Etudes, Op. 32*, Books 1–3 (54 works)
+    - **Franz Wohlfahrt** — *60 Studies, Op. 45* (54 works)
+    - **Heinrich Ernst Kayser** — *36 Studies, Op. 20* (27 works)
+    - **Jacques Féréol Mazas** — *Op. 36*, Books 1 & 2 (*Spéciales* & *Brillantes*, 88 works)
+    - **Henry Schradieck** — *School of Violin Technics, Book 1* (26 works)
+    - Plus curated **J.S. Bach** (5 works) & **Niccolò Paganini** (3 works) excerpts
+  - Per-composer author toggles, live search & skill filtering, **Favorites Only (`★`)** mode, bowing variants (`Détaché`, `2+2`, `3+1`, `1+3`, `4-Note Legato`, `Martelé`), and natural downbeat arrival endings.
 - **Studio Mode (AI Etude Composer & Coach):**
   - Composes custom violin etudes on demand with voice/text steering, violin playability validation, and portable Markdown Practice Notes (`.md` export/import).
   - Supports two AI backends:
