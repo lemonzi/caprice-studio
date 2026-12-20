@@ -151,8 +151,10 @@ export interface PitchSpec {
   crossed?: boolean;
   /** Optional departing finger for shift display, e.g. '1–3'. */
   shiftFromFinger?: FingerNumber;
-  /** True when the fingering was explicitly printed in the original score/edition. */
+  /** True when the fingering was explicitly printed in the original score/edition or explicitly chosen by the composer. */
   explicitFingering?: boolean;
+  /** True when this pitch ties across to the matching pitch in the immediately following event (e.g. Polo held anchor / suspension). */
+  tieToNext?: boolean;
 }
 
 export interface ShiftMarker {
@@ -217,6 +219,14 @@ export interface TimeSignature {
   beatValue: number; // 4, 8
 }
 
+export interface EtudeBlueprint {
+  form?: string;
+  chordProgression?: string[];
+  motif?: string;
+  climaxBar?: number;
+  shiftPlan?: string;
+}
+
 export interface Etude {
   id: string;
   title: string;
@@ -248,18 +258,23 @@ export interface Etude {
   /** Concise 1-line musical/technical focus cue displayed cleanly on the stand. */
   coachingNote: string;
   practiceFocus: string[];
+  /** Optional plan-first musical architecture emitted by the AI composer before realizing bars. */
+  blueprint?: EtudeBlueprint;
   source: 'algorithmic' | 'llm' | 'reference';
   seed?: number;
   llmMeta?: {
     provider: LlmProviderId;
     model: string;
     repairedCount: number;
+    destructiveRepairCount?: number;
+    qualityScore?: number;
+    format?: 'compact_dsl' | 'legacy_json';
   };
   createdAt: string;
 }
 
 /* ============================================================================
- * 3. Biomechanical & Structural Validation Types
+ * 3. Biomechanical, Plan-Compliance & Musicality Validation Types
  * ========================================================================== */
 
 export type ViolationCode =
@@ -283,10 +298,48 @@ export type ViolationCode =
   | 'ERR_NON_ADJACENT_SLUR'
   | 'ERR_SLUR_BUDGET'
   | 'ERR_SLUR_OUT_OF_BOUNDS'
+  | 'ERR_FORBIDDEN_DOUBLE_STOP'
+  | 'ERR_PLAN_BAR_COUNT'
   | 'WARN_HIGH_POS_CROWDING'
   | 'WARN_OPEN_CONTACT_MISMATCH'
   | 'WARN_SHIFT_DENSITY'
-  | 'WARN_CADENCE_REPAIRED';
+  | 'WARN_CADENCE_REPAIRED'
+  | 'WARN_COMPOSER_NAME_STRIPPED';
+
+export interface ValidationConstraints {
+  expectedBarCount?: number;
+  expectedKeySignature?: string;
+  expectedTimeSignature?: TimeSignature;
+  /** Explicit hard left-hand position cap from WorkoutPlan / active recovery steer. */
+  maxPosition?: number;
+  /** Temporary hand-span scale multiplier (e.g. 0.85 during left_hand_recovery). */
+  spanScale?: number;
+  /** When true (e.g. left_hand_recovery), simultaneous double stops are forbidden. */
+  forbidDoubleStops?: boolean;
+  skillId?: SkillId;
+  archetypeId?: string;
+  physicalState?: PhysicalState;
+  /** Strip/flag historical composer names in Studio etude titles/subtitles. */
+  forbidHistoricalComposerNames?: boolean;
+}
+
+export interface MusicalQualityReport {
+  score: number;
+  passed: boolean;
+  hardFailures: string[];
+  critiques: string[];
+  metrics: {
+    barCountMatch: boolean;
+    distinctHarmonies: number;
+    cadenceResolvesToTonic: boolean;
+    crossedDoubleStopCount: number;
+    doubleStopCount: number;
+    shiftCount: number;
+    uniqueBarPatterns: number;
+    bowParityViolations: number;
+    hasForbiddenComposerName: boolean;
+  };
+}
 
 export interface ValidationIssue {
   severity: 'error' | 'repaired' | 'warning';
@@ -301,6 +354,8 @@ export interface ValidationReport {
   repaired: boolean;
   etude: Etude;
   issues: ValidationIssue[];
+  destructiveRepairCount?: number;
+  quality?: MusicalQualityReport;
 }
 
 /* ============================================================================
@@ -531,7 +586,7 @@ export interface LlmProviderConfig {
   apiKey: string;
   /** Editable Gemini model ID; populated dynamically via live GET /v1beta/models discovery. */
   model: string;
-  /** 'steer_local' = fast Gemini semantic steer + instant local melodic composer; 'full_ai' = Gemini composes full Etude IR JSON. */
+  /** 'steer_local' = steer updates session/journal then App advances via Classics or Studio; 'full_ai' = steer may also compose the next Studio etude inline. */
   generationMode: AiGenerationMode;
   /** 'gemini_native_audio' = MediaRecorder audio/mp4 or webm sent as inlineData; 'web_speech' = browser SpeechRecognition. */
   audioInputMode: AudioInputMode;

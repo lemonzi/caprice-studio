@@ -1262,4 +1262,110 @@ describe('renderEtudeSvg VexFlow 4.2.5 SVG engraving', () => {
     // Dynamic baseline sits strictly below the downward slur control points
     expect(dynBaselineY).toBeGreaterThan(slurMaxY - 4);
   });
+
+  it('engraves tapered per-pitch ties (.vf-pitch-tie) for oblique double-stop anchors and cross-system ties', () => {
+    const measures: Measure[] = [
+      {
+        index: 0,
+        harmony: 'I',
+        events: [
+          {
+            index: 0,
+            duration: 'h',
+            bowing: 'down',
+            isAnchorHeld: 'low',
+            pitches: [
+              makePitch('f#/4', 66, 'D', 2, { tieToNext: true }),
+              makePitch('b/4', 71, 'A', 1),
+            ],
+          },
+          {
+            index: 1,
+            duration: 'h',
+            bowing: 'up',
+            pitches: [
+              makePitch('f#/4', 66, 'D', 2),
+              makePitch('d/5', 74, 'A', 3, { tieToNext: true }),
+            ],
+          },
+        ],
+      },
+      {
+        index: 1,
+        harmony: 'V7',
+        events: [
+          {
+            index: 0,
+            duration: 'h',
+            pitches: [
+              makePitch('g/4', 67, 'D', 3),
+              makePitch('d/5', 74, 'A', 3),
+            ],
+          },
+          {
+            index: 1,
+            duration: 'h',
+            pitches: [
+              makePitch('f#/4', 66, 'D', 2),
+              makePitch('c#/5', 73, 'A', 2, { tieToNext: true }),
+            ],
+          },
+        ],
+      },
+      {
+        index: 2,
+        harmony: 'I',
+        events: [
+          {
+            index: 0,
+            duration: 'w',
+            pitches: [
+              makePitch('d/4', 62, 'D', 0),
+              makePitch('c#/5', 73, 'A', 2),
+            ],
+          },
+        ],
+      },
+      {
+        index: 3,
+        harmony: 'I',
+        events: [
+          {
+            index: 0,
+            duration: 'w',
+            pitches: [makePitch('d/4', 62, 'D', 0), makePitch('a/4', 69, 'A', 0)],
+          },
+        ],
+      },
+    ];
+
+    const etude = makeStandardEtude({
+      id: 'oblique-and-cross-system-ties',
+      style: 'polo',
+      skillId: 'crossed_double_stops',
+      keySignature: 'D',
+      measures,
+      slurs: [],
+      hairpins: [],
+    });
+
+    // Compact width forces 2 bars per system so bar 1 -> bar 2 crosses a system break!
+    const container = makeSizedContainer(420, 800);
+    const layout = renderEtudeSvg(container, etude, {
+      ...DEFAULT_OPTIONS,
+      densityPreset: 'compact',
+    });
+
+    const svg = container.querySelector('svg')!;
+    const tieGroups = svg.querySelectorAll('g.vf-pitch-tie');
+    const tiePaths = svg.querySelectorAll('path.vf-tie-curve');
+    // At least: 1 intra-bar tie (m0:0->m0:1), 1 cross-bar tie (m0:1->m1:0), and 2 cross-system stubs (m1:1 -> m2:0) if 2 bars/sys
+    expect(tieGroups.length).toBeGreaterThanOrEqual(3);
+    expect(tiePaths.length).toBe(tieGroups.length);
+    if (layout.systems.length >= 2 && layout.systems[0].length === 2) {
+      // Cross-system tie splits into outgoing stub + incoming stub -> 4 total paths
+      expect(tiePaths.length).toBe(4);
+    }
+  });
 });
+

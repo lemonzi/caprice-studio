@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { Etude, PitchSpec } from '../../types/etude';
-import { validateAndRepairEtude, validateEtude } from '../validator';
+import {
+  evaluateMusicalQuality,
+  stripHistoricalComposerNames,
+  validateAndRepairEtude,
+  validateEtude,
+} from '../validator';
 import {
   durationToTicks,
   findBestStringAndFinger,
@@ -993,5 +998,111 @@ describe('validator.ts — authentic Kreutzer & Enrico Polo etudes pass with zer
     const repairCheck = validateAndRepairEtude(poloEtude);
     expect(repairCheck.valid).toBe(true);
     expect(repairCheck.repaired).toBe(false);
+    expect(repairCheck.destructiveRepairCount).toBe(0);
   });
 });
+
+/* ============================================================================
+ * 8. Plan-Aware Constraints, Destructive Repair Classification & Pass-6 Quality
+ * ========================================================================== */
+
+describe('validator.ts — plan constraints, destructiveRepairCount, composer stripping & Pass-6 quality', () => {
+  it('enforces maxPosition, spanScale, forbidDoubleStops, and strips historical composer names', () => {
+    const etude = makeEtude({
+      title: 'Cantabile Bowing (after Kreutzer #2)',
+      subtitle: 'In the style of Enrico Polo',
+      skillId: 'bowing',
+      difficulty: 6,
+      measures: [
+        {
+          index: 0,
+          harmony: 'I',
+          events: [
+            // Double stop forbidden during left_hand_recovery
+            { index: 0, duration: 'h', pitches: [p('d/4', 'D', 0), p('b/4', 'A', 1)] },
+            // Position 5 exceeds plan maxPosition: 3
+            { index: 1, duration: 'h', position: 5, pitches: [p('e/6', 'E', 4)] },
+          ],
+        },
+      ],
+    });
+
+    const check = validateEtude(etude, {
+      maxPosition: 3,
+      forbidDoubleStops: true,
+      forbidHistoricalComposerNames: true,
+    });
+    expect(check.valid).toBe(false);
+    expect(check.issues.some((i) => i.code === 'ERR_FORBIDDEN_DOUBLE_STOP')).toBe(true);
+    expect(check.issues.some((i) => i.code === 'ERR_OUT_OF_RANGE')).toBe(true);
+
+    const repaired = validateAndRepairEtude(etude, {
+      maxPosition: 3,
+      forbidDoubleStops: true,
+      forbidHistoricalComposerNames: true,
+    });
+    expect(repaired.valid).toBe(true);
+    expect(repaired.destructiveRepairCount).toBeGreaterThanOrEqual(2);
+    expect(repaired.etude.measures[0].events[0].pitches).toHaveLength(1);
+    expect(repaired.etude.title).not.toMatch(/kreutzer/i);
+    expect(repaired.etude.subtitle ?? '').not.toMatch(/polo/i);
+    expect(stripHistoricalComposerNames('Study after Paganini & Mazas')).not.toMatch(/paganini|mazas/i);
+  });
+
+  it('distinguishes benign SYNC_MIDI repairs (destructiveRepairCount=0) from destructive note mutations', () => {
+    const benignMidiMismatch = makeEtude({
+      measures: [
+        {
+          index: 0,
+          harmony: 'I',
+          events: [
+            {
+              index: 0,
+              duration: 'w',
+              // Wrong midi number for d/4 (should be 62), benignly synced without changing pitch/rhythm
+              pitches: [{ vexKey: 'd/4', midi: 99, string: 'D', finger: 0 }],
+            },
+          ],
+        },
+      ],
+    });
+
+    const repaired = validateAndRepairEtude(benignMidiMismatch);
+    expect(repaired.valid).toBe(true);
+    expect(repaired.repaired).toBe(true);
+    expect(repaired.destructiveRepairCount).toBe(0);
+    expect(repaired.etude.measures[0].events[0].pitches[0].midi).toBe(62);
+  });
+
+  it('evaluates Pass-6 musical quality: catches barCount mismatch, monotony, missing cadence, and bow-parity retakes', () => {
+    // 4 identical bars in D major ending on A4 (dominant, not tonic) with fast 16th bow retake
+    const flatBar = (idx: number) => ({
+      index: idx,
+      events: [
+        { index: 0, duration: '16' as const, pitches: [p('a/4', 'A', 0)], bowing: 'down' as const },
+        { index: 1, duration: '16' as const, pitches: [p('a/4', 'A', 0)], bowing: 'down' as const }, // impossible fast 16th retake
+        { index: 2, duration: '8' as const, pitches: [p('a/4', 'A', 0)] },
+        { index: 3, duration: 'h' as const, dotted: true, pitches: [p('a/4', 'A', 0)] },
+      ],
+    });
+
+    const weakEtude = makeEtude({
+      keySignature: 'D',
+      tempoBpm: 100,
+      measures: [flatBar(0), flatBar(1), flatBar(2), flatBar(3)],
+    });
+
+    const quality = evaluateMusicalQuality(weakEtude, {
+      expectedBarCount: 8,
+      expectedKeySignature: 'D',
+      expectedTimeSignature: { beats: 4, beatValue: 4 },
+    });
+
+    expect(quality.passed).toBe(false);
+    expect(quality.hardFailures.some((f) => /expected 8 bars/i.test(f))).toBe(true);
+    expect(quality.metrics.cadenceResolvesToTonic).toBe(false);
+    expect(quality.metrics.bowParityViolations).toBeGreaterThanOrEqual(1);
+    expect(quality.metrics.uniqueBarPatterns).toBe(1);
+  });
+});
+

@@ -65,9 +65,11 @@ Delegate musical composition or steering to a fast subagent (or handle directly)
 
 1. **`compose_etude`**:
    - Read `payload.systemPrompt`, `payload.userPrompt`, `payload.plan`, and `steerKey`.
-   - Compose a playable, musical violin `Etude` JSON matching the exact `barCount`, `keySignature`, `timeSignature`, and biomechanical rules (adjacent-string double stops, accurate fingerings, tonal harmony, V(7)->I cadence, no historical composer names in `title`/`subtitle`).
-   - Validate before writing using `validateAndRepairEtude` from `src/engine/validator.ts` (e.g. via a quick `npx tsx` or Vitest helper check) so `report.valid === true`.
-   - Write the validated `Etude` JSON object to `.agy-bridge/responses/<id>.json`.
+   - Prefer the **plan-first Compact Violin Bar DSL** JSON shape (`blueprint` → `keySignature` / `timeSignature` / `tempoBpm` / `tempoMarking` → `bars: string[]` → `title` / `subtitle` / `coachingNote` / `practiceFocus` written *after* `bars`). Legacy full `measures` JSON is also accepted for backward compatibility.
+   - Use compact bar syntax (e.g. `I | !mf dn (D4:2 A4:2) B4:2@A1 A4:2@A0`, Polo double stops `D4+B4:4@D0+A1`, oblique ties `B4~:4+D5:4@3+1x`, explicit pedagogical fingerings `@A4`, `@E0`, `@1-3`, `@+4`, `[III]`, `{sul G}`, inline `[cresc]..[/cresc]`). Explicit `@string`/`@finger` anchors are preserved verbatim by the pedagogy-first compiler while unmarked routine notes are solved smoothly around them.
+   - Match the exact `barCount`, `keySignature`, `timeSignature`, `maxPosition`, tonal chord progression, V(7)→I/i cadence, and zero historical composer names in `title`/`subtitle`.
+   - Validate before writing using `hydrateRawEtude` (`src/engine/llmClient.ts`) + `validateAndRepairEtude` (`src/engine/validator.ts`, with plan constraints) so `report.valid === true`, `report.destructiveRepairCount <= 2`, and `report.quality?.passed === true`.
+   - Write the JSON object (compact DSL or validated `Etude`) to `.agy-bridge/responses/<id>.json`.
    - After serving the immediate response, proactively pre-generate up to **`N = 3`** follow-up etudes for the same `steerKey` via `POST /__agy/prefetch` so the next 3 **Next** taps resolve in **<5 ms (0 ms perceived latency)**!
 
 2. **`pick_classic`**:

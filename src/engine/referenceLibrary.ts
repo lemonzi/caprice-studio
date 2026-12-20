@@ -1534,3 +1534,157 @@ export async function selectRandomReferenceEtudeAsync(
     ...options,
   });
 }
+
+/* ============================================================================
+ * Few-Shot Musical DNA Exemplars for Studio AI Composer (Zero Composer-Name Leak)
+ * ========================================================================== */
+
+export interface ClassicExemplarSnippet {
+  skill: SkillId;
+  keySignature: string;
+  timeSignature: TimeSignature;
+  difficulty: number;
+  tempoMarking: string;
+  bars: string[];
+}
+
+function formatExemplarBarWithInlineExpressions(
+  rawBar: string,
+  localBarIdx: number,
+  sliceStartBar: number,
+  slurs?: readonly BookSlurTuple[],
+  dynamics?: readonly BookDynamicTuple[],
+): string {
+  const tokens = rawBar.trim().split(/\s+/).filter(Boolean);
+  if (tokens.length === 0) return rawBar;
+  const globalBar = sliceStartBar + localBarIdx;
+
+  const dynAtEvent = new Map<number, DynamicMark>();
+  if (dynamics) {
+    for (const [m, e, dyn] of dynamics) {
+      if (m === globalBar && e >= 0 && e < tokens.length) {
+        dynAtEvent.set(e, dyn);
+      }
+    }
+  }
+
+  const slurStarts = new Set<number>();
+  const slurEnds = new Set<number>();
+  if (slurs) {
+    for (const [sm, se, em, ee] of slurs) {
+      if (sm === globalBar && em === globalBar && se >= 0 && ee < tokens.length && ee > se) {
+        slurStarts.add(se);
+        slurEnds.add(ee);
+      }
+    }
+  }
+
+  const parts: string[] = [];
+  for (let i = 0; i < tokens.length; i += 1) {
+    const dyn = dynAtEvent.get(i);
+    if (dyn) parts.push(`!${dyn}`);
+    let tok = tokens[i];
+    if (slurStarts.has(i)) tok = `(${tok}`;
+    if (slurEnds.has(i)) tok = `${tok})`;
+    parts.push(tok);
+  }
+  return parts.join(' ');
+}
+
+/**
+ * Retrieves 1–2 concise 4-bar texture exemplars from the loaded public-domain repertoire
+ * matching the target `skillId`, `style`, and difficulty band—rendered in the compact Bar DSL
+ * with composer/work names intentionally omitted so Studio compositions borrow authentic violin
+ * idiom without leaking composer names or copying melodies.
+ */
+export async function getClassicExemplarsForPlan(
+  plan: {
+    skillId: SkillId;
+    style?: string;
+    targetLevel: number;
+    seed?: number;
+  },
+  options?: { maxExemplars?: number; barsPerExemplar?: number },
+): Promise<ClassicExemplarSnippet[]> {
+  try {
+    // In browser environments, avoid triggering extra network fetches before catalog boot
+    if (!catalogCache && !isNodeRuntime()) {
+      return [];
+    }
+    const catalog = await initReferenceLibrary();
+    const maxExemplars = Math.max(1, Math.min(2, options?.maxExemplars ?? 1));
+    const barsPerExemplar = Math.max(2, Math.min(6, options?.barsPerExemplar ?? 4));
+
+    const preferredBooks =
+      plan.skillId === 'double_stops' ||
+      plan.skillId === 'crossed_double_stops' ||
+      plan.style === 'polo'
+        ? new Set(['polo', 'kreutzer'])
+        : new Set(['kreutzer', 'dont', 'mazas', 'sitt']);
+
+    const skillMatches = catalog.excerpts.filter((e) => {
+      if (plan.skillId === 'crossed_double_stops') {
+        return e.skill === 'crossed_double_stops' || e.skill === 'double_stops';
+      }
+      return e.skill === plan.skillId;
+    });
+    if (skillMatches.length === 0) return [];
+
+    const scored = skillMatches
+      .map((meta) => {
+        const diffDist = Math.abs(meta.difficulty - plan.targetLevel);
+        const bookBonus = preferredBooks.has(meta.bookId) ? 0 : 1.8;
+        const exactSkillBonus = meta.skill === plan.skillId ? 0 : 1.0;
+        const exprBonus = meta.bookId === 'polo' || meta.bookId === 'kreutzer' || meta.bookId === 'dont' ? -0.4 : 0;
+        return { meta, score: diffDist + bookBonus + exactSkillBonus + exprBonus };
+      })
+      .sort((a, b) => a.score - b.score);
+
+    const topPool = scored.slice(0, Math.min(10, scored.length));
+    const seed = Math.abs(Math.floor(plan.seed ?? 17));
+    const chosenMetas: ReferenceExcerptMeta[] = [];
+    for (let k = 0; k < maxExemplars && topPool.length > 0; k += 1) {
+      const idx = (seed + k * 3) % topPool.length;
+      const picked = topPool.splice(idx, 1)[0];
+      if (picked) chosenMetas.push(picked.meta);
+    }
+
+    const snippets: ClassicExemplarSnippet[] = [];
+    for (const meta of chosenMetas) {
+      const book = await loadReferenceBook(meta.bookId);
+      const work = book.excerpts.find((e) => e.id === meta.id);
+      if (!work || !Array.isArray(work.bars) || work.bars.length < barsPerExemplar) continue;
+
+      const eligibleCuts = (work.cutPoints ?? [0]).filter(
+        (cp) => cp >= 0 && cp + barsPerExemplar <= work.bars.length,
+      );
+      const cutPool = eligibleCuts.length > 0 ? eligibleCuts : [0];
+      const startBar = cutPool[seed % cutPool.length];
+      const rawSlice = work.bars.slice(startBar, startBar + barsPerExemplar);
+
+      const formattedBars = rawSlice.map((bar, idx) =>
+        formatExemplarBarWithInlineExpressions(
+          bar,
+          idx,
+          startBar,
+          work.slurs,
+          work.dynamics,
+        ),
+      );
+
+      snippets.push({
+        skill: meta.skill,
+        keySignature: meta.keySignature,
+        timeSignature: meta.timeSignature,
+        difficulty: meta.difficulty,
+        tempoMarking: meta.tempoMarking,
+        bars: formattedBars,
+      });
+    }
+
+    return snippets;
+  } catch {
+    return [];
+  }
+}
+

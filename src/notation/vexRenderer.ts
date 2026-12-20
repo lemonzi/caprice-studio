@@ -1930,6 +1930,168 @@ function drawReflowSafeSlurs(
   }
 }
 
+function drawTaperedTieArc(
+  x0: number,
+  y0: number,
+  x1: number,
+  y1: number,
+  side: -1 | 1,
+  context: ReturnType<Renderer['getContext']>,
+  ink: ThemeInkPalette,
+): void {
+  const svgGroup = (context as unknown as { svg?: SVGSVGElement }).svg;
+  if (!svgGroup) return;
+
+  const spanX = Math.max(8, x1 - x0);
+  const arch = Math.min(11, Math.max(5.5, spanX * 0.16));
+  const thickness = 1.65;
+
+  const cp1x = x0 + spanX * 0.28;
+  const cp2x = x0 + spanX * 0.72;
+  const baseMidY = (y0 + y1) / 2;
+  const oy = baseMidY + side * arch;
+  const iy = oy - side * thickness;
+
+  const gEl = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+  gEl.setAttribute('class', 'vf-pitch-tie');
+
+  const pathEl = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  const d = [
+    `M ${x0.toFixed(2)} ${y0.toFixed(2)}`,
+    `C ${cp1x.toFixed(2)} ${oy.toFixed(2)}, ${cp2x.toFixed(2)} ${oy.toFixed(2)}, ${x1.toFixed(2)} ${y1.toFixed(2)}`,
+    `C ${cp2x.toFixed(2)} ${iy.toFixed(2)}, ${cp1x.toFixed(2)} ${iy.toFixed(2)}, ${x0.toFixed(2)} ${y0.toFixed(2)}`,
+    'Z',
+  ].join(' ');
+  pathEl.setAttribute('d', d);
+  pathEl.setAttribute('fill', ink.primary);
+  pathEl.setAttribute('stroke', ink.primary);
+  pathEl.setAttribute('stroke-width', '0.35');
+  pathEl.setAttribute('stroke-linejoin', 'round');
+  pathEl.setAttribute('class', 'vf-tie-curve');
+
+  gEl.appendChild(pathEl);
+  svgGroup.appendChild(gEl);
+}
+
+/**
+ * Draws per-pitch ties (`PitchSpec.tieToNext`) across consecutive events, barlines,
+ * and system breaks—enabling authentic Enrico Polo oblique held-anchor tones and
+ * prepared suspensions inside clean single-voice engraving.
+ */
+function drawReflowSafeTies(
+  etude: Etude,
+  renderedByMeasure: Map<number, RenderedMeasureNotes>,
+  slurCeilingByNote: Map<string, number>,
+  belowSlurObstaclesBySystem: Map<number, SvgBounds[]>,
+  context: ReturnType<Renderer['getContext']>,
+  ink: ThemeInkPalette,
+): void {
+  const flat: Array<{
+    measureIdx: number;
+    eventIdx: number;
+    entry: RenderedMeasureNotes;
+    note: StaveNote;
+    event: VoiceEvent;
+    sortedPitches: PitchSpec[];
+  }> = [];
+
+  for (let mIdx = 0; mIdx < etude.measures.length; mIdx++) {
+    const entry = renderedByMeasure.get(mIdx);
+    if (!entry) continue;
+    for (let eIdx = 0; eIdx < entry.events.length; eIdx++) {
+      const ev = entry.events[eIdx];
+      const note = entry.notes[eIdx];
+      if (!ev || !note) continue;
+      const sortedPitches =
+        !ev.isRest && ev.pitches.length > 0
+          ? [...ev.pitches].sort((a, b) => a.midi - b.midi)
+          : [];
+      flat.push({ measureIdx: mIdx, eventIdx: eIdx, entry, note, event: ev, sortedPitches });
+    }
+  }
+
+  const recordTieBounds = (
+    sysIdx: number,
+    measureIdx: number,
+    eventIdx: number,
+    x0: number,
+    x1: number,
+    y: number,
+    side: -1 | 1,
+  ) => {
+    if (side < 0) {
+      const key = noteCoordKey(measureIdx, eventIdx);
+      const prev = slurCeilingByNote.get(key);
+      const ceilY = y - 10;
+      slurCeilingByNote.set(key, prev !== undefined ? Math.min(prev, ceilY) : ceilY);
+    } else {
+      let bucket = belowSlurObstaclesBySystem.get(sysIdx);
+      if (!bucket) {
+        bucket = [];
+        belowSlurObstaclesBySystem.set(sysIdx, bucket);
+      }
+      bucket.push({ minX: x0, maxX: x1, minY: y, maxY: y + 10 });
+    }
+  };
+
+  for (let i = 0; i + 1 < flat.length; i++) {
+    const cur = flat[i];
+    const next = flat[i + 1];
+    if (cur.event.isRest || next.event.isRest) continue;
+    if (cur.sortedPitches.length === 0 || next.sortedPitches.length === 0) continue;
+
+    const curYs = cur.note.getYs();
+    const nextYs = next.note.getYs();
+
+    for (let k = 0; k < cur.sortedPitches.length; k++) {
+      const pitch = cur.sortedPitches[k];
+      if (!pitch.tieToNext) continue;
+
+      const nextK = next.sortedPitches.findIndex((np) => np.midi === pitch.midi);
+      if (nextK === -1) continue;
+
+      const startYBase = curYs[k] ?? curYs[0];
+      const endYBase = nextYs[nextK] ?? nextYs[0];
+      if (!Number.isFinite(startYBase) || !Number.isFinite(endYBase)) continue;
+
+      // Gould standard: in 2-note dyads, lower pitch arches below (+1), upper pitch arches above (-1)
+      let side: -1 | 1;
+      if (cur.sortedPitches.length >= 2) {
+        side = k === 0 ? 1 : -1;
+      } else {
+        const stemDir = cur.note.getStemDirection();
+        side = stemDir === 1 ? 1 : -1;
+      }
+
+      const startX = getNoteCenterX(cur.note, k) + 6;
+      const endX = getNoteCenterX(next.note, nextK) - 6;
+      const y0 = startYBase + side * 4.5;
+      const y1 = endYBase + side * 4.5;
+
+      try {
+        if (cur.entry.systemIndex === next.entry.systemIndex) {
+          if (endX > startX + 4) {
+            drawTaperedTieArc(startX, y0, endX, y1, side, context, ink);
+            recordTieBounds(cur.entry.systemIndex, cur.measureIdx, cur.eventIdx, startX, endX, y0, side);
+            recordTieBounds(next.entry.systemIndex, next.measureIdx, next.eventIdx, startX, endX, y1, side);
+          }
+        } else {
+          // Cross-system tie: outgoing stub at end of line + incoming stub at start of next line
+          const stubEndX = Math.max(startX + 14, cur.entry.stave.getX() + cur.entry.stave.getWidth() - 3);
+          drawTaperedTieArc(startX, y0, stubEndX, y0, side, context, ink);
+          recordTieBounds(cur.entry.systemIndex, cur.measureIdx, cur.eventIdx, startX, stubEndX, y0, side);
+
+          const stubStartX = Math.min(endX - 14, next.entry.stave.getNoteStartX() - 4);
+          drawTaperedTieArc(stubStartX, y1, endX, y1, side, context, ink);
+          recordTieBounds(next.entry.systemIndex, next.measureIdx, next.eventIdx, stubStartX, endX, y1, side);
+        }
+      } catch {
+        // Gracefully skip malformed tie without interrupting engraving
+      }
+    }
+  }
+}
+
 function drawSafeHairpinSegment(
   firstNote: StaveNote,
   lastNote: StaveNote,
@@ -3177,9 +3339,17 @@ export function renderEtudeSvg(
     }
   }
 
-  // --- Pass 3: Post-Layout Slurs, Below-Staff Dynamics/Expression, Hairpins, Above-Staff Overlays ---
+  // --- Pass 3: Post-Layout Ties, Slurs, Below-Staff Dynamics/Expression, Hairpins, Above-Staff Overlays ---
   const slurCeilingByNote = new Map<string, number>();
   const belowSlurObstaclesBySystem = new Map<number, SvgBounds[]>();
+  drawReflowSafeTies(
+    etude,
+    renderedByMeasure,
+    slurCeilingByNote,
+    belowSlurObstaclesBySystem,
+    context,
+    ink,
+  );
   if (etude.slurs && etude.slurs.length > 0) {
     drawReflowSafeSlurs(
       etude.slurs,

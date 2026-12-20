@@ -498,6 +498,7 @@ export async function executeSemanticSteer(
             maxTokens: 1536,
             timeoutMs: 22_000,
             signal,
+            thinkingBudget: 256,
           });
 
     const parsed = parseSemanticSteerResponse(rawJson, fallbackTranscript, ctx);

@@ -19,6 +19,7 @@ import {
   type ComfortLevel,
   type Etude,
   type EtudeStyle,
+  type FeedbackEntry,
   type FrictionTag,
   type GenerationRequest,
   type PhysicalState,
@@ -421,6 +422,50 @@ export function applySteerProfileAdjustments(
   return next;
 }
 
+const MAX_HISTORY_ENTRIES = 200;
+
+/**
+ * Applies semantic-steer inferred friction tags into the player's exponentially decaying
+ * `frictionTallies` so `selectNextWorkoutPlan` micro-adaptations and `buildPlayerMemoryBrief`
+ * stay live without requiring legacy numeric rating forms.
+ */
+export function applySteerFrictionTags(
+  profile: PlayerProfile,
+  skillId: SkillId,
+  tags: readonly FrictionTag[] = [],
+  now: Date = new Date(),
+): PlayerProfile {
+  if (!tags.length) return profile;
+  const next = cloneProfile(profile);
+  const nowIso = now.toISOString();
+
+  const boostTagOnSkill = (targetSkill: SkillId, tag: FrictionTag, floor: number) => {
+    const mastery = next.mastery[targetSkill];
+    if (!mastery) return;
+    const prev = mastery.frictionTallies[tag] ?? 0;
+    const ema = round2(prev * 0.65 + 0.35);
+    mastery.frictionTallies[tag] = clamp(Math.max(floor, ema), 0, 1.5);
+  };
+
+  for (const tag of tags) {
+    boostTagOnSkill(skillId, tag, 0.45);
+    // Propagate anatomically coupled sensitivities onto the exact skills they govern
+    if (tag === 'hand_tension') {
+      boostTagOnSkill('double_stops', tag, 0.45);
+      boostTagOnSkill('crossed_double_stops', tag, 0.45);
+    } else if (tag === 'cross_finger') {
+      boostTagOnSkill('crossed_double_stops', tag, 0.45);
+    } else if (tag === 'shifting') {
+      boostTagOnSkill('shifting', tag, 0.45);
+    } else if (tag === 'bowing') {
+      boostTagOnSkill('bowing', tag, 0.45);
+    }
+  }
+
+  next.updatedAt = nowIso;
+  return next;
+}
+
 export function appendSteerLog(profile: PlayerProfile, entry: SteerLogEntry): PlayerProfile {
   const next = cloneProfile(profile);
   next.steerLog = [...next.steerLog, entry].slice(-MAX_STEER_LOG_ENTRIES);
@@ -522,10 +567,43 @@ export function recordEtudeServed(
     mastery.recentArchetypes = [...mastery.recentArchetypes.slice(-2), etude.archetypeId];
   }
 
+  // Gently decay friction sensitivities on the practiced skill after a smooth completion
+  // so temporary tension/intonation flags fade naturally over 2–3 studies.
+  for (const tag of ALL_FRICTION_TAGS) {
+    const currentVal = mastery.frictionTallies[tag] ?? 0;
+    if (currentVal > 0) {
+      const decayed = round2(currentVal * 0.85);
+      mastery.frictionTallies[tag] = decayed < 0.05 ? 0 : decayed;
+    }
+  }
+
   for (const otherId of ALL_SKILL_IDS) {
     if (otherId !== skillId) {
       nextProfile.mastery[otherId].etudesSincePracticed += 1;
     }
+  }
+
+  // Keep a compact rolling history of served studies so buildPlayerMemoryBrief
+  // gives the AI coach real recent-study context instead of "no completed etudes yet".
+  const lastHistory = nextProfile.history[nextProfile.history.length - 1];
+  if (!lastHistory || lastHistory.etudeId !== etude.id) {
+    const entry: FeedbackEntry = {
+      id: makeId('hist'),
+      etudeId: etude.id,
+      etudeTitle: etude.title,
+      skillId,
+      ...(etude.archetypeId ? { archetypeId: etude.archetypeId } : {}),
+      difficulty: etude.difficulty,
+      keySignature: etude.keySignature,
+      rating: 'just_right',
+      frictionTags: [],
+      source: etude.source,
+      physicalLoad: etude.physicalLoad,
+      lhStrain: etude.lhStrain,
+      rhStrain: etude.rhStrain,
+      timestamp: nowIso,
+    };
+    nextProfile.history = [...nextProfile.history, entry].slice(-MAX_HISTORY_ENTRIES);
   }
 
   nextProfile.totalEtudesCompleted += 1;

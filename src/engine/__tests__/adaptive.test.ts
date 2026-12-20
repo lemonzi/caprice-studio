@@ -10,6 +10,7 @@ import {
   applyComfortLevel,
   applyManualFocusMode,
   applyManualPhysicalState,
+  applySteerFrictionTags,
   applySteerProfileAdjustments,
   buildPlayerMemoryBrief,
   computePageFitMeasureCount,
@@ -1795,6 +1796,250 @@ describe('Prompt Hillclimb Regressions (Steer Preservation & Validator-Aligned C
     expect(profile.bookmarks).toHaveLength(0);
   });
 });
+
+describe('Studio Generator Overhaul — Compact Bar DSL, Gemini Controls, Retry Gate & Adaptive Memory Loop', () => {
+  it('feeds semantic steer inferredFrictionTags into mastery tallies, decays on completion, and logs served history for buildPlayerMemoryBrief', () => {
+    let profile = createDefaultProfile('solid_returning');
+    let session = createInitialSession();
+
+    // Before any activity, brief reports no completed studies and no sensitivities
+    const initialBrief = buildPlayerMemoryBrief(profile, session);
+    expect(initialBrief).toContain('no completed etudes yet');
+    expect(initialBrief).toContain('none flagged yet');
+
+    // Steer reports hand_tension while on bowing -> boosts bowing AND propagates to double_stops / crossed_double_stops
+    profile = applySteerFrictionTags(profile, 'bowing', ['hand_tension', 'intonation']);
+    expect(profile.mastery.bowing.frictionTallies.hand_tension).toBeGreaterThanOrEqual(0.45);
+    expect(profile.mastery.double_stops.frictionTallies.hand_tension).toBeGreaterThanOrEqual(0.45);
+    expect(profile.mastery.crossed_double_stops.frictionTallies.hand_tension).toBeGreaterThanOrEqual(0.45);
+
+    const planWithTension = selectNextWorkoutPlan(profile, session, { skillId: 'double_stops', seed: 11 });
+    expect(planWithTension.recentFrictionTags).toContain('hand_tension');
+    expect(planWithTension.maxPosition).toBeLessThanOrEqual(3);
+    expect(planWithTension.spanScale).toBeLessThanOrEqual(0.85);
+
+    // Completing distinct studies appends compact history and gently decays practiced-skill tallies
+    const prevTension = profile.mastery.bowing.frictionTallies.hand_tension;
+    const etude1 = makeSampleEtude({ id: 'studio_1', title: 'Crisp Bowing in G', skillId: 'bowing', keySignature: 'G' });
+    const step1 = recordEtudeServed(profile, session, etude1);
+    profile = step1.profile;
+    session = step1.session;
+
+    expect(profile.history).toHaveLength(1);
+    expect(profile.history[0].etudeId).toBe('studio_1');
+    expect(profile.mastery.bowing.frictionTallies.hand_tension).toBeLessThan(prevTension);
+
+    const updatedBrief = buildPlayerMemoryBrief(profile, session);
+    expect(updatedBrief).not.toContain('no completed etudes yet');
+    expect(updatedBrief).not.toContain('none flagged yet');
+    expect(updatedBrief).toContain('hand_tension');
+    expect(updatedBrief).toContain('Bowing');
+  });
+
+  it('composes via plan-first Compact Bar DSL with Gemini responseSchema, thinkingBudget, thought-part filtering, and Classics exemplars', async () => {
+    const profile = createDefaultProfile('solid_returning');
+    const session = createInitialSession();
+    const plan = selectNextWorkoutPlan(profile, session, {
+      skillId: 'bowing',
+      keySignature: 'D',
+      barCount: 8,
+      seed: 42,
+    });
+    plan.timeSignature = { beats: 4, beatValue: 4 };
+    const config: LlmProviderConfig = {
+      ...createDefaultLlmConfig(),
+      enabled: true,
+      provider: 'gemini',
+      apiKey: 'AIza-test-key',
+      model: 'gemini-2.5-flash',
+    };
+
+    const capturedBodies: Array<Record<string, unknown>> = [];
+    globalThis.fetch = vi.fn(async (_url: string | URL | Request, init?: RequestInit) => {
+      const body = JSON.parse(String(init?.body ?? '{}')) as Record<string, unknown>;
+      capturedBodies.push(body);
+      return new Response(
+        JSON.stringify({
+          candidates: [
+            {
+              content: {
+                parts: [
+                  { thought: true, text: 'Planning an 8-bar D major bowing study with I-IV-V7-I...' },
+                  {
+                    text: JSON.stringify({
+                      blueprint: {
+                        form: '8-bar sentence (4+4)',
+                        chordProgression: ['I', 'V6/5', 'I', 'IV', 'ii6', 'I6/4', 'V7', 'I'],
+                        motif: '2-slurred + 2-detached eighth-note wave',
+                        climaxBar: 6,
+                        shiftPlan: 'I -> III in bar 5 -> I in bar 7',
+                      },
+                      keySignature: 'D',
+                      timeSignature: { beats: 4, beatValue: 4 },
+                      tempoBpm: 92,
+                      tempoMarking: 'Allegro moderato',
+                      bars: [
+                        'I | !mf dn (D4:2 F#4:2) A4:2. D5:2. (C#5:2 B4:2) A4:2. G4:2.',
+                        'V6/5 | (F#4:2 E4:2) G4:2. B4:2. (A4:2 G4:2) F#4:2. E4:2.',
+                        'I | (D4:2 A4:2) F#4:2. D5:2. (B4:2 A4:2) G4:2. F#4:2.',
+                        'IV | [cresc] (G4:2 B4:2) D5:2. G5:2. (F#5:2 E5:2) D5:2. B4:2.',
+                        'ii6 | [III] (E5:2@A2 D5:2@A1) C#5:2. B4:2. (A4:2 G4:2) F#4:2. E4:2.',
+                        'I6/4 | !f (D5:2 F#5:2) A5:2. G5:2. [/cresc] (F#5:2 E5:2) D5:2. C#5:2.',
+                        'V7 | [dim] (B4:2 A4:2) G4:2. E4:2. (F#4:2 G4:2) A4:2. C#5:2. [/dim]',
+                        'I | !mf (D5:4 A4:4) D4:8-',
+                      ],
+                      title: 'Morning Bowing Wave in D Major',
+                      subtitle: 'Balanced 2+2 legato and crisp détaché',
+                      coachingNote: 'Keep the elbow level anticipating each D-to-A string crossing.',
+                      practiceFocus: ['2+2 bow division', 'Clean string crossings'],
+                    }),
+                  },
+                ],
+              },
+            },
+          ],
+        }),
+        { status: 200 },
+      );
+    }) as unknown as typeof fetch;
+
+    const etude = await generateLlmEtude(
+      plan,
+      profile,
+      config,
+      'Crisp morning warm-up',
+      session,
+      '',
+      undefined,
+      undefined,
+      { recentStudioNotes: ['"Velvet Arpeggio in G Major" (arpeggios, G, 4/4)'] },
+    );
+
+    expect(capturedBodies).toHaveLength(1);
+    const genCfg = capturedBodies[0].generationConfig as Record<string, unknown>;
+    expect(genCfg.responseSchema).toBeDefined();
+    expect(genCfg.thinkingConfig).toEqual({ thinkingBudget: 1024 });
+    expect(genCfg.maxOutputTokens).toBe(10_240);
+
+    // User prompt includes Classics exemplar section + recent studio anti-repetition notes
+    const userText = String(
+      (((capturedBodies[0].contents as Array<Record<string, unknown>>)[0].parts as Array<Record<string, unknown>>)[0].text),
+    );
+    expect(userText).toContain('IDIOMATIC VIOLIN TEXTURE REFERENCE');
+    expect(userText).toContain('Velvet Arpeggio in G Major');
+
+    // Hydrated etude preserves explicit DSL fingerings, blueprint, and metadata
+    expect(etude.measures).toHaveLength(8);
+    expect(etude.blueprint?.form).toBe('8-bar sentence (4+4)');
+    expect(etude.llmMeta?.format).toBe('compact_dsl');
+    expect(etude.llmMeta?.destructiveRepairCount).toBe(0);
+    expect(etude.measures[4].events[0].pitches[0]).toMatchObject({ string: 'A', finger: 2 });
+  });
+
+  it('retries cleanly when Attempt 1 fails Pass-6 bar-count gate and falls back if Gemini returns HTTP 400 for thinkingConfig', async () => {
+    const profile = createDefaultProfile('solid_returning');
+    const session = createInitialSession();
+    const plan = selectNextWorkoutPlan(profile, session, {
+      skillId: 'bowing',
+      keySignature: 'G',
+      barCount: 8,
+      seed: 99,
+    });
+    plan.timeSignature = { beats: 4, beatValue: 4 };
+    const config: LlmProviderConfig = {
+      ...createDefaultLlmConfig(),
+      enabled: true,
+      provider: 'gemini',
+      apiKey: 'AIza-test-key',
+      model: 'gemini-2.5-flash',
+    };
+
+    const good8Bars = [
+      'I | !mf dn G4:4 B4:4 D5:4 B4:4',
+      'V6/5 | F#4:4 A4:4 C5:4 A4:4',
+      'I | G4:4 D5:4 B4:4 G4:4',
+      'IV | C5:4 E5:4 D5:4 C5:4',
+      'ii | A4:4 C5:4 E5:4 C5:4',
+      'I6/4 | !f B4:4 D5:4 G5:4 D5:4',
+      'V7 | C5:4 A4:4 F#4:4 A4:4',
+      'I | !mf G4:8 G3:8-',
+    ];
+
+    let fetchCount = 0;
+    globalThis.fetch = vi.fn(async (_url: string | URL | Request, init?: RequestInit) => {
+      fetchCount += 1;
+      const body = JSON.parse(String(init?.body ?? '{}')) as Record<string, unknown>;
+      const genCfg = body.generationConfig as Record<string, unknown>;
+
+      // Call 1: Simulate HTTP 400 when thinkingConfig is rejected by a model -> client retries without it
+      if (fetchCount === 1 && genCfg.thinkingConfig) {
+        return new Response(
+          JSON.stringify({ error: { message: 'Unknown name "thinkingConfig"' } }),
+          { status: 400 },
+        );
+      }
+
+      // Call 2 (Attempt 1 fallback): Return wrong bar count (only 4 bars instead of 8) -> triggers corrective Attempt 2
+      if (fetchCount === 2) {
+        return new Response(
+          JSON.stringify({
+            candidates: [
+              {
+                content: {
+                  parts: [
+                    {
+                      text: JSON.stringify({
+                        keySignature: 'G',
+                        timeSignature: { beats: 4, beatValue: 4 },
+                        tempoBpm: 92,
+                        bars: good8Bars.slice(0, 4),
+                        title: 'Too Short Draft',
+                      }),
+                    },
+                  ],
+                },
+              },
+            ],
+          }),
+          { status: 200 },
+        );
+      }
+
+      // Call 3 (Attempt 2 corrective retry): Return full clean 8 bars
+      return new Response(
+        JSON.stringify({
+          candidates: [
+            {
+              content: {
+                parts: [
+                  {
+                    text: JSON.stringify({
+                      keySignature: 'G',
+                      timeSignature: { beats: 4, beatValue: 4 },
+                      tempoBpm: 92,
+                      bars: good8Bars,
+                      title: 'Complete Eight-Bar Study in G Major',
+                    }),
+                  },
+                ],
+              },
+            },
+          ],
+        }),
+        { status: 200 },
+      );
+    }) as unknown as typeof fetch;
+
+    const etude = await generateLlmEtude(plan, profile, config, undefined, session, '', undefined, undefined, {
+      skipExemplars: true,
+    });
+
+    expect(fetchCount).toBe(3);
+    expect(etude.measures).toHaveLength(8);
+    expect(etude.title).toBe('Complete Eight-Bar Study in G Major');
+  });
+});
+
 
 
 

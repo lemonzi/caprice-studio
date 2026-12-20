@@ -25,6 +25,7 @@ import {
   applyComfortLevel,
   applyManualFocusMode,
   applyManualPhysicalState,
+  applySteerFrictionTags,
   applySteerProfileAdjustments,
   applySteerToSession,
   createInitialSession,
@@ -571,6 +572,26 @@ export default function App() {
     [getModeSteerKey],
   );
 
+  const getRecentStudioNotes = useCallback((extraEtudes: readonly Etude[] = []): string[] => {
+    const seen = new Set<string>();
+    const notes: string[] = [];
+    const combined: Etude[] = [
+      ...sessionEtudesRef.current.filter((e) => e.source === 'llm'),
+      ...studioPrefetchQueueRef.current.map((q) => q.etude),
+      ...extraEtudes,
+    ];
+    for (let i = combined.length - 1; i >= 0 && notes.length < 5; i -= 1) {
+      const e = combined[i];
+      if (!e || seen.has(e.id)) continue;
+      seen.add(e.id);
+      const meter = `${e.timeSignature.beats}/${e.timeSignature.beatValue}`;
+      notes.push(
+        `"${e.title}" (${e.skillId}, ${e.keySignature}, ${meter}${e.archetypeId ? `, ${e.archetypeId}` : ''})`,
+      );
+    }
+    return notes.reverse();
+  }, []);
+
   const topUpStudioPrefetch = useCallback(
     (
       targetProfile: PlayerProfile = profileRef.current,
@@ -586,23 +607,43 @@ export default function App() {
         (e) => e.steerKey === studioSteerKey && e.provider === backend,
       );
 
+      // Advance a virtual shadow profile/session through the currently displayed study (if not
+      // yet recorded in history) AND any already-buffered Studio entries so each prefetched
+      // Studio etude genuinely rotates skill, key, meter, archetype, and Auto Mix strain.
+      let shadowProfile = targetProfile;
+      let shadowSession = targetSession;
+      const displayed = sessionEtudesRef.current[currentIndexRef.current];
+      const lastRecordedId = shadowProfile.history[shadowProfile.history.length - 1]?.etudeId;
+      if (displayed && displayed.id !== lastRecordedId) {
+        const stepped = recordEtudeServed(shadowProfile, shadowSession, displayed);
+        shadowProfile = stepped.profile;
+        shadowSession = stepped.session;
+      }
+      for (const queued of studioPrefetchQueueRef.current) {
+        const stepped = recordEtudeServed(shadowProfile, shadowSession, queued.etude);
+        shadowProfile = stepped.profile;
+        shadowSession = stepped.session;
+      }
+
+      const recentStudioNotes = getRecentStudioNotes();
       const bufferedCount = studioPrefetchQueueRef.current.length;
       const seed =
         Math.floor(Date.now() % 2_147_483_647) +
         (bufferedCount + 1) * 97 +
-        targetSession.etudesCompleted * 13;
-      const plan = selectNextWorkoutPlan(targetProfile, targetSession, {
+        shadowSession.etudesCompleted * 13;
+      const plan = selectNextWorkoutPlan(shadowProfile, shadowSession, {
         seed,
-        viewport: getRequestViewport(targetProfile.preferences),
+        viewport: getRequestViewport(shadowProfile.preferences),
       });
 
       if (backend === 'agy_harness') {
         const warmPayload = buildComposeEtudeAgyPayload(
           plan,
-          targetProfile,
+          shadowProfile,
           undefined,
-          targetSession,
+          shadowSession,
           practiceNotesRef.current,
+          { recentStudioNotes },
         );
         void warmAgyPrefetch('compose_etude', studioSteerKey, warmPayload, targetConfig, PREFETCH_TARGET).then(
           (warm) => {
@@ -617,13 +658,14 @@ export default function App() {
             studioPrefetchInFlightRef.current += 1;
             void generateLlmEtude(
               plan,
-              targetProfile,
+              shadowProfile,
               targetConfig,
               undefined,
-              targetSession,
+              shadowSession,
               practiceNotesRef.current,
               controller.signal,
               studioSteerKey,
+              { recentStudioNotes },
             )
               .then((etude) => {
                 if (controller.signal.aborted) return;
@@ -661,13 +703,14 @@ export default function App() {
 
       void generateLlmEtude(
         plan,
-        targetProfile,
+        shadowProfile,
         targetConfig,
         undefined,
-        targetSession,
+        shadowSession,
         practiceNotesRef.current,
         controller.signal,
         studioSteerKey,
+        { recentStudioNotes },
       )
         .then((etude) => {
           if (controller.signal.aborted) return;
@@ -698,7 +741,7 @@ export default function App() {
           }
         });
     },
-    [getModeSteerKey],
+    [getModeSteerKey, getRecentStudioNotes],
   );
 
   const ensureDualPrefetch = useCallback(
@@ -1266,6 +1309,7 @@ export default function App() {
           practiceNotesRef.current,
           controller.signal,
           canUsePrefetch ? studioSteerKey : undefined,
+          { recentStudioNotes: getRecentStudioNotes() },
         );
         if (composeTokenRef.current !== token) return;
         const currentIsLlm = sessionEtudesRef.current[currentIndexRef.current]?.source === 'llm';
@@ -1290,7 +1334,7 @@ export default function App() {
         setStudioError(message);
       }
     },
-    [appendAndSelectEtude, ensureDualPrefetch, getModeSteerKey],
+    [appendAndSelectEtude, ensureDualPrefetch, getModeSteerKey, getRecentStudioNotes],
   );
 
   const handlePrevious = useCallback(() => {
@@ -1711,6 +1755,18 @@ export default function App() {
 
         if (result.profileAdjustments && result.profileAdjustments.length > 0) {
           nextProfile = applySteerProfileAdjustments(nextProfile, result.profileAdjustments);
+        }
+
+        if (result.inferredFrictionTags.length > 0) {
+          const frictionSkill =
+            activeEtude?.skillId ??
+            nextSession.recentSkills[nextSession.recentSkills.length - 1] ??
+            'bowing';
+          nextProfile = applySteerFrictionTags(
+            nextProfile,
+            frictionSkill,
+            result.inferredFrictionTags,
+          );
         }
 
         const logEntry: SteerLogEntry = {

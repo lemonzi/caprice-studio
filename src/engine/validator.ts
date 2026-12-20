@@ -9,12 +9,14 @@ import {
   type FingerNumber,
   type HairpinSpan,
   type Measure,
+  type MusicalQualityReport,
   type PhysicalLoad,
   type PitchSpec,
   type SkillId,
   type SlurSpan,
   type StrainLevel,
   type TimeSignature,
+  type ValidationConstraints,
   type ValidationIssue,
   type ValidationReport,
   type ViolationCode,
@@ -77,6 +79,90 @@ const VALID_LOADS: ReadonlySet<string> = new Set<PhysicalLoad>(['low', 'medium',
 const VALID_SKILL_SET: ReadonlySet<string> = new Set<SkillId>(ALL_SKILL_IDS);
 const VALID_BEAT_VALUES: ReadonlySet<number> = new Set([2, 4, 8]);
 const VALID_BEATS: ReadonlySet<number> = new Set([2, 3, 4, 6, 9, 12]);
+
+/** Repair codes that materially alter written music/playability (vs benign metadata normalization). */
+export const DESTRUCTIVE_REPAIR_CODES: ReadonlySet<string> = new Set([
+  'ERR_MEASURE_TICKS',
+  'ERR_OUT_OF_RANGE',
+  'ERR_NON_ADJACENT_DS',
+  'ERR_SAME_STRING_DS',
+  'ERR_DS_INTERVAL_LEVEL',
+  'ERR_DUPLICATE_FINGER',
+  'ERR_IMPOSSIBLE_FINGER_ORDER',
+  'ERR_SPAN_EXCEEDED',
+  'ERR_DOUBLE_SWAP',
+  'ERR_SWAP_TOO_FAR',
+  'ERR_SWAP_TOO_FAST',
+  'ERR_SHIFT_TOO_FAR',
+  'ERR_SHIFT_TOO_FAST',
+  'ERR_NON_ADJACENT_SLUR',
+  'ERR_SLUR_BUDGET',
+  'ERR_FORBIDDEN_DOUBLE_STOP',
+]);
+
+const HISTORICAL_COMPOSER_RE =
+  /\b(?:rodolphe\s+kreutzer|kreutzer|enrico\s+polo|polo|fiorillo|mazas|jakob\s+dont|dont|gavini[eè]s|j\.?\s*s\.?\s*bach|bach|paganini|hans\s+sitt|sitt|wohlfahrt|kayser|schradieck|rode|[sš]ev[cč][ií]k)\b/gi;
+
+export function hasHistoricalComposerName(text: string | undefined): boolean {
+  if (!text) return false;
+  HISTORICAL_COMPOSER_RE.lastIndex = 0;
+  return HISTORICAL_COMPOSER_RE.test(text);
+}
+
+export function stripHistoricalComposerNames(text: string): string {
+  HISTORICAL_COMPOSER_RE.lastIndex = 0;
+  return text
+    .replace(HISTORICAL_COMPOSER_RE, '')
+    .replace(/\b(?:style|inspired|homage|in the style of)\b\s*(?=[-—:,]|$)/gi, '')
+    .replace(/\s*[-–—]\s*[-–—]\s*/g, ' — ')
+    .replace(/\s{2,}/g, ' ')
+    .replace(/^[\s\-–—:,·]+|[\s\-–—:,·]+$/g, '')
+    .trim();
+}
+
+function resolveEffectiveLevelRange(
+  level: number,
+  constraints?: ValidationConstraints,
+): { levelRange: LevelRange; spanScale: number } {
+  const base = getLevelRange(level);
+  const rawSpan = constraints?.spanScale;
+  const spanScale =
+    typeof rawSpan === 'number' && Number.isFinite(rawSpan)
+      ? Math.max(0.7, Math.min(1.15, rawSpan))
+      : 1.0;
+
+  const capPos = constraints?.maxPosition;
+  if (typeof capPos !== 'number' || !Number.isFinite(capPos)) {
+    return { levelRange: base, spanScale };
+  }
+
+  const maxAllowedPos = Math.max(0.5, Math.min(10, capPos));
+  const filteredPos = base.allowedPositions.filter((p) => p <= maxAllowedPos);
+  const allowedPositions = filteredPos.length > 0 ? filteredPos : [1];
+  const maxPosByString: Record<ViolinString, number> = {
+    G: Math.min(base.maxPosByString.G, maxAllowedPos),
+    D: Math.min(base.maxPosByString.D, maxAllowedPos),
+    A: Math.min(base.maxPosByString.A, maxAllowedPos),
+    E: Math.min(base.maxPosByString.E, maxAllowedPos),
+  };
+  const maxEMidi = OPEN_MIDI_BY_STRING.E + getPositionBounds(maxPosByString.E).maxOffset;
+
+  return {
+    levelRange: {
+      ...base,
+      allowedPositions,
+      maxPosByString,
+      maxMidi: Math.min(base.maxMidi, maxEMidi),
+    },
+    spanScale,
+  };
+}
+
+export function countDestructiveRepairs(issues: readonly ValidationIssue[]): number {
+  return issues.filter(
+    (i) => i.severity === 'repaired' && DESTRUCTIVE_REPAIR_CODES.has(i.code),
+  ).length;
+}
 
 const ADJACENT_STRING_PAIRS: ReadonlyArray<readonly [ViolinString, ViolinString]> = [
   ['G', 'D'],
@@ -169,6 +255,7 @@ function checkDoubleStopPair(
   p1: PitchSpec,
   level: number,
   levelRange: LevelRange,
+  spanScale = 1.0,
 ): DoubleStopCheckResult {
   const errors: Array<{ code: ViolationCode; message: string }> = [];
   const warnings: Array<{ code: ViolationCode; message: string }> = [];
@@ -318,12 +405,12 @@ function checkDoubleStopPair(
           if (dx < 0 && (dx > -3 || dx < -7)) matrixOk = false;
         }
 
-        const maxMm = getMaxPairSpanMm(lvl, low.finger, high.finger);
+        const maxMm = getMaxPairSpanMm(lvl, low.finger, high.finger) * spanScale;
         const actualMm = spanMm(xLow, xHigh);
         if (actualMm > maxMm + 1e-6) {
           errors.push({
             code: 'ERR_SPAN_EXCEEDED',
-            message: `Finger pair ${low.finger}-${high.finger} span ${actualMm.toFixed(1)}mm exceeds L${lvl} limit ${maxMm}mm.`,
+            message: `Finger pair ${low.finger}-${high.finger} span ${actualMm.toFixed(1)}mm exceeds L${lvl} limit ${maxMm.toFixed(1)}mm.`,
           });
         } else if (!matrixOk) {
           errors.push({
@@ -425,6 +512,7 @@ function findValidDoubleStopRealization(
   targetPos: number,
   keySig: string,
   prevPair?: { low: PitchSpec; high: PitchSpec; prevDurSec: number; isSlurred: boolean },
+  spanScale = 1.0,
 ): [PitchSpec, PitchSpec] | null {
   const targetF1 = getPositionBounds(targetPos).canonicalF1;
   const allFingers: readonly FingerNumber[] = [0, 1, 2, 3, 4];
@@ -461,7 +549,7 @@ function findValidDoubleStopRealization(
             finger: fHigh,
           };
 
-          const check = checkDoubleStopPair(lowSpec, highSpec, level, levelRange);
+          const check = checkDoubleStopPair(lowSpec, highSpec, level, levelRange, spanScale);
           if (check.errors.length > 0) continue;
 
           if (prevPair) {
@@ -613,7 +701,10 @@ function isPairSlurred(
  * Core 5-Pass Validation (Pure, Non-Mutating)
  * ========================================================================== */
 
-function runValidationChecks(etude: Etude): ValidationIssue[] {
+function runValidationChecks(
+  etude: Etude,
+  constraints?: ValidationConstraints,
+): ValidationIssue[] {
   const issues: ValidationIssue[] = [];
 
   // Pass 1 — Structural & Pitch Checks
@@ -635,7 +726,7 @@ function runValidationChecks(etude: Etude): ValidationIssue[] {
   }
 
   const level = Number.isFinite(etude.difficulty) ? etude.difficulty : 4;
-  const levelRange = getLevelRange(level);
+  const { levelRange, spanScale } = resolveEffectiveLevelRange(level, constraints);
   const capacity = measureCapacityTicks(etude.timeSignature ?? { beats: 4, beatValue: 4 });
   const tempoBpm = Number.isFinite(etude.tempoBpm) && etude.tempoBpm > 0 ? etude.tempoBpm : 88;
 
@@ -793,9 +884,18 @@ function runValidationChecks(etude: Etude): ValidationIssue[] {
       }
 
       // Pass 4 — Double-Stop & Crossed-Finger Legality
+      if (constraints?.forbidDoubleStops && ev.pitches.length >= 2) {
+        issues.push({
+          severity: 'error',
+          code: 'ERR_FORBIDDEN_DOUBLE_STOP',
+          measureIndex: mIdx,
+          eventIndex: eIdx,
+          message: `Double stop is forbidden under active single-line / left-hand recovery guardrail.`,
+        });
+      }
       if (ev.pitches.length === 2) {
         const [p0, p1] = ev.pitches;
-        const dsCheck = checkDoubleStopPair(p0, p1, level, levelRange);
+        const dsCheck = checkDoubleStopPair(p0, p1, level, levelRange, spanScale);
         for (const err of dsCheck.errors) {
           // Avoid duplicating ERR_OPEN_FINGER_MISMATCH / ERR_OUT_OF_RANGE already emitted above
           if (err.code === 'ERR_OPEN_FINGER_MISMATCH' || err.code === 'ERR_OUT_OF_RANGE') continue;
@@ -1003,21 +1103,325 @@ function runValidationChecks(etude: Etude): ValidationIssue[] {
 }
 
 /* ============================================================================
+ * Pass 6 — Deterministic Musicality, Plan-Compliance & Bow-Parity Evaluator
+ * ========================================================================== */
+
+/**
+ * Evaluates musicality, anti-monotony, plan compliance, skill fidelity, cadence closure,
+ * and bow-parity ergonomics in <1 ms without any LLM call.
+ */
+export function evaluateMusicalQuality(
+  etude: Etude,
+  constraints?: ValidationConstraints,
+): MusicalQualityReport {
+  const hardFailures: string[] = [];
+  const critiques: string[] = [];
+  let score = 100;
+
+  const measures = Array.isArray(etude.measures) ? etude.measures : [];
+  const barCount = measures.length;
+
+  // 1. Plan bar count, key & meter compliance
+  const expectedBars = constraints?.expectedBarCount;
+  const barCountMatch = expectedBars === undefined || barCount === expectedBars;
+  if (!barCountMatch) {
+    hardFailures.push(
+      `Exact bar count mismatch: expected ${expectedBars} bars, received ${barCount}.`,
+    );
+    score -= 30;
+  }
+
+  if (
+    constraints?.expectedKeySignature &&
+    normalizeKeySignature(etude.keySignature) !==
+      normalizeKeySignature(constraints.expectedKeySignature)
+  ) {
+    hardFailures.push(
+      `Key signature mismatch: expected ${constraints.expectedKeySignature}, got ${etude.keySignature}.`,
+    );
+    score -= 18;
+  }
+
+  if (
+    constraints?.expectedTimeSignature &&
+    (etude.timeSignature.beats !== constraints.expectedTimeSignature.beats ||
+      etude.timeSignature.beatValue !== constraints.expectedTimeSignature.beatValue)
+  ) {
+    hardFailures.push(
+      `Time signature mismatch: expected ${constraints.expectedTimeSignature.beats}/${constraints.expectedTimeSignature.beatValue}, got ${etude.timeSignature.beats}/${etude.timeSignature.beatValue}.`,
+    );
+    score -= 15;
+  }
+
+  // 2. Harmony diversity & anti-monotony bar signatures
+  const harmonySet = new Set<string>();
+  const barSignatures: string[] = [];
+  let maxConsecutiveIdenticalBars = 1;
+  let currentIdenticalRun = 1;
+
+  let doubleStopCount = 0;
+  let crossedDoubleStopCount = 0;
+  let shiftCount = 0;
+  let dynamicCount = 0;
+
+  let prevPos: number | null = null;
+  let prevDsPair: [PitchSpec, PitchSpec] | null = null;
+
+  for (let mIdx = 0; mIdx < barCount; mIdx += 1) {
+    const m = measures[mIdx];
+    if (m.harmony && m.harmony.trim()) {
+      harmonySet.add(m.harmony.trim());
+    }
+    const sig = m.events
+      .map((ev) =>
+        ev.isRest
+          ? `R:${ev.duration}${ev.dotted ? '.' : ''}`
+          : `${ev.pitches.map((p) => p.midi).join('+')}:${ev.duration}${ev.dotted ? '.' : ''}`,
+      )
+      .join(' ');
+    if (mIdx > 0 && sig === barSignatures[mIdx - 1]) {
+      currentIdenticalRun += 1;
+      if (currentIdenticalRun > maxConsecutiveIdenticalBars) {
+        maxConsecutiveIdenticalBars = currentIdenticalRun;
+      }
+    } else {
+      currentIdenticalRun = 1;
+    }
+    barSignatures.push(sig);
+
+    for (const ev of m.events) {
+      if (ev.dynamic) dynamicCount += 1;
+      if (ev.isRest || ev.pitches.length === 0) {
+        prevDsPair = null;
+        continue;
+      }
+
+      const allOpen = ev.pitches.every((p) => p.finger === 0);
+      const pos = ev.position ?? ev.shift?.toPosition;
+      if (!allOpen && pos !== undefined) {
+        if (prevPos !== null && pos !== prevPos) {
+          shiftCount += 1;
+        }
+        prevPos = pos;
+      } else if (ev.shift) {
+        shiftCount += 1;
+      }
+
+      if (ev.pitches.length >= 2) {
+        doubleStopCount += 1;
+        if (ev.pitches.length === 2) {
+          const [p0, p1] = ev.pitches;
+          const x0 = p0.midi - OPEN_MIDI_BY_STRING[p0.string];
+          const x1 = p1.midi - OPEN_MIDI_BY_STRING[p1.string];
+          const isTrueCrossedFinger =
+            (p0.finger > 0 && p1.finger > 0 && x0 > x1 && p0.finger > p1.finger) ||
+            Boolean(ev.crossingType) ||
+            Boolean(p0.crossed || p1.crossed) ||
+            Boolean(
+              prevDsPair &&
+                ((prevDsPair[0].finger > 0 && prevDsPair[0].finger === p1.finger) ||
+                  (prevDsPair[1].finger > 0 && prevDsPair[1].finger === p0.finger)),
+            );
+          if (isTrueCrossedFinger) {
+            crossedDoubleStopCount += 1;
+          }
+          prevDsPair = [p0, p1];
+        } else {
+          prevDsPair = null;
+        }
+      } else {
+        prevDsPair = null;
+      }
+    }
+  }
+
+  const distinctHarmonies = harmonySet.size;
+  const uniqueBarPatterns = new Set(barSignatures).size;
+
+  if (barCount >= 8) {
+    if (distinctHarmonies > 0 && distinctHarmonies < 4) {
+      critiques.push(
+        `Harmonic motion is too static (${distinctHarmonies} distinct harmonies; aim for >= 4 chord changes across ${barCount} bars).`,
+      );
+      score -= 10;
+    }
+    if (maxConsecutiveIdenticalBars >= 3 || uniqueBarPatterns < Math.max(3, Math.floor(barCount * 0.45))) {
+      critiques.push(
+        `Anti-monotony warning: ${uniqueBarPatterns}/${barCount} unique bars (max ${maxConsecutiveIdenticalBars} identical in a row) — add phrase development and rhythmic variety.`,
+      );
+      score -= 15;
+    }
+    if (dynamicCount < 2) {
+      critiques.push(`Add purposeful dynamic shaping (>= 2 dynamics; found ${dynamicCount}).`);
+      score -= 6;
+    }
+  }
+
+  // 3. Cadence resolution on final bar beat 1
+  const keyInfo = getKeyInfo(etude.keySignature);
+  let cadenceResolvesToTonic = true;
+  if (barCount >= 4) {
+    const finalBar = measures[barCount - 1];
+    const firstPitchedFinal = finalBar?.events.find((ev) => !ev.isRest && ev.pitches.length > 0);
+    const hasTonic = Boolean(
+      firstPitchedFinal?.pitches.some((p) => ((p.midi % 12) + 12) % 12 === keyInfo.tonicPc),
+    );
+    cadenceResolvesToTonic = hasTonic;
+    if (!hasTonic) {
+      critiques.push(
+        `Final measure beat 1 does not resolve to tonic ${keyInfo.keySignature} — close on a beat-1 tonic arrival.`,
+      );
+      score -= 14;
+    }
+  }
+
+  // 4. Skill & recovery plan fidelity
+  const effectiveSkill = constraints?.skillId ?? etude.skillId;
+  const effectiveMaxPos = constraints?.maxPosition ?? Math.max(...getLevelRange(etude.difficulty).allowedPositions);
+
+  if (constraints?.forbidDoubleStops && doubleStopCount > 0) {
+    hardFailures.push(
+      `Left-hand recovery / single-line plan forbids double stops, but found ${doubleStopCount}.`,
+    );
+    score -= 25;
+  }
+
+  if (barCount >= 4 && effectiveSkill === 'crossed_double_stops' && !constraints?.forbidDoubleStops) {
+    if (crossedDoubleStopCount < 2) {
+      hardFailures.push(
+        `Crossed-finger double-stop study needs genuine crossed stops/swaps (found ${crossedDoubleStopCount}).`,
+      );
+      score -= 22;
+    }
+  } else if (
+    barCount >= 4 &&
+    effectiveSkill === 'double_stops' &&
+    !constraints?.forbidDoubleStops &&
+    etude.difficulty >= 3 &&
+    doubleStopCount < Math.max(4, Math.floor(barCount * 0.5))
+  ) {
+    critiques.push(
+      `Double-stop study has too few double stops (${doubleStopCount} across ${barCount} bars).`,
+    );
+    score -= 14;
+  } else if (
+    barCount >= 6 &&
+    effectiveSkill === 'shifting' &&
+    effectiveMaxPos >= 2 &&
+    shiftCount === 0
+  ) {
+    critiques.push(
+      `Shifting study stayed in 1st position throughout — weave clean expressive shifts up to position ${Math.min(effectiveMaxPos, 3)}+.`,
+    );
+    score -= 14;
+  }
+
+  // 5. Simulated bow-parity check (flags fast 16th-note same-direction forced retakes)
+  let bowParityViolations = 0;
+  const flat = flattenEvents(measures);
+  const slurEndByStart = new Map<number, number>();
+  const indexLookup = new Map<string, number>();
+  for (const ref of flat) {
+    indexLookup.set(`${ref.measureIndex}:${ref.eventIndex}`, ref.flatIndex);
+  }
+  for (const s of etude.slurs ?? []) {
+    const sf = indexLookup.get(`${s.startMeasure}:${s.startEvent}`);
+    const ef = indexLookup.get(`${s.endMeasure}:${s.endEvent}`);
+    if (sf !== undefined && ef !== undefined && ef > sf) {
+      slurEndByStart.set(sf, ef);
+    }
+  }
+
+  let simulatedBow: BowDirection = 'down';
+  let activeSlurEnd = -1;
+  let prevWasFast16 = false;
+  for (let i = 0; i < flat.length; i += 1) {
+    const ev = flat[i].event;
+    if (ev.isRest || ev.pitches.length === 0) {
+      prevWasFast16 = false;
+      activeSlurEnd = -1;
+      continue;
+    }
+    const prevStrokeDir: BowDirection = simulatedBow;
+    const insideSlur = i <= activeSlurEnd;
+    if (!insideSlur) {
+      if (i > 0) {
+        simulatedBow = prevStrokeDir === 'down' ? 'up' : 'down';
+      }
+      const slurEnd = slurEndByStart.get(i);
+      if (slurEnd !== undefined) {
+        activeSlurEnd = slurEnd;
+      }
+    }
+    if (ev.bowing && i === 0) {
+      simulatedBow = ev.bowing;
+    } else if (ev.bowing && i > 0 && !insideSlur) {
+      if (ev.bowing === prevStrokeDir && prevWasFast16 && etude.tempoBpm >= 80) {
+        bowParityViolations += 1;
+      }
+      simulatedBow = ev.bowing;
+    }
+    prevWasFast16 = ev.duration === '16' && !ev.dotted;
+  }
+  if (bowParityViolations > 0) {
+    critiques.push(
+      `Detected ${bowParityViolations} awkward fast 16th-note same-direction bow retake(s) — balance stroke counts per bar.`,
+    );
+    score -= Math.min(12, bowParityViolations * 4);
+  }
+
+  // 6. Composer name leak check
+  const hasForbiddenComposerName = Boolean(
+    constraints?.forbidHistoricalComposerNames &&
+      (hasHistoricalComposerName(etude.title) || hasHistoricalComposerName(etude.subtitle)),
+  );
+  if (hasForbiddenComposerName) {
+    critiques.push('Title/subtitle contained a historical composer name.');
+    score -= 6;
+  }
+
+  const clampedScore = Math.max(0, Math.min(100, Math.round(score)));
+  return {
+    score: clampedScore,
+    passed: hardFailures.length === 0 && clampedScore >= 62,
+    hardFailures,
+    critiques,
+    metrics: {
+      barCountMatch,
+      distinctHarmonies,
+      cadenceResolvesToTonic,
+      crossedDoubleStopCount,
+      doubleStopCount,
+      shiftCount,
+      uniqueBarPatterns,
+      bowParityViolations,
+      hasForbiddenComposerName,
+    },
+  };
+}
+
+/* ============================================================================
  * Public API: `validateEtude` (Pure Inspection)
  * ========================================================================== */
 
 /**
- * Validates a canonical `Etude` across all 5 pedagogical & biomechanical passes
+ * Validates a canonical `Etude` across all pedagogical & biomechanical passes
  * without mutating the input.
  */
-export function validateEtude(etude: Etude): ValidationReport {
-  const issues = runValidationChecks(etude);
+export function validateEtude(
+  etude: Etude,
+  constraints?: ValidationConstraints,
+): ValidationReport {
+  const issues = runValidationChecks(etude, constraints);
   const valid = !issues.some((i) => i.severity === 'error');
+  const quality = constraints ? evaluateMusicalQuality(etude, constraints) : undefined;
   return {
     valid,
     repaired: false,
     etude,
     issues,
+    destructiveRepairCount: 0,
+    ...(quality ? { quality } : {}),
   };
 }
 
@@ -1044,23 +1448,26 @@ function createMinimalEmptyEtude(): Etude {
     rhStrain: 2,
     coachingNote: 'Focus on smooth bow contact and relaxed left-hand balance.',
     practiceFocus: [],
-    source: 'algorithmic',
+    source: 'llm',
     createdAt: new Date().toISOString(),
   };
 }
 
 /**
  * Hydrates, validates, and deterministically repairs raw or LLM-generated etude JSON
- * across all 5 passes (structural/pitch normalization, exact 16th-tick bar accounting,
- * violin fingerboard & shift feasibility, Enrico Polo double-stop & crossed-finger legality,
- * and slur/hairpin/bowing integrity).
+ * across all 5 biomechanical passes plus optional Pass-6 plan & musicality evaluation.
  */
-export function validateAndRepairEtude(rawEtude: unknown): {
+export function validateAndRepairEtude(
+  rawEtude: unknown,
+  constraints?: ValidationConstraints,
+): {
   etude: Etude;
   report: ValidationReport;
   repaired: boolean;
   valid: boolean;
   issues: ValidationIssue[];
+  destructiveRepairCount: number;
+  quality?: MusicalQualityReport;
 } {
   const repairIssues: ValidationIssue[] = [];
   let repaired = false;
@@ -1089,13 +1496,20 @@ export function validateAndRepairEtude(rawEtude: unknown): {
       code: 'ERR_EMPTY_ETUDE',
       message: 'Input etude payload is not a valid object.',
     };
-    const report: ValidationReport = { valid: false, repaired: false, etude: empty, issues: [errIssue] };
+    const report: ValidationReport = {
+      valid: false,
+      repaired: false,
+      etude: empty,
+      issues: [errIssue],
+      destructiveRepairCount: 0,
+    };
     return {
       etude: empty,
       report,
       repaired: false,
       valid: false,
       issues: report.issues,
+      destructiveRepairCount: 0,
     };
   }
 
@@ -1107,13 +1521,20 @@ export function validateAndRepairEtude(rawEtude: unknown): {
       code: 'ERR_EMPTY_ETUDE',
       message: 'Etude has zero measures.',
     };
-    const report: ValidationReport = { valid: false, repaired: false, etude: empty, issues: [errIssue] };
+    const report: ValidationReport = {
+      valid: false,
+      repaired: false,
+      etude: empty,
+      issues: [errIssue],
+      destructiveRepairCount: 0,
+    };
     return {
       etude: empty,
       report,
       repaired: false,
       valid: false,
       issues: report.issues,
+      destructiveRepairCount: 0,
     };
   }
 
@@ -1184,7 +1605,7 @@ export function validateAndRepairEtude(rawEtude: unknown): {
     markRepaired('NORMALIZE_TEMPO', `Clamped tempoBpm to ${tempoBpm}.`);
   }
 
-  const levelRange = getLevelRange(difficulty);
+  const { levelRange, spanScale } = resolveEffectiveLevelRange(difficulty, constraints);
   const keyInfo = getKeyInfo(keySignature);
   const defaultTonicMidi = 60 + keyInfo.tonicPc; // Middle register tonic (e.g. G4=67, D4=62)
 
@@ -1197,13 +1618,37 @@ export function validateAndRepairEtude(rawEtude: unknown): {
         ? 'high'
         : 'medium';
 
+  let cleanTitle =
+    typeof src.title === 'string' && src.title.trim().length > 0
+      ? src.title.trim()
+      : `Conditioning Study in ${keySignature}`;
+  let cleanSubtitle = typeof src.subtitle === 'string' && src.subtitle.trim().length > 0
+    ? src.subtitle.trim()
+    : undefined;
+
+  if (constraints?.forbidHistoricalComposerNames) {
+    if (hasHistoricalComposerName(cleanTitle)) {
+      const stripped = stripHistoricalComposerNames(cleanTitle);
+      cleanTitle = stripped || `Conditioning Study in ${keySignature}`;
+      markRepaired(
+        'WARN_COMPOSER_NAME_STRIPPED',
+        `Removed historical composer name from Studio title -> "${cleanTitle}".`,
+      );
+    }
+    if (cleanSubtitle && hasHistoricalComposerName(cleanSubtitle)) {
+      const strippedSub = stripHistoricalComposerNames(cleanSubtitle);
+      cleanSubtitle = strippedSub || undefined;
+      markRepaired(
+        'WARN_COMPOSER_NAME_STRIPPED',
+        `Removed historical composer name from Studio subtitle.`,
+      );
+    }
+  }
+
   const etude: Etude = {
     id: typeof src.id === 'string' && src.id.trim().length > 0 ? src.id : `etude_${Date.now()}`,
-    title:
-      typeof src.title === 'string' && src.title.trim().length > 0
-        ? src.title
-        : 'Kreutzer & Polo Conditioning Study',
-    ...(src.subtitle ? { subtitle: String(src.subtitle) } : {}),
+    title: cleanTitle,
+    ...(cleanSubtitle ? { subtitle: cleanSubtitle } : {}),
     style,
     skillId,
     ...(secondarySkills ? { secondarySkills } : {}),
@@ -1230,6 +1675,7 @@ export function validateAndRepairEtude(rawEtude: unknown): {
     practiceFocus: Array.isArray(src.practiceFocus)
       ? src.practiceFocus.filter((x): x is string => typeof x === 'string')
       : [],
+    ...(src.blueprint && typeof src.blueprint === 'object' ? { blueprint: { ...src.blueprint } } : {}),
     source:
       src.source === 'llm'
         ? 'llm'
@@ -1337,6 +1783,7 @@ export function validateAndRepairEtude(rawEtude: unknown): {
             ...(rawP.extension === 'high' || rawP.extension === 'low' ? { extension: rawP.extension } : {}),
             ...(rawP.crossed ? { crossed: true } : {}),
             ...(rawP.explicitFingering ? { explicitFingering: true } : {}),
+            ...(rawP.tieToNext ? { tieToNext: true } : {}),
             ...(rawP.shiftFromFinger !== undefined && normalizeFinger(rawP.shiftFromFinger) !== null
               ? { shiftFromFinger: normalizeFinger(rawP.shiftFromFinger)! }
               : {}),
@@ -1677,10 +2124,32 @@ export function validateAndRepairEtude(rawEtude: unknown): {
           );
         }
         prevDs = null;
+      } else if (constraints?.forbidDoubleStops && ev.pitches.length >= 2) {
+        // Active left-hand recovery / single-line guardrail: collapse forbidden double stop to upper melodic voice
+        const top = ev.pitches[ev.pitches.length - 1];
+        const placed = findBestStringAndFinger(top.midi, currentPos);
+        ev.pitches = [
+          {
+            vexKey: midiToVexKey(top.midi, keySignature),
+            midi: top.midi,
+            string: placed.string,
+            finger: placed.finger,
+            ...(top.tieToNext ? { tieToNext: true } : {}),
+          },
+        ];
+        delete ev.crossingType;
+        delete ev.isAnchorHeld;
+        markRepaired(
+          'ERR_FORBIDDEN_DOUBLE_STOP',
+          `Collapsed forbidden double stop to single note ${ev.pitches[0].vexKey} under single-line recovery guardrail.`,
+          mIdx,
+          eIdx,
+        );
+        prevDs = null;
       } else if (ev.pitches.length === 2) {
         // Double-stop Pass 3 & Pass 4 validation + deterministic repair
         const [p0, p1] = ev.pitches;
-        const dsCheck = checkDoubleStopPair(p0, p1, difficulty, levelRange);
+        const dsCheck = checkDoubleStopPair(p0, p1, difficulty, levelRange, spanScale);
         let transitionErrs: Array<{ code: ViolationCode; message: string }> = [];
 
         if (dsCheck.errors.length === 0 && prevDs) {
@@ -1727,14 +2196,17 @@ export function validateAndRepairEtude(rawEtude: unknown): {
                   isSlurred: slurredWithPrev,
                 }
               : undefined,
+            spanScale,
           );
 
           if (repairedPair) {
-            // Preserve crossed & explicitFingering metadata when applicable
+            // Preserve crossed, explicitFingering & tieToNext metadata when applicable
             if (p0.crossed) repairedPair[0].crossed = true;
             if (p1.crossed) repairedPair[1].crossed = true;
             if (p0.explicitFingering) repairedPair[0].explicitFingering = true;
             if (p1.explicitFingering) repairedPair[1].explicitFingering = true;
+            if (p0.tieToNext && repairedPair[0].midi === p0.midi) repairedPair[0].tieToNext = true;
+            if (p1.tieToNext && repairedPair[1].midi === p1.midi) repairedPair[1].tieToNext = true;
             ev.pitches = [repairedPair[0], repairedPair[1]];
             markRepaired(
               primaryCode,
@@ -1796,6 +2268,8 @@ export function validateAndRepairEtude(rawEtude: unknown): {
             levelRange,
             currentPos,
             keySignature,
+            undefined,
+            spanScale,
           );
           if (repairedPair) {
             ev.pitches = [repairedPair[0], repairedPair[1]];
@@ -1948,16 +2422,28 @@ export function validateAndRepairEtude(rawEtude: unknown): {
   etude.hairpins = repairedHairpins;
 
   // Final verification pass on the repaired etude
-  const postIssues = runValidationChecks(etude);
+  const postIssues = runValidationChecks(etude, constraints);
   const combinedIssues: ValidationIssue[] = [...repairIssues, ...postIssues];
   const valid = !postIssues.some((i) => i.severity === 'error');
+  const destructiveRepairCount = countDestructiveRepairs(repairIssues);
+  const quality = constraints ? evaluateMusicalQuality(etude, constraints) : undefined;
 
   const report: ValidationReport = {
     valid,
     repaired,
     etude,
     issues: combinedIssues,
+    destructiveRepairCount,
+    ...(quality ? { quality } : {}),
   };
 
-  return { etude, report, repaired, valid, issues: combinedIssues };
+  return {
+    etude,
+    report,
+    repaired,
+    valid,
+    issues: combinedIssues,
+    destructiveRepairCount,
+    ...(quality ? { quality } : {}),
+  };
 }
